@@ -1,4 +1,5 @@
-import { NavLink, Outlet, Navigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { NavLink, Outlet, Navigate, useLocation } from 'react-router-dom';
 import { PageErrorBoundary } from '@/components/page-error-boundary';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
@@ -27,6 +28,16 @@ const navItems = [
 
 export function AdminLayout() {
   const { accessToken, role, clearAuth, _hasHydrated } = useAuthStore();
+  // Téléphone : le menu s'ouvre en panneau par-dessus la page et se referme au changement de page.
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+  useEffect(() => setMenuOpen(false), [pathname]);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenuOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
   // Nombre de produits de vendeurs en attente, affiché dans le menu.
   const { data: pendingProducts } = useQuery({
     queryKey: ['admin-product-review', 'pending'],
@@ -93,36 +104,72 @@ export function AdminLayout() {
   if (!accessToken) return <Navigate to="/login" replace />;
   if (role === 'seller') return <Navigate to="/vendeur" replace />;
 
+  const totalBadges = Object.values(badges).reduce((sum, n) => sum + n, 0);
+  const nav = (
+    <nav className="flex flex-col gap-1">
+      {navItems.map((item) => (
+        <NavLink
+          key={item.to}
+          to={item.to}
+          className={({ isActive }) =>
+            [
+              'flex items-center justify-between rounded-md px-3 py-2 text-sm font-medium',
+              isActive ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+            ].join(' ')
+          }
+        >
+          {item.label}
+          {(badges[item.to] ?? 0) > 0 && (
+            <span className="ml-2 rounded-full bg-orange-500 px-1.5 py-0.5 text-xs font-semibold text-white">{badges[item.to]}</span>
+          )}
+        </NavLink>
+      ))}
+    </nav>
+  );
+
   return (
     <div className="flex min-h-screen bg-muted/30">
-      <aside className="flex w-56 shrink-0 flex-col border-r bg-background p-4 print:hidden">
+      <aside className="hidden w-56 shrink-0 flex-col border-r bg-background p-4 md:flex print:hidden">
         <p className="mb-6 text-lg font-bold">BlackStore Admin</p>
-        <nav className="flex flex-col gap-1">
-          {navItems.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) =>
-                [
-                  'rounded-md px-3 py-2 text-sm font-medium',
-                  isActive
-                    ? 'bg-primary text-primary-foreground'
-                    : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-                ].join(' ')
-              }
-            >
-              {item.label}
-              {(badges[item.to] ?? 0) > 0 && (
-                <span className="ml-2 rounded-full bg-orange-500 px-1.5 py-0.5 text-xs font-semibold text-white">{badges[item.to]}</span>
-              )}
-            </NavLink>
-          ))}
-        </nav>
+        {nav}
         <p className="mt-auto pt-6 text-xs text-muted-foreground">API: {getApiUrl()}</p>
       </aside>
+
+      {menuOpen && (
+        <div className="fixed inset-0 z-40 md:hidden print:hidden" role="dialog" aria-modal="true" aria-label="Menu">
+          <button type="button" aria-label="Fermer le menu" onClick={() => setMenuOpen(false)} className="absolute inset-0 bg-black/40" />
+          <aside className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col overflow-y-auto bg-background p-4 shadow-xl">
+            <div className="mb-4 flex items-center justify-between">
+              <p className="text-lg font-bold">BlackStore Admin</p>
+              <button
+                type="button"
+                onClick={() => setMenuOpen(false)}
+                className="rounded-md px-2 py-1 text-xl leading-none text-muted-foreground hover:bg-muted"
+                aria-label="Fermer le menu"
+              >
+                ×
+              </button>
+            </div>
+            {nav}
+          </aside>
+        </div>
+      )}
+
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 items-center justify-between border-b bg-background px-6 print:hidden">
-          <p className="text-sm text-muted-foreground">BlackStore Admin Dashboard</p>
+        <header className="flex h-14 items-center justify-between gap-3 border-b bg-background px-4 md:px-6 print:hidden">
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            className="relative flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm font-medium md:hidden"
+            aria-label="Ouvrir le menu"
+          >
+            <span aria-hidden="true" className="text-base leading-none">☰</span>
+            Menu
+            {totalBadges > 0 && (
+              <span className="rounded-full bg-orange-500 px-1.5 py-0.5 text-xs font-semibold text-white">{totalBadges}</span>
+            )}
+          </button>
+          <p className="hidden text-sm text-muted-foreground md:block">BlackStore Admin Dashboard</p>
           <button
             onClick={() => {
               clearAuth();
@@ -133,7 +180,7 @@ export function AdminLayout() {
             Déconnexion
           </button>
         </header>
-        <main className="flex-1 p-6">
+        <main className="min-w-0 flex-1 p-4 md:p-6">
           <div className="animate-fade-in">
             <PageErrorBoundary>
               <Outlet />

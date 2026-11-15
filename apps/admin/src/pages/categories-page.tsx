@@ -178,7 +178,7 @@ export function CategoriesPage() {
   // ─────────────────────────────────────────────
 
   return (
-    <div className="p-6">
+    <div className="md:p-6">
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-bold">Catégories</h1>
         <button
@@ -198,7 +198,7 @@ export function CategoriesPage() {
 
           
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label className="mb-1 block text-sm font-medium">
                   Nom <span className="text-red-500">*</span>

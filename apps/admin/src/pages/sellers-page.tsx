@@ -89,7 +89,58 @@ export function SellersPage() {
           <p className="text-muted-foreground">Aucun vendeur pour le moment.</p>
         </div>
       ) : (
-        <div className="overflow-x-auto">
+        <>
+        {/* Téléphone : une carte par vendeur au lieu du tableau. */}
+        <ul className="space-y-3 md:hidden">
+          {filtered.map((seller) => {
+            const status = STATUS_LABELS[seller.status];
+            const identity = IDENTITY_STATUS_LABELS[seller.identityChecks[0]?.status ?? 'none'];
+            const busy = statusMutation.isPending && statusMutation.variables?.id === seller.id;
+            return (
+              <li key={seller.id} className="space-y-2 rounded-lg border bg-card p-3 text-sm">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-medium">{seller.firstName} {seller.lastName}</p>
+                    <p className="truncate text-xs text-muted-foreground">{seller.email}</p>
+                    <p className="font-mono text-xs text-muted-foreground">{seller.phone}</p>
+                  </div>
+                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${status.className}`}>{status.label}</span>
+                </div>
+                <p className="text-xs">
+                  {seller.store ? <>Boutique <strong>{seller.store.name}</strong></> : <span className="text-muted-foreground">Boutique pas encore créée</span>}
+                  <span className="text-muted-foreground"> · inscrit le {formatDate(seller.createdAt)} · e-mail {seller.emailVerifiedAt ? 'confirmé' : 'non confirmé'}</span>
+                </p>
+                <p>
+                  <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${TONE_CLASSES[identity.tone]}`}>Identité : {identity.label}</span>
+                </p>
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <Link to={`/vendeurs/${seller.id}/statistiques`} className="rounded border px-3 py-1.5 text-xs font-medium hover:bg-muted">
+                    Statistiques
+                  </Link>
+                  {seller.status !== 'approved' && (
+                    <button
+                      disabled={busy}
+                      onClick={() => changeStatus(seller, 'approved')}
+                      className={`rounded px-3 py-1.5 text-xs font-medium disabled:opacity-50 ${ACTION_CLASS.approve}`}
+                    >
+                      {seller.status === 'suspended' ? 'Réactiver' : 'Valider'}
+                    </button>
+                  )}
+                  {seller.status !== 'suspended' && (
+                    <button
+                      disabled={busy}
+                      onClick={() => changeStatus(seller, 'suspended')}
+                      className={`rounded px-3 py-1.5 text-xs font-medium disabled:opacity-50 ${ACTION_CLASS.suspend}`}
+                    >
+                      Suspendre
+                    </button>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="hidden overflow-x-auto md:block">
           <table className="min-w-full rounded-lg border bg-card text-sm">
             <thead>
               <tr className="border-b bg-muted/40">
@@ -166,6 +217,7 @@ export function SellersPage() {
             </tbody>
           </table>
         </div>
+        </>
       )}
     </div>
   );

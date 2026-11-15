@@ -85,7 +85,7 @@ export function OrdersPage() {
     filterStatus === 'all' ? orders : orders.filter((o) => o.status === filterStatus);
 
   return (
-    <div className="p-6 animate-fade-in">
+    <div className="animate-fade-in md:p-6">
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-bold">Commandes</h1>
         <button
@@ -122,7 +122,43 @@ export function OrdersPage() {
           <p className="text-muted-foreground">Aucune commande trouvée.</p>
         </div>
       ) : (
-        <div className="overflow-x-auto">
+        <>
+        {/* Téléphone : une carte par commande au lieu du tableau. */}
+        <ul className="space-y-3 md:hidden">
+          {filtered.map((order) => {
+            const status = STATUS_LABELS[order.status];
+            return (
+              <li key={order.id}>
+                <button
+                  type="button"
+                  onClick={() => setSelectedOrder(order)}
+                  className="w-full rounded-lg border bg-card p-3 text-left text-sm active:bg-muted/40"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="truncate font-medium">{order.buyerName}</p>
+                      <p className="truncate text-xs text-muted-foreground">{order.buyerEmail}</p>
+                    </div>
+                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${status.className}`}>{status.label}</span>
+                  </div>
+                  <div className="mt-2 flex items-end justify-between gap-2">
+                    <div className="text-xs text-muted-foreground">
+                      <p className="font-mono">{order.orderNumber}</p>
+                      <p>
+                        {new Date(order.createdAt).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-semibold text-orange-600">{formatFcfa(order.totalAmount)}</p>
+                      {order.promoCodeText && <p className="text-xs text-muted-foreground">code {order.promoCodeText}</p>}
+                    </div>
+                  </div>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="hidden overflow-x-auto md:block">
           <table className="min-w-full rounded-lg border bg-card text-sm">
             <thead>
               <tr className="bg-muted/50">
@@ -178,6 +214,7 @@ export function OrdersPage() {
             </tbody>
           </table>
         </div>
+        </>
       )}
 
       {/* Panel de détail commande */}
@@ -186,7 +223,7 @@ export function OrdersPage() {
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
           onClick={(e) => e.target === e.currentTarget && setSelectedOrder(null)}
         >
-          <div className="w-full max-w-lg rounded-xl bg-background p-6 shadow-2xl">
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl bg-background p-4 shadow-2xl sm:p-6">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-lg font-bold">Commande {selectedOrder.orderNumber}</h2>
               <button
@@ -198,7 +235,7 @@ export function OrdersPage() {
             </div>
 
             <div className="space-y-3 text-sm">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <p className="text-xs text-muted-foreground">Client</p>
                   <p className="font-medium">{selectedOrder.buyerName}</p>

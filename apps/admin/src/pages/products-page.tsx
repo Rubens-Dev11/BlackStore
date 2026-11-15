@@ -111,8 +111,8 @@ export function ProductsPage() {
   };
 
   return (
-    <div className="p-6 animate-fade-in">
-      <div className="flex justify-between items-center mb-6">
+    <div className="animate-fade-in md:p-6">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Produits</h1>
         <button
           onClick={() => navigate('/produits/nouveau')}
@@ -126,7 +126,52 @@ export function ProductsPage() {
         {products.length} produit(s) au total
       </p>
 
-      <div className="overflow-x-auto">
+      {/* Téléphone : une carte par produit au lieu du tableau. */}
+      <ul className="space-y-3 md:hidden">
+        {products.map((product: Product) => (
+          <li key={product.id} className="rounded-lg border bg-card p-3">
+            <div className="flex gap-3">
+              {product.coverImageUrl ? (
+                <img src={product.coverImageUrl} alt="" className="h-14 w-14 shrink-0 rounded object-cover" />
+              ) : (
+                <div className="h-14 w-14 shrink-0 rounded bg-gray-200"></div>
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="font-medium">{product.name}</p>
+                {product.store && <p className="text-xs text-orange-600">Boutique {product.store.name}</p>}
+                <p className="mt-1 flex flex-wrap items-center gap-2 text-sm">
+                  <span>{formatFcfa(product.price)}</span>
+                  {getPlatformBadge(product.platform)}
+                  {getStatusBadge(product.isActive)}
+                </p>
+              </div>
+            </div>
+            <div className="mt-3 flex items-center justify-between gap-3">
+              <label className="flex items-center gap-2 text-sm">
+                <span className="relative inline-flex cursor-pointer items-center">
+                  <input
+                    type="checkbox"
+                    checked={product.isActive}
+                    onChange={() => toggleMutation.mutate({ id: product.id, isActive: !product.isActive })}
+                    disabled={toggleMutation.isPending}
+                    className="peer sr-only"
+                  />
+                  <span className="h-6 w-11 rounded-full bg-gray-200 after:absolute after:left-[2px] after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-all after:content-[''] peer-checked:bg-orange-500 peer-checked:after:translate-x-full peer-disabled:opacity-50"></span>
+                </span>
+                En ligne
+              </label>
+              <button
+                onClick={() => navigate(`/produits/${product.id}/modifier`)}
+                className="rounded bg-blue-100 px-4 py-1.5 text-sm text-blue-700 hover:bg-blue-200"
+              >
+                Modifier
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <div className="hidden overflow-x-auto md:block">
         <table className="min-w-full bg-white border border-gray-200 rounded">
           <thead>
             <tr className="bg-gray-50">

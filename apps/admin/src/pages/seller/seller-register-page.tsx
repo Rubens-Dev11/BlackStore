@@ -91,7 +91,7 @@ export function SellerRegisterPage() {
       }
     >
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <AuthField label="Prénom" id="firstName" autoComplete="given-name" value={form.firstName} onChange={set('firstName')} />
           <AuthField label="Nom" id="lastName" autoComplete="family-name" value={form.lastName} onChange={set('lastName')} />
         </div>

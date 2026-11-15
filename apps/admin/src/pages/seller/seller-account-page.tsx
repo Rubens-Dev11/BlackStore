@@ -75,7 +75,7 @@ export function SellerAccountPage() {
           <p className="mb-1 block text-sm font-medium">E-mail</p>
           <p className="text-sm text-muted-foreground">{me?.email ?? '…'}</p>
         </div>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Prénom" id="firstName" autoComplete="given-name" value={profile.firstName} onChange={(e) => setProfile({ ...profile, firstName: e.target.value })} />
           <Field label="Nom" id="lastName" autoComplete="family-name" value={profile.lastName} onChange={(e) => setProfile({ ...profile, lastName: e.target.value })} />
         </div>

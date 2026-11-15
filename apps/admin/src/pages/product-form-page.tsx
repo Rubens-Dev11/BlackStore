@@ -457,7 +457,7 @@ export function ProductFormPage() {
   // Rendu
   // ─────────────────────────────────────────────
   return (
-    <div className="mx-auto max-w-3xl p-6">
+    <div className="mx-auto max-w-3xl md:p-6">
       <div className="mb-6 flex items-center gap-4">
         <button
           onClick={() => navigate('/produits')}
@@ -519,7 +519,7 @@ export function ProductFormPage() {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-sm font-medium">
                 Catégorie <span className="text-red-500">*</span>
@@ -558,7 +558,7 @@ export function ProductFormPage() {
         {/* ── Section Prix ── */}
         <fieldset className="rounded-lg border p-4">
           <legend className="mb-3 px-2 text-sm font-semibold">Prix</legend>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-sm font-medium">
                 Prix en FCFA <span className="text-red-500">*</span>
@@ -664,7 +664,7 @@ export function ProductFormPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
               <label className="mb-1 block text-sm font-medium">Version</label>
               <input
