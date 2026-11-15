@@ -191,6 +191,7 @@ function formToUpdatePayload(f: ProductFormData) {
 import { productSchema } from '@/lib/validations';
 import { apiErrorMessage } from '@/components/form-field';
 import { YOUTUBE_URL_MESSAGE, youTubeId, youTubeThumbnail } from '@/lib/youtube';
+import { ProductAnnouncement } from '@/components/product-announcement';
 
 function slugify(text: string) {
   return text.toLowerCase()
@@ -985,6 +986,8 @@ export function ProductFormPage() {
           </button>
         </div>
       </form>
+
+      {isEditing && id && <ProductAnnouncement productId={id} />}
     </div>
   );
 }
