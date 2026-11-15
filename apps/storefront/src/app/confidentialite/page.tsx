@@ -61,6 +61,10 @@ export default async function PrivacyPage() {
           <li>Vérifier l'identité des vendeurs avant un retrait, pour éviter la fraude et le vol d'argent (votre accord est demandé à l'envoi des pièces).</li>
           <li>Protéger le site et ses utilisateurs : antivirus, lutte contre la fraude et les abus (intérêt légitime).</li>
           <li>Mesurer l'audience de façon anonymisée pour améliorer le catalogue (intérêt légitime).</li>
+          <li>
+            Vous annoncer par e-mail les mises à jour des produits du site, si vous avez déjà commandé chez nous (intérêt légitime). Chaque
+            e-mail contient un lien pour ne plus les recevoir : la désinscription est immédiate.
+          </li>
           <li>Répondre à vos messages, et respecter nos obligations légales, notamment comptables.</li>
         </ul>
         <p>Vos données ne sont jamais vendues, ni utilisées pour de la publicité ciblée.</p>
@@ -97,6 +101,8 @@ export default async function PrivacyPage() {
               <tr><td className={CELL}>Photos des pièces d'identité</td><td className={CELL}>effacées dès qu'une vérification est refusée ; sinon gardées tant que le compte est ouvert, et au plus 1 an après sa fermeture</td></tr>
               <tr><td className={CELL}>Messages de contact et signalements</td><td className={CELL}>2 ans après leur traitement</td></tr>
               <tr><td className={CELL}>Statistiques de visite (adresse IP transformée)</td><td className={CELL}>13 mois</td></tr>
+              <tr><td className={CELL}>Listes d'envoi des annonces de mises à jour</td><td className={CELL}>6 mois, puis effacées automatiquement (seuls les totaux restent)</td></tr>
+              <tr><td className={CELL}>Désinscriptions des annonces</td><td className={CELL}>tant que le site existe, pour ne plus jamais vous écrire</td></tr>
               <tr><td className={CELL}>Journaux techniques du serveur</td><td className={CELL}>environ 15 jours</td></tr>
               <tr><td className={CELL}>Liens de téléchargement</td><td className={CELL}>valables 72 heures en général</td></tr>
               <tr><td className={CELL}>Espace client : liens de connexion et sessions</td><td className={CELL}>30 minutes et 30 jours, puis effacés automatiquement</td></tr>

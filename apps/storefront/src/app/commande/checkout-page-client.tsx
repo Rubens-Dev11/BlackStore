@@ -235,7 +235,8 @@ export function CheckoutPageClient() {
               <p className="mt-1 text-xs text-red-400">{errors.customerEmail}</p>
             )}
             <p className="mt-1 text-xs text-zinc-500">
-              Vos liens de téléchargement seront envoyés à cette adresse.
+              Vos liens de téléchargement seront envoyés à cette adresse. Nous vous y annoncerons aussi les mises à jour des produits
+              (désinscription en un clic dans chaque e-mail).
             </p>
           </div>
 
