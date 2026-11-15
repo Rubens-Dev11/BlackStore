@@ -54,6 +54,7 @@ run e2e-client
 run e2e-admin-password
 run e2e-promo
 run e2e-stats
+run e2e-announcements
 
 # Antivirus arrêté : le faux clamd est coupé le temps de l'essai.
 seller=$(sql "select s.email from sellers s join stores st on st.seller_id = s.id join products p on p.store_id = st.id where p.name = 'Modèles gratuits' limit 1")
