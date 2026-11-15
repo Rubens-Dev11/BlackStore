@@ -29,6 +29,7 @@ import { DisputesModule } from './modules/disputes/disputes.module';
 import { CustomersModule } from './modules/customers/customers.module';
 import { PromoCodesModule } from './modules/promo-codes/promo-codes.module';
 import { StatsModule } from './modules/stats/stats.module';
+import { AnnouncementsModule } from './modules/announcements/announcements.module';
 
 @Module({
   imports: [
@@ -111,6 +112,7 @@ import { StatsModule } from './modules/stats/stats.module';
     CustomersModule,
     PromoCodesModule,
     StatsModule,
+    AnnouncementsModule,
   ],
 })
 export class AppModule {}

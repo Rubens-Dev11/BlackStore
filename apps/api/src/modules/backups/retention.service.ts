@@ -3,7 +3,8 @@ import { PrismaService } from '@/prisma';
 
 /**
  * Suppression des données au-delà des durées annoncées dans la politique de confidentialité :
- * messages de contact traités et signalements traités (2 ans), statistiques de visite (13 mois).
+ * messages de contact traités et signalements traités (2 ans), statistiques de visite (13 mois),
+ * listes d'envoi des annonces de mises à jour (6 mois).
  */
 @Injectable()
 export class RetentionService {
@@ -15,19 +16,22 @@ export class RetentionService {
       date.setMonth(date.getMonth() - months);
       return date;
     };
-    const [messages, reports, pageViews, loginLinks, sessions] = await this.prisma.$transaction([
+    const [messages, reports, pageViews, loginLinks, sessions, deliveries] = await this.prisma.$transaction([
       this.prisma.supportRequest.deleteMany({ where: { status: { in: ['answered', 'closed'] }, updatedAt: { lt: monthsAgo(24) } } }),
       this.prisma.productReport.deleteMany({ where: { status: { not: 'open' }, resolvedAt: { lt: monthsAgo(24) } } }),
       this.prisma.pageView.deleteMany({ where: { createdAt: { lt: monthsAgo(13) } } }),
       // Espace client : liens de connexion et sessions expirés ne servent plus à rien.
       this.prisma.customerLoginToken.deleteMany({ where: { expiresAt: { lt: now } } }),
       this.prisma.customerSession.deleteMany({ where: { expiresAt: { lt: now } } }),
+      // Annonces de mises à jour : la liste d'envoi (adresses) n'est gardée que 6 mois ; les totaux restent.
+      this.prisma.announcementDelivery.deleteMany({ where: { announcement: { createdAt: { lt: monthsAgo(6) } } } }),
     ]);
     return {
       messages: messages.count,
       reports: reports.count,
       pageViews: pageViews.count,
       clientAccess: loginLinks.count + sessions.count,
+      announcementDeliveries: deliveries.count,
     };
   }
 }

@@ -469,6 +469,67 @@ export class EmailService {
   }
 
   // ─────────────────────────────────────────────
+  // Annonces de mises à jour
+  // ─────────────────────────────────────────────
+
+  /**
+   * Annonce d'une mise à jour de produit. Un client qui a déjà le produit reçoit un nouveau lien de
+   * téléchargement ; les autres, le lien de la fiche. Chaque e-mail porte un lien de désinscription,
+   * aussi dans les en-têtes List-Unsubscribe (désinscription en un clic dans Gmail).
+   * Renvoie false si l'e-mail n'a pas pu partir.
+   */
+  async sendProductUpdate(
+    to: string,
+    data: {
+      productName: string;
+      version: string | null;
+      message: string | null;
+      productUrl: string;
+      download: { url: string; hours: number; maxDownloads: number } | null;
+      unsubscribeUrl: string;
+      oneClickUnsubscribeUrl: string;
+    },
+  ): Promise<boolean> {
+    const name = EmailService.escapeHtml(data.productName);
+    const subject = `Mise à jour disponible : ${data.productName}`;
+    const version = data.version?.trim() ? ` (version ${EmailService.escapeHtml(data.version.trim())})` : '';
+    const lines = ['Bonjour,', `Une nouvelle version de <strong>${name}</strong>${version} est disponible sur BlackStore.`];
+    if (data.message) {
+      lines.push(
+        `<span style="display:block;border-left:3px solid #f97316;padding-left:12px;color:#ddd;">${EmailService.multiline(data.message)}</span>`,
+      );
+    }
+    lines.push(
+      data.download
+        ? `Vous avez déjà ce produit : téléchargez la nouvelle version avec le bouton ci-dessous (lien personnel valable ${data.download.hours} heures, ${data.download.maxDownloads} téléchargements).`
+        : 'Découvrez-la sur BlackStore.',
+    );
+    try {
+      await this.transporter.sendMail({
+        from: this.fromAddress,
+        to,
+        subject,
+        // Nodemailer ignore un en-tête List-Unsubscribe écrit à la main : il passe par l'option « list ».
+        list: { unsubscribe: data.oneClickUnsubscribeUrl },
+        headers: { 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
+        html: EmailService.sellerLayout({
+          lines,
+          button: data.download
+            ? { label: 'Télécharger la nouvelle version', url: data.download.url }
+            : { label: `Voir ${name}`, url: data.productUrl },
+          note: `Vous recevez cet e-mail parce que vous avez déjà commandé sur BlackStore. <a href="${data.unsubscribeUrl}" style="color:#999;">Ne plus recevoir ces annonces</a>.`,
+        }),
+      });
+      this.logger.log(`Annonce « ${subject} » envoyée à ${to}`);
+      return true;
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : String(error);
+      this.logger.error(`Échec envoi de l'annonce à ${to}: ${message}`);
+      return false;
+    }
+  }
+
+  // ─────────────────────────────────────────────
   // Espace client
   // ─────────────────────────────────────────────
 

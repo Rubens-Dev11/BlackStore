@@ -74,6 +74,7 @@ model Product {
   reviews             Review[]
   pageViews           PageView[]
   reports             ProductReport[]
+  announcements       ProductAnnouncement[]
   // Boutique du vendeur ; vide pour les produits de BlackStore. Une boutique
   // qui a des produits ne peut pas être supprimée.
   storeId             String?                        @map("store_id")
@@ -648,6 +649,61 @@ model Store {
 // ─────────────────────────────────────────────
 // VUE DE PAGE (ANALYTICS)
 // ─────────────────────────────────────────────
+// ─────────────────────────────────────────────
+// ANNONCES DE MISES À JOUR (e-mails aux clients)
+// ─────────────────────────────────────────────
+enum AnnouncementStatus {
+  sending
+  done
+}
+
+enum DeliveryStatus {
+  pending
+  sent
+  failed
+  skipped // désinscrit entre-temps
+}
+
+/// Annonce d'une mise à jour de produit, envoyée par e-mail à tous les clients (bouton dans l'admin).
+model ProductAnnouncement {
+  id         String                 @id @default(uuid())
+  productId  String                                         @map("product_id")
+  product    Product                @relation(fields: [productId], references: [id], onDelete: Cascade)
+  message    String?                @db.Text
+  status     AnnouncementStatus     @default(sending)
+  recipients Int                    @default(0)
+  sent       Int                    @default(0)
+  failed     Int                    @default(0)
+  deliveries AnnouncementDelivery[]
+  createdAt  DateTime               @default(now())        @map("created_at")
+  finishedAt DateTime?                                      @map("finished_at")
+
+  @@index([productId, createdAt])
+  @@map("product_announcements")
+}
+
+/// Un envoi par adresse : permet de reprendre un envoi interrompu sans écrire deux fois à la même personne.
+model AnnouncementDelivery {
+  id             String              @id @default(uuid())
+  announcementId String                                   @map("announcement_id")
+  announcement   ProductAnnouncement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+  email          String              @db.VarChar(150)     // en minuscules
+  status         DeliveryStatus      @default(pending)
+  error          String?             @db.VarChar(300)
+  sentAt         DateTime?                                @map("sent_at")
+
+  @@unique([announcementId, email])
+  @@map("announcement_deliveries")
+}
+
+/// Adresses qui ne veulent plus recevoir les annonces (lien de désinscription en un clic).
+model EmailUnsubscribe {
+  email     String   @id @db.VarChar(150) // en minuscules
+  createdAt DateTime @default(now())      @map("created_at")
+
+  @@map("email_unsubscribes")
+}
+
 model PageView {
   id        String   @id @default(uuid())
   productId String?                       @map("product_id")
