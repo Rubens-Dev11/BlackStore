@@ -18,6 +18,14 @@ interface PasswordChangeRequired {
   expiresInMinutes: number;
 }
 
+/** Code envoyé par e-mail : mot de passe à remplacer (connexion) ou oublié. */
+interface PendingChange {
+  challenge: string;
+  sentTo: string;
+  expiresInMinutes: number;
+  reason: 'replace' | 'forgot';
+}
+
 const INPUT_CLASS =
   'w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-orange-500';
 const BUTTON_CLASS =
@@ -32,8 +40,41 @@ export function LoginPage() {
   const { accessToken, setTokens } = useAuthStore();
   const [form, setForm] = useState({ email: '', password: '' });
   const [loading, setLoading] = useState<boolean>(false);
-  const [pending, setPending] = useState<PasswordChangeRequired | null>(null);
+  const [pending, setPending] = useState<PendingChange | null>(null);
   const [change, setChange] = useState(EMPTY_CHANGE);
+  const [forgotMode, setForgotMode] = useState(false);
+
+  // Mot de passe oublié : un code part à l'adresse de l'admin, puis le même formulaire que pour un mot de
+  // passe à remplacer (code + nouveau mot de passe).
+  const handleForgot = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const email = form.email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      notify.error('Indiquez votre adresse e-mail de connexion.');
+      return;
+    }
+    setLoading(true);
+    try {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/password/forgot`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      if (response.ok) {
+        const data: Omit<PendingChange, 'reason'> = await response.json();
+        setChange(EMPTY_CHANGE);
+        setForgotMode(false);
+        setPending({ ...data, reason: 'forgot' });
+        return;
+      }
+      const message = await responseMessage(response);
+      notify.error(Array.isArray(message) ? message[0] : message);
+    } catch (err) {
+      notify.error(NETWORK_ERROR);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const openSession = (data: LoginResponse, message: string) => {
     setTokens(data.accessToken, data.refreshToken, 'admin');
@@ -65,7 +106,7 @@ export function LoginPage() {
           // Le mot de passe ne sert plus : on ne le garde pas en mémoire.
           setForm({ ...form, password: '' });
           setChange(EMPTY_CHANGE);
-          setPending(data);
+          setPending({ challenge: data.challenge, sentTo: data.sentTo, expiresInMinutes: data.expiresInMinutes, reason: 'replace' });
           return;
         }
         openSession(data, 'Connexion réussie');
@@ -131,12 +172,25 @@ export function LoginPage() {
         {pending ? (
           <form onSubmit={handleChange} className="space-y-4">
             <div className="rounded-md border border-orange-500/40 bg-gray-900 px-4 py-3 text-sm text-gray-300" role="status">
-              <p className="font-semibold text-white">Votre mot de passe doit être remplacé</p>
-              <p className="mt-1">
-                Par sécurité, l'ancien mot de passe ne suffit plus. Un code à 6 chiffres vient d'être envoyé à{' '}
-                <span className="font-medium text-white">{pending.sentTo}</span> : il est valable{' '}
-                {pending.expiresInMinutes} minutes. Pensez à regarder dans les courriers indésirables.
-              </p>
+              {pending.reason === 'forgot' ? (
+                <>
+                  <p className="font-semibold text-white">Choisissez un nouveau mot de passe</p>
+                  <p className="mt-1">
+                    Si <span className="font-medium text-white">{pending.sentTo}</span> est l'adresse d'un administrateur, un code à
+                    6 chiffres vient d'y être envoyé : il est valable {pending.expiresInMinutes} minutes. Pensez à regarder dans les
+                    courriers indésirables.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="font-semibold text-white">Votre mot de passe doit être remplacé</p>
+                  <p className="mt-1">
+                    Par sécurité, l'ancien mot de passe ne suffit plus. Un code à 6 chiffres vient d'être envoyé à{' '}
+                    <span className="font-medium text-white">{pending.sentTo}</span> : il est valable{' '}
+                    {pending.expiresInMinutes} minutes. Pensez à regarder dans les courriers indésirables.
+                  </p>
+                </>
+              )}
             </div>
             <div>
               <label htmlFor="code" className="block text-sm font-medium text-gray-300 mb-1">
@@ -192,6 +246,32 @@ export function LoginPage() {
               Pas reçu de code ? Revenir à la connexion
             </button>
           </form>
+        ) : forgotMode ? (
+          <form onSubmit={handleForgot} className="space-y-4">
+            <p className="text-sm text-gray-300">
+              Indiquez votre adresse e-mail de connexion : vous recevrez un code à 6 chiffres pour choisir un nouveau mot de passe.
+            </p>
+            <div>
+              <label htmlFor="forgot-email" className="block text-sm font-medium text-gray-300 mb-1">
+                Email
+              </label>
+              <input
+                type="email"
+                id="forgot-email"
+                required
+                autoComplete="email"
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                className={INPUT_CLASS}
+              />
+            </div>
+            <button type="submit" disabled={loading} className={BUTTON_CLASS}>
+              {loading ? 'Envoi...' : 'Recevoir un code'}
+            </button>
+            <button type="button" onClick={() => setForgotMode(false)} className="w-full text-sm text-gray-400 hover:text-white">
+              Retour à la connexion
+            </button>
+          </form>
         ) : (
           <>
             {sessionExpired && (
@@ -230,6 +310,16 @@ export function LoginPage() {
                 {loading ? 'Connexion...' : 'Se connecter'}
               </button>
             </form>
+            <button
+              type="button"
+              onClick={() => {
+                setForm({ ...form, password: '' });
+                setForgotMode(true);
+              }}
+              className="mt-4 w-full text-sm text-gray-400 hover:text-white"
+            >
+              Mot de passe oublié ?
+            </button>
           </>
         )}
       </div>

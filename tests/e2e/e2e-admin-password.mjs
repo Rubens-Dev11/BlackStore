@@ -190,6 +190,38 @@ try {
   r = await login(NEW_PASSWORD);
   check('serveur d’e-mail arrêté : 503 et aucune demande gardée', r.status === 503 && /n'a pas pu être envoyé/.test(msg(r)) && sql('select count(*) from admin_password_challenges') === '0', { s: r.status, m: msg(r) });
   execSync('docker start bs-test-mailhog', { stdio: 'ignore' });
+
+  // ── Mot de passe oublié ──────────────────────────────────────────────
+  section('Mot de passe oublié');
+  await new Promise((resolve) => setTimeout(resolve, 2000)); // MailHog redémarre
+  sql('delete from admin_password_challenges');
+  sql(`update admins set must_change_password = false where email = '${ADMIN}'`);
+  const forgot = (email) => call('POST', '/auth/password/forgot', { body: { email } });
+  r = await forgot(`inconnu.${Date.now().toString(36)}@test.local`);
+  const fake = r.json;
+  check('adresse inconnue : même réponse, aucun e-mail', r.status === 200 && /Si cette adresse/.test(fake.message) && !!fake.challenge && (await mails()).length === 0, r.json);
+  r = await confirm(fake.challenge, '123456', `${NEW_PASSWORD}-inconnu`);
+  check('jeton d’une adresse inconnue : 410', r.status === 410, r.status);
+  r = await forgot('pas-une-adresse');
+  check('adresse mal formée : 400', r.status === 400, r.status);
+  r = await forgot(`  ${ADMIN.toUpperCase()} `);
+  const real = r.json;
+  const forgotMail = (await mails())[0];
+  const code5 = codeOf(forgotMail);
+  check(
+    'adresse de l’admin (majuscules, espaces) : code envoyé, texte « mot de passe oublié »',
+    r.status === 200 && real.sentTo === 'ad•••in@blackstore.cm' && /^\d{6}$/.test(code5 ?? '') && forgotMail.body.includes('Mot de passe oublié'),
+    { s: r.status, sentTo: real.sentTo, subject: forgotMail?.subject },
+  );
+  r = await forgot(ADMIN);
+  check('deuxième demande dans la minute : 429', r.status === 429, r.status);
+  const FORGOT_PASSWORD = `${NEW_PASSWORD}-oubli`;
+  r = await confirm(real.challenge, code5, FORGOT_PASSWORD);
+  check('code + nouveau mot de passe : session ouverte', r.status === 200 && !!r.json.accessToken, r.json);
+  r = await login(NEW_PASSWORD);
+  check('ancien mot de passe refusé', r.status === 401, r.status);
+  r = await login(FORGOT_PASSWORD);
+  check('nouveau mot de passe : connexion normale, sans code', r.status === 200 && !!r.json.accessToken, r.json);
 } finally {
   // Le mot de passe d'origine des essais est remis, pour les essais suivants.
   sql(`update admins set password_hash = '${original}', must_change_password = false where email = '${ADMIN}'`);

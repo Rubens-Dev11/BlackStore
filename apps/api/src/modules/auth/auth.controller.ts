@@ -5,6 +5,7 @@ import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { ConfirmPasswordChangeDto } from './dto/confirm-password-change.dto';
+import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { IpThrottlerGuard } from './guards/ip-throttler.guard';
 import { Throttle } from '@nestjs/throttler';
@@ -47,6 +48,17 @@ export class AuthController {
     this.setRefreshCookie(res, result.refreshToken);
     this.logger.log(`Login réussi pour l'email: ${loginDto.email}`);
     return { accessToken: result.accessToken, refreshToken: result.refreshToken };
+  }
+
+  @Post('password/forgot')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(IpThrottlerGuard)
+  @Throttle({ default: { limit: 5, ttl: 3_600_000 } })
+  @ApiOperation({ summary: 'Mot de passe oublié : code de sécurité envoyé à l’adresse de l’admin (même réponse pour une adresse inconnue)' })
+  @ApiResponse({ status: 200, description: 'Jeton à renvoyer avec le code à POST /auth/password/confirm' })
+  @ApiResponse({ status: 429, description: 'Code déjà envoyé il y a moins d’une minute, ou trop de demandes' })
+  forgotPassword(@Body() dto: ForgotPasswordDto) {
+    return this.authService.forgotPassword(dto.email);
   }
 
   @Post('password/confirm')

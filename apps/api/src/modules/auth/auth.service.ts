@@ -163,10 +163,28 @@ export class AuthService {
   }
 
   /**
-   * Mot de passe à remplacer : un code à 6 chiffres part à l'adresse de l'admin. Quelqu'un qui connaît
-   * seulement le mot de passe ne peut donc pas en choisir un nouveau.
+   * Mot de passe oublié : un code à 6 chiffres part à l'adresse de l'admin, puis il choisit un nouveau mot
+   * de passe avec confirmPasswordChange. Même réponse pour une adresse inconnue (avec un jeton qui ne mène à
+   * rien) : la page ne dit pas quelles adresses sont celles d'un administrateur.
    */
-  private async startPasswordChange(admin: Admin) {
+  async forgotPassword(rawEmail: string) {
+    const email = rawEmail.trim();
+    const message = "Si cette adresse est celle d'un administrateur, un code de sécurité vient d'y être envoyé.";
+    const admin = await this.prisma.admin.findFirst({ where: { email: { equals: email, mode: 'insensitive' }, isActive: true } });
+    if (!admin) {
+      this.logger.warn(`Mot de passe oublié demandé pour une adresse inconnue : ${email}`);
+      return { challenge: randomBytes(32).toString('base64url'), sentTo: maskEmail(email.toLowerCase()), expiresInMinutes: CODE_MINUTES, message };
+    }
+    const started = await this.startPasswordChange(admin, 'forgot');
+    return { challenge: started.challenge, sentTo: started.sentTo, expiresInMinutes: started.expiresInMinutes, message };
+  }
+
+  /**
+   * Code à 6 chiffres envoyé à l'adresse de l'admin, avant de choisir un nouveau mot de passe : mot de passe
+   * à remplacer (connexion) ou oublié. Quelqu'un qui connaît seulement le mot de passe, ou seulement
+   * l'adresse, ne peut donc pas en choisir un nouveau.
+   */
+  private async startPasswordChange(admin: Admin, reason: 'replace' | 'forgot' = 'replace') {
     const now = Date.now();
     const recent = await this.prisma.adminPasswordChallenge.findMany({
       where: { adminId: admin.id, createdAt: { gt: new Date(now - 3600_000) } },
@@ -192,11 +210,11 @@ export class AuthService {
         expiresAt: new Date(now + CODE_MINUTES * 60_000),
       },
     });
-    if (!(await this.emailService.sendAdminPasswordCode(admin.email, code, CODE_MINUTES))) {
+    if (!(await this.emailService.sendAdminPasswordCode(admin.email, code, CODE_MINUTES, reason))) {
       await this.prisma.adminPasswordChallenge.delete({ where: { id: created.id } });
       throw new ServiceUnavailableException("Le code de sécurité n'a pas pu être envoyé par e-mail : réessayez dans quelques minutes.");
     }
-    this.logger.warn(`Mot de passe à remplacer : code de sécurité envoyé à l'admin ${admin.email}`);
+    this.logger.warn(`${reason === 'forgot' ? 'Mot de passe oublié' : 'Mot de passe à remplacer'} : code de sécurité envoyé à l'admin ${admin.email}`);
     return {
       passwordChangeRequired: true as const,
       challenge,
@@ -221,7 +239,9 @@ export class AuthService {
       throw new GoneException(expired);
     }
     const challenge = await this.prisma.adminPasswordChallenge.findUnique({ where: { tokenHash }, include: { admin: true } });
-    if (!challenge || !challenge.admin.isActive || !challenge.admin.mustChangePassword) {
+    // Une demande valable prouve que le code est parti à l'adresse de l'admin (mot de passe à remplacer ou
+    // oublié) ; elles sont toutes effacées dès qu'un nouveau mot de passe est choisi.
+    if (!challenge || !challenge.admin.isActive) {
       throw new GoneException(expired);
     }
 
@@ -236,7 +256,7 @@ export class AuthService {
     }
 
     if (await bcrypt.compare(dto.newPassword, challenge.admin.passwordHash)) {
-      throw new BadRequestException("Choisissez un mot de passe différent de l'ancien : celui-ci doit être remplacé.");
+      throw new BadRequestException("Choisissez un mot de passe différent de l'ancien.");
     }
 
     const saltRounds = Number(this.configService.get('BCRYPT_SALT_ROUNDS')) || 12;

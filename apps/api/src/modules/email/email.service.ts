@@ -443,20 +443,24 @@ export class EmailService {
    * Code de sécurité demandé avant de remplacer un mot de passe admin à changer.
    * Renvoie false si l'e-mail n'a pas pu partir : sans ce code, l'admin ne peut pas se connecter.
    */
-  async sendAdminPasswordCode(to: string, code: string, minutes: number): Promise<boolean> {
+  async sendAdminPasswordCode(to: string, code: string, minutes: number, reason: 'replace' | 'forgot' = 'replace'): Promise<boolean> {
     const subject = 'Votre code de sécurité — BlackStore Admin';
+    const intro =
+      reason === 'forgot'
+        ? "Vous avez demandé un nouveau mot de passe pour l'admin BlackStore (« Mot de passe oublié »). Saisissez ce code sur la page de connexion, puis choisissez votre nouveau mot de passe."
+        : "Quelqu'un vient de se connecter à l'admin BlackStore avec le bon mot de passe. Par sécurité, ce mot de passe doit être remplacé : saisissez ce code sur la page de connexion, puis choisissez votre nouveau mot de passe.";
+    const warning =
+      reason === 'forgot'
+        ? "Si ce n'est pas vous qui l'avez demandé, ignorez cet e-mail : sans ce code, personne ne peut changer votre mot de passe. Ne le transmettez à personne."
+        : "Si ce n'est pas vous qui venez de vous connecter, quelqu'un connaît votre ancien mot de passe : ne transmettez ce code à personne, sans lui il ne peut pas entrer.";
     try {
       await this.transporter.sendMail({
         from: this.fromAddress,
         to,
         subject,
         html: EmailService.sellerLayout({
-          lines: [
-            'Bonjour,',
-            "Quelqu'un vient de se connecter à l'admin BlackStore avec le bon mot de passe. Par sécurité, ce mot de passe doit être remplacé : saisissez ce code sur la page de connexion, puis choisissez votre nouveau mot de passe.",
-            `<span style="font-size:32px;font-weight:bold;letter-spacing:6px;color:#f97316;">${code}</span>`,
-          ],
-          note: `Ce code est valable ${minutes} minutes. Si ce n'est pas vous qui venez de vous connecter, quelqu'un connaît votre ancien mot de passe : ne transmettez ce code à personne, sans lui il ne peut pas entrer.`,
+          lines: ['Bonjour,', intro, `<span style="font-size:32px;font-weight:bold;letter-spacing:6px;color:#f97316;">${code}</span>`],
+          note: `Ce code est valable ${minutes} minutes. ${warning}`,
         }),
       });
       this.logger.log(`E-mail admin « ${subject} » envoyé à ${to}`);
