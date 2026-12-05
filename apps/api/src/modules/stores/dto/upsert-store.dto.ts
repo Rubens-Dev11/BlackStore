@@ -2,6 +2,7 @@ import { IsOptional, IsString, IsUrl, Matches, MaxLength, MinLength } from 'clas
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { EmptyToNull, SELLER_PHONE_MESSAGE, SELLER_PHONE_PATTERN, Trim } from '../../sellers/dto/seller-fields';
+import { TrackingIdProperty } from '../../tracking/tracking-ids';
 
 const httpsUrl = (label: string) =>
   IsUrl(
@@ -60,4 +61,14 @@ export class UpsertStoreDto {
   @EmptyToNull()
   @Matches(SELLER_PHONE_PATTERN, { message: `WhatsApp : ${SELLER_PHONE_MESSAGE.toLowerCase()}` })
   whatsapp?: string | null;
+
+  // Pixels du vendeur (identifiants seulement), chargés sur ses pages après l'accord du visiteur.
+  @TrackingIdProperty('metaPixelId')
+  metaPixelId?: string | null;
+
+  @TrackingIdProperty('tiktokPixelId')
+  tiktokPixelId?: string | null;
+
+  @TrackingIdProperty('googleAnalyticsId')
+  googleAnalyticsId?: string | null;
 }

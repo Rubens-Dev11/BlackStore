@@ -23,6 +23,7 @@ import { ReportsModule } from './modules/reports/reports.module';
 import { IdentityModule } from './modules/identity/identity.module';
 import { WalletModule } from './modules/wallet/wallet.module';
 import { LegalModule } from './modules/legal/legal.module';
+import { TrackingModule } from './modules/tracking/tracking.module';
 import { SupportModule } from './modules/support/support.module';
 import { BackupsModule } from './modules/backups/backups.module';
 import { DisputesModule } from './modules/disputes/disputes.module';
@@ -106,6 +107,7 @@ import { AnnouncementsModule } from './modules/announcements/announcements.modul
     IdentityModule,
     WalletModule,
     LegalModule,
+    TrackingModule,
     SupportModule,
     BackupsModule,
     DisputesModule,

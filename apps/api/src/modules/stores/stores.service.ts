@@ -66,6 +66,9 @@ export class StoresService {
       instagramUrl: dto.instagramUrl ?? null,
       tiktokUrl: dto.tiktokUrl ?? null,
       whatsapp: dto.whatsapp ? SellersService.normalizePhone(dto.whatsapp) : null,
+      metaPixelId: dto.metaPixelId ?? null,
+      tiktokPixelId: dto.tiktokPixelId ?? null,
+      googleAnalyticsId: dto.googleAnalyticsId ?? null,
     };
 
     try {

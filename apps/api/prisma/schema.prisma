@@ -390,6 +390,11 @@ model MarketplaceSettings {
   contactEmail   String?  @db.VarChar(150)               @map("contact_email")
   contactPhone   String?  @db.VarChar(30)                @map("contact_phone")   // aussi WhatsApp
   hostingInfo    String?  @db.VarChar(300)               @map("hosting_info")    // nom et adresse de l'hébergeur
+  // Suivi publicitaire de BlackStore : identifiants seuls, chargés dans la boutique après l'accord du visiteur.
+  metaPixelId        String? @db.VarChar(20)             @map("meta_pixel_id")
+  tiktokPixelId      String? @db.VarChar(30)             @map("tiktok_pixel_id")
+  googleAnalyticsId  String? @db.VarChar(20)             @map("google_analytics_id")
+  googleTagManagerId String? @db.VarChar(20)             @map("google_tag_manager_id")
   updatedAt      DateTime @updatedAt                     @map("updated_at")
 
   @@map("marketplace_settings")
@@ -642,6 +647,10 @@ model Store {
   instagramUrl String?   @db.VarChar(200)         @map("instagram_url")
   tiktokUrl    String?   @db.VarChar(200)         @map("tiktok_url")
   whatsapp     String?   @db.VarChar(20)
+  // Pixels du vendeur : chargés seulement sur ses pages et pour ses ventes, après l'accord du visiteur.
+  metaPixelId       String? @db.VarChar(20)          @map("meta_pixel_id")
+  tiktokPixelId     String? @db.VarChar(30)          @map("tiktok_pixel_id")
+  googleAnalyticsId String? @db.VarChar(20)          @map("google_analytics_id")
   products     Product[]
   promoCodes   PromoCode[]
   createdAt    DateTime  @default(now())          @map("created_at")
