@@ -55,6 +55,12 @@ export default async function SellerTermsPage() {
           <li>Après confirmation de votre adresse e-mail, BlackStore vérifie votre compte avant de le valider. Il peut refuser une inscription incomplète, douteuse ou contraire à ces conditions.</li>
           <li>Votre boutique est publiée à l'adresse blackstore.pymail.cm/boutique/nom-de-votre-boutique une fois votre compte validé.</li>
           <li>Vous gardez votre mot de passe secret : toute action faite depuis votre compte est réputée faite par vous.</li>
+          <li>
+            Vous pouvez ajouter vos propres pixels publicitaires (Meta, TikTok, Google Analytics) en indiquant leurs identifiants. Ils ne se
+            chargent que sur votre boutique, vos fiches produit et les commandes de vos produits, après l'accord du visiteur, et ne reçoivent
+            que vos ventes (sans nom ni e-mail d'acheteur). Vous les utilisez seulement pour mesurer et améliorer vos publicités, dans le respect
+            de la loi et des règles de ces services ; BlackStore peut retirer un pixel utilisé de façon abusive.
+          </li>
         </ul>
       </LegalSection>
 
@@ -150,7 +156,8 @@ export default async function SellerTermsPage() {
       <LegalSection title="12. Données personnelles">
         <p>
           Vos données et vos pièces d'identité sont traitées comme le décrit la <Link href="/confidentialite" className={LINK}>politique de confidentialité</Link>.
-          Vous ne recevez pas les données personnelles des acheteurs : seulement le produit vendu, le montant et le numéro de commande.
+          Vous ne recevez pas les données personnelles des acheteurs : seulement le produit vendu, le montant et le numéro de commande (y compris
+          dans vos pixels publicitaires, s'il y en a).
         </p>
       </LegalSection>
 

@@ -18,6 +18,7 @@ import { useCartStore } from '@/stores/use-cart-store';
 import { trackPageView } from '@/lib/api/products';
 import type { ProductDetail } from '@/lib/api/products';
 import { toast } from 'sonner';
+import { TrackingPage, useTrack } from '@/components/tracking/tracking-page';
 import { ReviewForm } from '@/components/reviews/review-form';
 import { ReviewList } from '@/components/reviews/review-list';
 import { ReportProduct } from '@/components/products/report-product';
@@ -45,6 +46,8 @@ interface Props {
 export function ProductPageClient({ product }: Props) {
   const router = useRouter();
   const addItem = useCartStore((s) => s.addItem);
+  const track = useTrack();
+  const trackItem = { id: product.id, name: product.name, price: product.price };
   const [addedToCart, setAddedToCart] = useState(false);
   const [reviewsData, setReviewsData] = useState<ReviewResponse | null>(null);
   
@@ -76,6 +79,7 @@ export function ProductPageClient({ product }: Props) {
       price: product.price,
       coverImageUrl: product.coverImageUrl,
     });
+    track({ name: 'add_to_cart', items: [trackItem] });
     setAddedToCart(true);
     toast.success(`${product.name} ajouté au panier !`);
     setTimeout(() => setAddedToCart(false), 2000);
@@ -91,11 +95,13 @@ export function ProductPageClient({ product }: Props) {
       price: product.price,
       coverImageUrl: product.coverImageUrl,
     });
+    track({ name: 'add_to_cart', items: [trackItem] });
     router.push('/commande');
   };
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
+      <TrackingPage productIds={[product.id]} viewItem={trackItem} />
       {/* Retour */}
       <Link
         href="/"

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { LEGAL_LINKS } from '@/components/legal/legal-page';
+import { ConsentSettingsButton } from '@/components/tracking/tracking-page';
 
 /** Bas de page : liens vers les conditions, la confidentialité et le contact. */
 export function Footer() {
@@ -18,6 +19,7 @@ export function Footer() {
               {link.label}
             </Link>
           ))}
+          <ConsentSettingsButton className="transition-colors hover:text-white" />
         </nav>
       </div>
       <p className="pb-6 text-center text-xs text-zinc-600">© {new Date().getFullYear()} BlackStore</p>

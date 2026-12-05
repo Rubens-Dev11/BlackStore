@@ -47,9 +47,9 @@ export function LegalPage({ title, version, intro, current, children }: Props) {
 }
 
 /** Section numérotée d'un texte légal. */
-export function LegalSection({ title, children }: { title: string; children: React.ReactNode }) {
+export function LegalSection({ title, id, children }: { title: string; id?: string; children: React.ReactNode }) {
   return (
-    <section className="space-y-3">
+    <section id={id} className="scroll-mt-24 space-y-3">
       <h2 className="text-lg font-semibold text-white">{title}</h2>
       {children}
     </section>

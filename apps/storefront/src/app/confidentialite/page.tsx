@@ -22,7 +22,7 @@ export default async function PrivacyPage() {
       title="Politique de confidentialité"
       version={info.version}
       current="/confidentialite"
-      intro="BlackStore collecte seulement les données nécessaires pour vendre, livrer et payer, ne les vend à personne et n'utilise aucun cookie publicitaire. Voici le détail, conformément à la loi n° 2024/017 du 23 décembre 2024 relative à la protection des données à caractère personnel au Cameroun."
+      intro="BlackStore collecte seulement les données nécessaires pour vendre, livrer et payer, ne les vend à personne et n'utilise d'outils de mesure publicitaire qu'avec votre accord. Voici le détail, conformément à la loi n° 2024/017 du 23 décembre 2024 relative à la protection des données à caractère personnel au Cameroun."
     >
       <LegalSection title="1. Responsable du traitement">
         <p>
@@ -66,12 +66,16 @@ export default async function PrivacyPage() {
           </li>
           <li>Mesurer l'audience de façon anonymisée pour améliorer le catalogue (intérêt légitime).</li>
           <li>
+            Mesurer l'efficacité des publicités de BlackStore et des vendeurs avec les outils de Meta, TikTok et Google, seulement si vous l'acceptez
+            dans le bandeau du site (votre accord, que vous pouvez retirer à tout moment : voir la section 9).
+          </li>
+          <li>
             Vous annoncer par e-mail les mises à jour des produits du site, si vous avez déjà commandé chez nous (intérêt légitime). Chaque
             e-mail contient un lien pour ne plus les recevoir : la désinscription est immédiate.
           </li>
           <li>Répondre à vos messages, et respecter nos obligations légales, notamment comptables.</li>
         </ul>
-        <p>Vos données ne sont jamais vendues, ni utilisées pour de la publicité ciblée.</p>
+        <p>Vos données ne sont jamais vendues. Les outils publicitaires ne servent qu'avec votre accord, et BlackStore ne leur transmet ni votre nom, ni votre e-mail, ni votre numéro.</p>
       </LegalSection>
 
       <LegalSection title="4. Qui peut y accéder">
@@ -79,6 +83,11 @@ export default async function PrivacyPage() {
           <li>L'équipe BlackStore, pour ce qui relève de sa mission.</li>
           <li>Notre prestataire de paiement (CinetPay), pour les paiements Mobile Money.</li>
           <li>Notre hébergeur : les données sont stockées sur un serveur situé à Douala, au Cameroun ; les e-mails partent de notre propre serveur de messagerie.</li>
+          <li>
+            Si vous l'acceptez : Meta, TikTok et Google, pour les outils de mesure de BlackStore et ceux du vendeur de la boutique visitée. Ils
+            reçoivent les pages vues, les produits consultés, les achats (montant, numéro de commande) et des données techniques (cookies, adresse
+            IP, navigateur).
+          </li>
           <li>Les autorités, uniquement quand la loi l'exige.</li>
         </ul>
         <p>
@@ -90,7 +99,8 @@ export default async function PrivacyPage() {
       <LegalSection title="5. Données hors du Cameroun">
         <p>
           Vos données sont stockées au Cameroun. Le prestataire de paiement peut traiter la transaction dans un autre pays d'Afrique, avec des
-          garanties de sécurité adaptées. Une vidéo YouTube n'est chargée que si vous appuyez sur lecture : YouTube (Google) reçoit alors les
+          garanties de sécurité adaptées. Si vous acceptez les outils de mesure publicitaire, Meta, TikTok et Google traitent les données qu'ils reçoivent
+          hors du Cameroun (notamment en Irlande, aux États-Unis ou à Singapour), selon leurs propres politiques. Une vidéo YouTube n'est chargée que si vous appuyez sur lecture : YouTube (Google) reçoit alors les
           données de connexion habituelles, selon sa propre politique.
         </p>
       </LegalSection>
@@ -107,6 +117,7 @@ export default async function PrivacyPage() {
               <tr><td className={CELL}>Statistiques de visite (adresse IP transformée)</td><td className={CELL}>13 mois</td></tr>
               <tr><td className={CELL}>Listes d'envoi des annonces de mises à jour</td><td className={CELL}>6 mois, puis effacées automatiquement (seuls les totaux restent)</td></tr>
               <tr><td className={CELL}>Désinscriptions des annonces</td><td className={CELL}>tant que le site existe, pour ne plus jamais vous écrire</td></tr>
+              <tr><td className={CELL}>Votre choix sur les outils de mesure publicitaire</td><td className={CELL}>6 mois dans votre navigateur, puis redemandé</td></tr>
               <tr><td className={CELL}>Journaux techniques du serveur</td><td className={CELL}>environ 15 jours</td></tr>
               <tr><td className={CELL}>Liens de téléchargement</td><td className={CELL}>valables 72 heures en général</td></tr>
               <tr><td className={CELL}>Espace client : liens de connexion et sessions</td><td className={CELL}>30 minutes et 30 jours, puis effacés automatiquement</td></tr>
@@ -140,9 +151,22 @@ export default async function PrivacyPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="9. Cookies et stockage dans votre navigateur">
+      <LegalSection id="cookies" title="9. Cookies et stockage dans votre navigateur">
         <ul className={LIST}>
-          <li>Aucun cookie publicitaire ni outil de suivi tiers.</li>
+          <li>
+            Outils de mesure publicitaire (Meta, TikTok, Google) : ils ne se chargent que si vous appuyez sur « Accepter » dans le bandeau. Ils
+            déposent alors leurs propres cookies (par exemple _fbp, _ttp ou _ga) et reçoivent les pages vues, les produits consultés et les
+            achats (montant, numéro de commande) ; BlackStore ne leur transmet ni votre nom, ni votre e-mail, ni votre numéro.
+          </li>
+          <li>
+            Un vendeur peut ajouter ses propres outils : ils ne se chargent que sur sa page boutique, ses fiches produit et vos commandes de ses
+            produits, toujours après votre accord, et ne reçoivent que ses ventes.
+          </li>
+          <li>
+            Votre choix est gardé 6 mois dans votre navigateur, puis redemandé. Le lien « Cookies » en bas de chaque page permet de le changer ;
+            si vous retirez votre accord, les cookies de ces outils sont effacés. Refuser ne change rien au fonctionnement du site.
+          </li>
+          <li>Aucun de ces outils n'est chargé sur les pages de téléchargement, de connexion par lien ou de désinscription.</li>
           <li>La boutique garde votre panier et votre commande en cours dans la mémoire de votre navigateur.</li>
           <li>L'espace vendeur utilise un cookie de session et garde votre connexion dans votre navigateur.</li>
           <li>L'espace client « Mes achats » garde votre session (30 jours) dans la mémoire de votre navigateur ; « Se déconnecter » l'efface.</li>

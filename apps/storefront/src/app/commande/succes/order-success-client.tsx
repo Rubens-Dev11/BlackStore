@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { formatFcfa } from '@/lib/format';
+import { TrackingPage, useTrack } from '@/components/tracking/tracking-page';
+import { markPurchaseTracked, purchaseAlreadyTracked } from '@/lib/tracking/purchases';
 
 interface DownloadToken {
   token: string;
@@ -13,7 +15,10 @@ interface DownloadToken {
 }
 
 interface OrderItem {
+  /** Prix payé pour l'article, réduction déduite (FCFA). */
+  priceAtPurchase: number;
   product: {
+    id: string;
     name: string;
     slug: string;
     filePath?: string;
@@ -36,6 +41,20 @@ export function OrderSuccessClient() {
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const track = useTrack();
+
+  // Achat confirmé : envoyé une seule fois par commande aux pixels (même si la page est rechargée).
+  useEffect(() => {
+    // Attend l'affichage de la commande : les pixels de ses vendeurs sont alors déclarés (TrackingPage).
+    if (loading || !order || order.status !== 'paid' || purchaseAlreadyTracked(order.orderNumber)) return;
+    markPurchaseTracked(order.orderNumber);
+    track({
+      name: 'purchase',
+      orderNumber: order.orderNumber,
+      value: order.totalAmount,
+      items: order.items.map((item) => ({ id: item.product.id, name: item.product.name, price: item.priceAtPurchase })),
+    });
+  }, [loading, order, track]);
 
   useEffect(() => {
     const pendingOrder = sessionStorage.getItem('blackstore_pending_order');
@@ -121,6 +140,7 @@ export function OrderSuccessClient() {
 
   return (
     <main className="min-h-screen p-8 text-white">
+      <TrackingPage productIds={order.items.map((item) => item.product.id)} />
       <div className="container mx-auto py-8">
         <h1 className="text-3xl font-bold mb-8">Commande #{order.orderNumber}</h1>
         <div className="bg-gray-800 rounded-lg p-6 mb-6">

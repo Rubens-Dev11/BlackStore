@@ -1,6 +1,7 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { TrackingPage, useTrack } from '@/components/tracking/tracking-page';
 import Link from 'next/link';
 import { ArrowLeft, Loader2, ShieldCheck, Tag, X } from 'lucide-react';
 import { formatFcfa } from '@/lib/format';
@@ -38,6 +39,18 @@ export function CheckoutPageClient() {
       router.replace('/panier');
     }
   }, [mounted, items, router, isCompletingOrder]);
+
+  // « Début de commande » pour les pixels (une fois ; ceux des vendeurs ne reçoivent que leurs produits).
+  const track = useTrack();
+  const checkoutTracked = useRef(false);
+  useEffect(() => {
+    if (!mounted || items.length === 0 || checkoutTracked.current) return;
+    checkoutTracked.current = true;
+    track({
+      name: 'begin_checkout',
+      items: items.map((item) => ({ id: item.productId, name: item.name, price: item.price * item.quantity })),
+    });
+  }, [mounted, items, track]);
 
   if (!mounted || items.length === 0) {
     return (
@@ -172,6 +185,7 @@ export function CheckoutPageClient() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-8 animate-fade-in">
+      <TrackingPage productIds={items.map((item) => item.productId)} />
       {/* Retour */}
       <Link
         href="/panier"

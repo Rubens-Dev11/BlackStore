@@ -6,6 +6,7 @@ import { formatFcfa } from '@/lib/format';
 import { useCartStore } from '@/stores/use-cart-store';
 import { useState } from 'react';
 import type { ProductSummary } from '@/lib/api/products';
+import { useTrack } from '@/components/tracking/tracking-page';
 
 const PLATFORM_LABEL: Record<ProductSummary['platform'], string> = {
   android: '📱 Android',
@@ -21,6 +22,8 @@ export function ProductCard({ product }: ProductCardProps) {
   const hasDiscount =
     product.originalPrice !== null && product.originalPrice > product.price;
   const addItem = useCartStore((s) => s.addItem);
+  const track = useTrack();
+  const trackAdd = () => track({ name: 'add_to_cart', items: [{ id: product.id, name: product.name, price: product.price }] });
   const [addedToCart, setAddedToCart] = useState(false);
 
   const handleAddToCart = () => {
@@ -31,6 +34,7 @@ export function ProductCard({ product }: ProductCardProps) {
       price: product.price,
       coverImageUrl: product.coverImageUrl,
     });
+    trackAdd();
     setAddedToCart(true);
     setTimeout(() => setAddedToCart(false), 2000);
   };
@@ -43,6 +47,7 @@ export function ProductCard({ product }: ProductCardProps) {
       price: product.price,
       coverImageUrl: product.coverImageUrl,
     });
+    trackAdd();
     // Le Link vers la page produit gérera la navigation
     // L'utilisateur verra le feedback "Ajouté !" puis pourra acheter depuis la page produit
   };
