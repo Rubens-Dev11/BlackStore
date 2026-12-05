@@ -23,8 +23,18 @@ export class DownloadsController {
     @Res() res: Response,
   ) {
     try {
-      const stream = await this.downloadsService.streamFile(token, req);
-      return res.redirect(stream.presignedUrl);
+      const delivery = await this.downloadsService.streamFile(token, req);
+      if (delivery.kind === 'redirect') {
+        return res.redirect(delivery.url);
+      }
+      // Copie personnalisée (PDF protégé) : propre à l'acheteur, elle ne doit être gardée par aucun cache.
+      const asciiName = delivery.fileName.replace(/[^\x20-\x7E]|["\\]/g, '_');
+      res.setHeader('Content-Type', delivery.contentType);
+      res.setHeader('Content-Disposition', `attachment; filename="${asciiName}"; filename*=UTF-8''${encodeURIComponent(delivery.fileName)}`);
+      res.setHeader('Content-Length', String(delivery.body.length));
+      res.setHeader('Cache-Control', 'private, no-store');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      return res.end(delivery.body);
     } catch (error) {
       // Lien ouvert depuis un e-mail : le client voit une page qui explique quoi faire,
       // pas une réponse technique. Les autres appels gardent l'erreur JSON.

@@ -4,6 +4,7 @@ import { PrismaService } from '@/prisma';
 import { FileStorageService } from '../file-storage/file-storage.service';
 import { Request } from 'express';
 import * as crypto from 'crypto';
+import { looksLikePdf, PDF_PROTECTION_MAX_BYTES, pdfProtectionOf, protectPdf, withPdfSlot, type PdfStamp } from './pdf-protection';
 
 /**
  * État d'un lien de téléchargement, affiché au client par la page
@@ -25,7 +26,16 @@ export interface DownloadStatus {
   expireLe?: string;
   telechargementsRestants?: number;
   telechargementsMax?: number;
+  /** PDF livré avec l'e-mail de l'acheteur en bas de chaque page. */
+  filigrane?: boolean;
+  /** PDF protégé par un mot de passe à l'ouverture : le numéro de commande. */
+  motDePasse?: boolean;
 }
+
+/** Livraison d'un fichier : lien signé vers le stockage, ou copie personnalisée envoyée par l'API (PDF protégé). */
+export type DownloadDelivery =
+  | { kind: 'redirect'; url: string }
+  | { kind: 'file'; body: Buffer; fileName: string; contentType: string };
 
 /** Erreur renvoyée aux appels techniques (les navigateurs sont redirigés vers la page explicative). */
 const STATE_ERRORS: Record<Exclude<DownloadState, 'valide'>, () => HttpException> = {
@@ -38,7 +48,12 @@ const STATE_ERRORS: Record<Exclude<DownloadState, 'valide'>, () => HttpException
 };
 
 const tokenInclude = {
-  orderItem: { include: { product: true, order: { select: { status: true, orderNumber: true } } } },
+  orderItem: {
+    include: {
+      product: true,
+      order: { select: { status: true, orderNumber: true, buyerEmail: true, paidAt: true, createdAt: true } },
+    },
+  },
 } as const;
 
 /** Ce que le calcul de l'état d'un lien lit (jeton, commande, fichier du produit). */
@@ -101,6 +116,7 @@ export class DownloadsService {
       expireLe: downloadToken.expiresAt.toISOString(),
       telechargementsRestants: Math.max(0, downloadToken.maxDownloads - downloadToken.downloadCount),
       telechargementsMax: downloadToken.maxDownloads,
+      ...this.protectionFlags(downloadToken.orderItem.product),
     };
   }
 
@@ -113,7 +129,7 @@ export class DownloadsService {
   /**
    * Stream a file via download token.
    */
-  async streamFile(token: string, req: Request) {
+  async streamFile(token: string, req: Request): Promise<DownloadDelivery> {
     const downloadToken = await this.findToken(token);
     const etat = this.stateOf(downloadToken);
     if (etat !== 'valide' || !downloadToken) {
@@ -124,16 +140,33 @@ export class DownloadsService {
 
     this.logger.log(`Téléchargement initié — Token: ${token}, IP: ${ipHash}, Product: ${downloadToken.orderItem.productId}`);
 
-    await this.prisma.downloadToken.update({
-      where: { id: downloadToken.id },
-      data: { downloadCount: downloadToken.downloadCount + 1 },
+    // Compté en une seule requête, limite comprise : deux appuis simultanés ne peuvent pas dépasser le quota.
+    const counted = await this.prisma.downloadToken.updateMany({
+      where: { id: downloadToken.id, downloadCount: { lt: downloadToken.maxDownloads } },
+      data: { downloadCount: { increment: 1 } },
     });
+    if (counted.count === 0) {
+      throw STATE_ERRORS.quota();
+    }
 
-    // Extract the actual filename from filePath
-    const filePath = downloadToken.orderItem.product.filePath || '';
-    const fileName = filePath.split('/').pop() || downloadToken.orderItem.product.name;
+    const { product, order } = downloadToken.orderItem;
+    const filePath = product.filePath || '';
+    const fileName = filePath.split('/').pop() || product.name;
 
-    const presignedUrl = await this.fileStorageService.getPresignedUrl(
+    // PDF protégé : l'acheteur reçoit sa propre copie (filigrane, mot de passe = numéro de commande).
+    const protection = pdfProtectionOf(product);
+    if (protection.watermark || protection.password) {
+      const body = await this.protectedPdf(
+        filePath,
+        { email: order.buyerEmail, orderNumber: order.orderNumber, date: order.paidAt ?? order.createdAt },
+        { watermark: protection.watermark, password: protection.password ? order.orderNumber : null },
+      );
+      if (body) {
+        return { kind: 'file', body, fileName, contentType: 'application/pdf' };
+      }
+    }
+
+    const url = await this.fileStorageService.getPresignedUrl(
       filePath,
       3600,
       {
@@ -141,11 +174,48 @@ export class DownloadsService {
         'response-content-type': 'application/octet-stream',
       },
     );
+    return { kind: 'redirect', url };
+  }
 
+  /** Ce que la page du lien annonce au client (filigrane, mot de passe), pour un PDF seulement. */
+  private protectionFlags(product: Parameters<typeof pdfProtectionOf>[0]): Pick<DownloadStatus, 'filigrane' | 'motDePasse'> {
+    const protection = pdfProtectionOf(product);
     return {
-      presignedUrl,
-      fileName: downloadToken.orderItem.product.name, // Keep original product name for response? The spec expects product.name? We'll keep as before.
-      mimeType: 'application/octet-stream',
+      ...(protection.watermark && { filigrane: true }),
+      ...(protection.password && { motDePasse: true }),
     };
+  }
+
+  /**
+   * Copie personnalisée du PDF, ou null s'il faut livrer le fichier tel quel : trop lourd, pas vraiment
+   * un PDF, ou illisible (PDF déjà chiffré, abîmé…). L'acheteur a payé : il reçoit toujours son fichier,
+   * et l'anomalie est notée dans le journal.
+   */
+  private async protectedPdf(
+    filePath: string,
+    stamp: PdfStamp,
+    options: { watermark: boolean; password: string | null },
+  ): Promise<Buffer | null> {
+    const started = Date.now();
+    try {
+      return await withPdfSlot(async () => {
+        const bytes = await this.fileStorageService.getObjectBytes(filePath, PDF_PROTECTION_MAX_BYTES);
+        if (!bytes) {
+          this.logger.warn(`PDF livré sans protection : plus de ${PDF_PROTECTION_MAX_BYTES / 1024 / 1024} Mo (${filePath})`);
+          return null;
+        }
+        if (!looksLikePdf(bytes)) {
+          this.logger.warn(`PDF livré sans protection : le fichier n'est pas un PDF (${filePath})`);
+          return null;
+        }
+        const body = Buffer.from(await protectPdf(bytes, stamp, options));
+        this.logger.log(`PDF personnalisé en ${Date.now() - started} ms (${Math.round(bytes.length / 1024)} Ko)`);
+        return body;
+      });
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : String(error);
+      this.logger.error(`PDF livré sans protection : ${message} (${filePath})`);
+      return null;
+    }
   }
 }

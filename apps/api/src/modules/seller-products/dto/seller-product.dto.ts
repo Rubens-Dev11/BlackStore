@@ -15,7 +15,7 @@ import {
   Min,
   MinLength,
 } from 'class-validator';
-import { EmptyToNull, Trim } from '../../sellers/dto/seller-fields';
+import { EmptyToNull, StrictBoolean, Trim } from '../../sellers/dto/seller-fields';
 import { YouTubeVideoUrl } from '../../products/youtube';
 
 export const SELLER_PRICE_MAX = 1_000_000;
@@ -87,6 +87,18 @@ export class CreateSellerProductDto {
   })
   @YouTubeVideoUrl()
   demoVideoUrl?: string | null;
+
+  @ApiPropertyOptional({ description: 'PDF : e-mail de l’acheteur et numéro de commande en bas de chaque page (activé par défaut)' })
+  @IsOptional()
+  @StrictBoolean()
+  @IsBoolean({ message: 'Choix du filigrane invalide' })
+  pdfWatermark?: boolean;
+
+  @ApiPropertyOptional({ description: 'PDF : mot de passe à l’ouverture, le numéro de commande de l’acheteur' })
+  @IsOptional()
+  @StrictBoolean()
+  @IsBoolean({ message: 'Choix du mot de passe invalide' })
+  pdfPassword?: boolean;
 }
 
 export class UpdateSellerProductDto extends PartialType(CreateSellerProductDto) {}

@@ -7,6 +7,7 @@ import { CreateOrderDto } from './dto/create-order.dto';
 import { PUBLIC_PRODUCT_WHERE } from '../products/product-visibility';
 import { WalletService } from '../wallet/wallet.service';
 import { LEGAL_VERSION } from '../legal/legal-version';
+import { pdfPasswordFor } from '../downloads/pdf-protection';
 import { PromoCodesService, PromoUnit } from '../promo-codes/promo-codes.service';
 
 @Injectable()
@@ -183,6 +184,7 @@ export class OrdersService {
           token: t.token,
           expiresAt: t.expiresAt,
           maxDownloads: t.maxDownloads,
+          pdfPassword: pdfPasswordFor(t.orderItem.product, order.orderNumber),
         })),
       );
     } catch (error) {
@@ -196,6 +198,7 @@ export class OrdersService {
         token: t.token,
         expiresAt: t.expiresAt,
         maxDownloads: t.maxDownloads,
+        pdfPassword: pdfPasswordFor(t.orderItem.product, order.orderNumber),
       }));
 
       await this.emailService.sendOrderConfirmation({
@@ -329,6 +332,7 @@ export class OrdersService {
         token: t.token,
         expiresAt: t.expiresAt,
         maxDownloads: t.maxDownloads,
+        pdfPassword: pdfPasswordFor(downloadTokens[i].orderItem.product, order.orderNumber),
       })),
     );
 

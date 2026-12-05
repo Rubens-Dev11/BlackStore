@@ -302,6 +302,8 @@ export class ProductsService {
         installVideoUrl: createProductDto.installVideoUrl ?? null,
         seoTitle: createProductDto.seoTitle ?? null,
         seoDescription: createProductDto.seoDescription ?? null,
+        pdfWatermark: createProductDto.pdfWatermark ?? true,
+        pdfPassword: createProductDto.pdfPassword ?? false,
       },
     });
   }
@@ -337,6 +339,8 @@ export class ProductsService {
         installVideoUrl: updateProductDto.installVideoUrl,
         seoTitle: updateProductDto.seoTitle,
         seoDescription: updateProductDto.seoDescription,
+        pdfWatermark: updateProductDto.pdfWatermark,
+        pdfPassword: updateProductDto.pdfPassword,
       },
     });
   }

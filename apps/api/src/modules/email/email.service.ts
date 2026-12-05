@@ -60,10 +60,17 @@ export class EmailService {
     });
   }
 
+  /** Rappel du mot de passe d'un PDF protégé (le numéro de commande), sous le lien du produit. */
+  private static pdfPasswordLine(password?: string | null): string {
+    return password
+      ? `<br><span style="color:#999;">PDF protégé : mot de passe à l'ouverture <strong style="color:#f97316;">${EmailService.escapeHtml(password)}</strong> (votre numéro de commande).</span>`
+      : '';
+  }
+
   async sendDownloadEmail(
     to: string,
     customerName: string,
-    items: Array<{ name: string; token: string; expiresAt: Date; maxDownloads: number }>,
+    items: Array<{ name: string; token: string; expiresAt: Date; maxDownloads: number; pdfPassword?: string | null }>,
   ): Promise<void> {
     try {
       const productList = items
@@ -73,6 +80,7 @@ export class EmailService {
               <strong>${EmailService.escapeHtml(item.name)}</strong><br>
               <a href="${this.downloadUrl(item.token)}">Télécharger</a>
               (${item.maxDownloads} téléchargements, jusqu'au ${EmailService.formatExpiry(item.expiresAt)})
+              ${EmailService.pdfPasswordLine(item.pdfPassword)}
             </li>
           `,
         )
@@ -110,6 +118,7 @@ export class EmailService {
       token: string;
       expiresAt: Date;
       maxDownloads: number;
+      pdfPassword?: string | null;
     }>;
     totalAmount: number;
     /** Code promo appliqué et réduction obtenue. */
@@ -121,7 +130,7 @@ export class EmailService {
         : '';
       const tokenLinks = data.items.map(item => `
         <tr>
-          <td style="padding:8px;border:1px solid #333;">${EmailService.escapeHtml(item.productName)}</td>
+          <td style="padding:8px;border:1px solid #333;">${EmailService.escapeHtml(item.productName)}${EmailService.pdfPasswordLine(item.pdfPassword)}</td>
           <td style="padding:8px;border:1px solid #333;">
             <a href="${this.downloadUrl(item.token)}" style="color:#f97316;">Télécharger</a>
           </td>

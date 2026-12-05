@@ -13,6 +13,7 @@ import { WalletService } from '../wallet/wallet.service';
 import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
 import { v4 as uuidv4 } from 'uuid';
+import { pdfPasswordFor } from '../downloads/pdf-protection';
 
 type OrderWithItems = Order & { items: (OrderItem & { product: Product })[] };
 
@@ -225,6 +226,7 @@ export class PaymentsService {
         token: t.token,
         expiresAt: t.expiresAt,
         maxDownloads: t.maxDownloads,
+        pdfPassword: pdfPasswordFor(t.orderItem.product, order.orderNumber),
       })),
     );
 
@@ -233,6 +235,7 @@ export class PaymentsService {
       token: t.token,
       expiresAt: t.expiresAt,
       maxDownloads: t.maxDownloads,
+      pdfPassword: pdfPasswordFor(t.orderItem.product, order.orderNumber),
     }));
 
     await this.emailService.sendOrderConfirmation({

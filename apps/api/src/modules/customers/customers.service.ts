@@ -4,6 +4,7 @@ import { createHash, randomBytes } from 'crypto';
 import { PrismaService } from '@/prisma';
 import { EmailService } from '../email/email.service';
 import { downloadState } from '../downloads/downloads.service';
+import { pdfProtectionOf } from '../downloads/pdf-protection';
 import { requestDeadline } from '../disputes/dispute-rules';
 
 const LOGIN_LINK_MINUTES = 30;
@@ -110,7 +111,17 @@ export class CustomersService {
           orderBy: { createdAt: 'asc' },
           include: {
             product: {
-              select: { name: true, slug: true, isActive: true, filePath: true, storeId: true, scanStatus: true, store: { select: { name: true, slug: true } } },
+              select: {
+                name: true,
+                slug: true,
+                isActive: true,
+                filePath: true,
+                storeId: true,
+                scanStatus: true,
+                pdfWatermark: true,
+                pdfPassword: true,
+                store: { select: { name: true, slug: true } },
+              },
             },
             downloadTokens: { orderBy: { createdAt: 'desc' }, take: 1 },
             dispute: { select: { reference: true, status: true } },
@@ -131,12 +142,15 @@ export class CustomersService {
           totalAmount: order.totalAmount,
           items: order.items.map((item) => {
             const token = item.downloadTokens[0] ?? null;
+            const protection = pdfProtectionOf(item.product);
             return {
               id: item.id,
               productName: item.product.name,
               // Fiche du produit seulement s'il est encore en vente.
               productSlug: item.product.isActive ? item.product.slug : null,
               store: item.product.store,
+              // PDF protégé : e-mail en filigrane, mot de passe à l'ouverture = numéro de commande.
+              pdf: protection.watermark || protection.password ? protection : null,
               price: item.priceAtPurchase,
               download: token
                 ? {

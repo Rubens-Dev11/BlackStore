@@ -62,6 +62,10 @@ model Product {
   fileHash            String?     @db.VarChar(64)   @map("file_hash")
   maxDownloads        Int         @default(3)        @map("max_downloads")
   downloadExpiryHours Int         @default(72)       @map("download_expiry_hours")
+  // Protection des PDF à la livraison : filigrane « Acheté par <e-mail> — commande <numéro> » sur chaque page
+  // (par défaut) et, au choix, mot de passe à l'ouverture = numéro de commande. Sans effet sur les autres fichiers.
+  pdfWatermark        Boolean     @default(true)     @map("pdf_watermark")
+  pdfPassword         Boolean     @default(false)    @map("pdf_password")
   downloadCount       Int         @default(0)        @map("download_count") // Inutilisé : le nombre affiché est calculé depuis les commandes payées (ProductsService)
   viewCount           Int         @default(0)        @map("view_count")
   ratingAvg           Decimal     @default(0) @db.Decimal(3, 2) @map("rating_avg")

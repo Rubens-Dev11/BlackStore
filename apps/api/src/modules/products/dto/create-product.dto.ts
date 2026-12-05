@@ -13,7 +13,7 @@ import {
   Min,
   MinLength,
 } from 'class-validator';
-import { EmptyToNull } from '../../sellers/dto/seller-fields';
+import { EmptyToNull, StrictBoolean } from '../../sellers/dto/seller-fields';
 import { YouTubeVideoUrl } from '../youtube';
 
 export class CreateProductDto {
@@ -104,4 +104,14 @@ export class CreateProductDto {
   @IsString()
   @MaxLength(160, { message: 'La description SEO doit faire au plus 160 caractères' })
   seoDescription?: string | null;
+
+  @IsOptional()
+  @StrictBoolean()
+  @IsBoolean({ message: 'Choix du filigrane invalide' })
+  pdfWatermark?: boolean;
+
+  @IsOptional()
+  @StrictBoolean()
+  @IsBoolean({ message: 'Choix du mot de passe invalide' })
+  pdfPassword?: boolean;
 }

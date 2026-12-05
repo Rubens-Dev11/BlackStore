@@ -129,6 +129,20 @@ export class FileStorageService implements OnModuleInit {
     return this.minioClient.getObject(this.bucketName, objectKey);
   }
 
+  /**
+   * Fichier stocké lu entièrement en mémoire (PDF personnalisé à la livraison), ou null s'il dépasse
+   * maxBytes : il est alors livré tel quel.
+   */
+  async getObjectBytes(objectKey: string, maxBytes: number): Promise<Buffer | null> {
+    const { size } = await this.minioClient.statObject(this.bucketName, objectKey);
+    if (size > maxBytes) return null;
+    const chunks: Buffer[] = [];
+    for await (const chunk of await this.minioClient.getObject(this.bucketName, objectKey)) {
+      chunks.push(chunk as Buffer);
+    }
+    return Buffer.concat(chunks);
+  }
+
   /** Tous les fichiers stockés (nom et taille), pour la copie hors du serveur. */
   async listAllObjects(): Promise<Array<{ name: string; size: number }>> {
     const objects: Array<{ name: string; size: number }> = [];

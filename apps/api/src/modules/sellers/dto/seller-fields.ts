@@ -24,3 +24,13 @@ export const EmptyToNull = () =>
     const trimmed = value.trim();
     return trimmed === '' ? null : trimmed;
   });
+
+/**
+ * Case à cocher : seul un vrai booléen (ou « true » / « false ») est accepté. La valeur brute est lue
+ * (avec enableImplicitConversion, la chaîne « false » deviendrait vraie).
+ */
+export const StrictBoolean = () =>
+  Transform(({ obj, key }) => {
+    const raw = (obj as Record<string, unknown>)[key];
+    return raw === 'true' ? true : raw === 'false' ? false : raw;
+  });
