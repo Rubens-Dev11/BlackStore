@@ -63,7 +63,7 @@ const categoryId = (await call('GET', '/categories')).json[0].id;
 
 section('Informations des pages légales');
 let r = await call('GET', '/legal');
-check('version des textes et règles de la marketplace', r.status === 200 && r.json.version === '2026-11-17' && r.json.marketplace.commissionRate === 10 && r.json.marketplace.holdDays === 7 && r.json.marketplace.minWithdrawal === 5000, r.json);
+check('version des textes et règles de la marketplace', r.status === 200 && r.json.version === '2026-12-05' && r.json.marketplace.commissionRate === 10 && r.json.marketplace.holdDays === 7 && r.json.marketplace.minWithdrawal === 5000, r.json);
 check('éditeur pas encore renseigné', r.json.operator.name === null && r.json.contact.email === null && r.json.hosting === null, r.json);
 check('adresses du site et de l’espace vendeur', r.json.urls.storefront === 'http://localhost:3001' && r.json.urls.sellerApp === 'http://localhost:3002', r.json.urls);
 r = await call('PUT', '/admin/legal-info', { body: { legalName: 'Pirate' } });
@@ -110,7 +110,7 @@ r = await call('POST', '/seller/auth/register', { body: { ...seller, acceptTerms
 check('« false » en texte : refusé', r.status === 400, msg(r));
 r = await call('POST', '/seller/auth/register', { body: { ...seller, acceptTerms: true } });
 check('case cochée : compte créé', r.status === 201, [r.status, msg(r)]);
-check('version et date d’acceptation enregistrées', sql(`select terms_version || '|' || (terms_accepted_at is not null) from sellers where email = '${email}'`) === '2026-11-17|true');
+check('version et date d’acceptation enregistrées', sql(`select terms_version || '|' || (terms_accepted_at is not null) from sellers where email = '${email}'`) === '2026-12-05|true');
 
 section('Conditions générales acceptées à la commande');
 const demo = (await call('GET', '/products/logiciel-demo-desktop-v2')).json;
@@ -121,7 +121,7 @@ check('commande sans accepter : refusée', r.status === 400 && /conditions gén�
 r = await call('POST', '/orders', { body: { ...order, acceptTerms: true } });
 const paidOrder = r.json;
 check('case cochée : commande créée', r.status === 201 && !!paidOrder.orderNumber, [r.status, msg(r)]);
-check('version acceptée enregistrée sur la commande', sql(`select terms_version from orders where id = '${paidOrder.id}'`) === '2026-11-17');
+check('version acceptée enregistrée sur la commande', sql(`select terms_version from orders where id = '${paidOrder.id}'`) === '2026-12-05');
 
 section('Formulaire de contact');
 const contact = { topic: 'refund', name: 'Jean-Paul Testeur', email: buyer, orderNumber: paidOrder.orderNumber.toLowerCase(), message: 'Le logiciel ne se lance pas : <b>erreur 0xc000007b</b> au démarrage.' };
