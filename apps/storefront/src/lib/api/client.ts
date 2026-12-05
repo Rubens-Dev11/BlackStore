@@ -26,6 +26,8 @@ export interface ClientPurchases {
       productName: string;
       productSlug: string | null;
       store: { name: string; slug: string } | null;
+      /** PDF protégé : filigrane avec l'e-mail, mot de passe à l'ouverture (le numéro de commande). */
+      pdf: { watermark: boolean; password: boolean } | null;
       price: number;
       download: { token: string; etat: DownloadState; expiresAt: string; remaining: number; max: number } | null;
       dispute: { reference: string; status: DisputeStatus } | null;

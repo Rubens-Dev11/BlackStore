@@ -72,6 +72,10 @@ export default async function TermsPage() {
             ces limites figurent dans l'e-mail. Téléchargez et gardez votre fichier dès réception.
           </li>
           <li>
+            Les PDF sont en général personnalisés : votre adresse e-mail et votre numéro de commande figurent en bas de chaque page, et
+            certains demandent ce numéro comme mot de passe à l'ouverture (rappelé dans l'e-mail et sur la page de téléchargement).
+          </li>
+          <li>
             Vos achats restent consultables dans votre espace <Link href="/mon-espace" className={LINK}>« Mes achats »</Link>, ouvert par un lien
             envoyé à l'adresse e-mail de la commande.
           </li>

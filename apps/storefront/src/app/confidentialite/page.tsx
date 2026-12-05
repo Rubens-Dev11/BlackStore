@@ -60,6 +60,10 @@ export default async function PrivacyPage() {
           <li>Gérer les comptes vendeurs, leurs boutiques et le paiement de leurs ventes (exécution du contrat vendeur).</li>
           <li>Vérifier l'identité des vendeurs avant un retrait, pour éviter la fraude et le vol d'argent (votre accord est demandé à l'envoi des pièces).</li>
           <li>Protéger le site et ses utilisateurs : antivirus, lutte contre la fraude et les abus (intérêt légitime).</li>
+          <li>
+            Protéger les fichiers vendus : votre adresse e-mail et votre numéro de commande sont inscrits en bas de chaque page des PDF que vous
+            téléchargez (filigrane), pour décourager leur diffusion ; ils ne sont visibles que par ceux qui ont le fichier (intérêt légitime).
+          </li>
           <li>Mesurer l'audience de façon anonymisée pour améliorer le catalogue (intérêt légitime).</li>
           <li>
             Vous annoncer par e-mail les mises à jour des produits du site, si vous avez déjà commandé chez nous (intérêt légitime). Chaque

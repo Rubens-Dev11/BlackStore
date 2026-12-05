@@ -74,6 +74,10 @@ export default async function SellerTermsPage() {
         <ul className={LIST}>
           <li>Votre premier produit est vérifié par BlackStore avant sa mise en ligne. Les suivants sont publiés directement, sauf un produit déjà refusé, qui repasse par la vérification.</li>
           <li>Chaque fichier est analysé par un antivirus : le produit reste invisible tant que l'analyse n'est pas terminée.</li>
+          <li>
+            Vos PDF sont livrés avec l'e-mail de l'acheteur et le numéro de commande en bas de chaque page (filigrane, que vous pouvez
+            désactiver) et, si vous le choisissez, avec ce numéro comme mot de passe à l'ouverture. Les autres fichiers sont livrés tels quels.
+          </li>
           <li>BlackStore peut retirer un produit ou suspendre une boutique après un signalement ou une infraction ; le motif vous est envoyé par e-mail.</li>
         </ul>
       </LegalSection>

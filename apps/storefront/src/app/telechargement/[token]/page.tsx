@@ -56,12 +56,29 @@ export default async function DownloadPage({ params }: Props) {
   return <ErrorPanel {...panel} />;
 }
 
+/** PDF protégé : ce que le client doit savoir avant de l'ouvrir. */
+function PdfNotice({ status }: { status: DownloadStatus }) {
+  if (!status.motDePasse && !status.filigrane) return null;
+  return (
+    <p className="rounded-md border border-orange-500/30 bg-orange-500/5 px-3 py-2 text-sm">
+      {status.motDePasse && (
+        <>
+          Ce PDF est protégé : à l&apos;ouverture, saisissez votre numéro de commande{' '}
+          <strong className="font-mono text-orange-300">{status.commande}</strong> (majuscules et tirets compris).{' '}
+        </>
+      )}
+      {status.filigrane && <>Votre adresse e-mail et ce numéro figurent en bas de chaque page : ce fichier est personnel, ne le partagez pas.</>}
+    </p>
+  );
+}
+
 function describe(status: DownloadStatus, fileUrl: string): ComponentProps<typeof ErrorPanel> {
   switch (status.etat) {
     case 'valide': {
       const remaining = status.telechargementsRestants ?? 0;
       const details = detailsOf(status, true);
       details.push({ label: 'Téléchargements restants', value: `${remaining} sur ${status.telechargementsMax ?? remaining}` });
+      if (status.motDePasse && status.commande) details.push({ label: 'Mot de passe du PDF', value: status.commande });
       return {
         icon: Download,
         tone: 'success',
@@ -72,6 +89,7 @@ function describe(status: DownloadStatus, fileUrl: string): ComponentProps<typeo
         children: (
           <>
             <p>Le téléchargement démarre dès que vous appuyez sur le bouton. Chaque appui compte comme un téléchargement.</p>
+            <PdfNotice status={status} />
             <p className="text-sm">
               Le fichier ne fonctionne pas ou ne correspond pas à sa description ?{' '}
               <Link

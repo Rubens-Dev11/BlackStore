@@ -10,6 +10,10 @@ export interface DownloadStatus {
   expireLe?: string;
   telechargementsRestants?: number;
   telechargementsMax?: number;
+  /** PDF livré avec l'e-mail de l'acheteur en bas de chaque page. */
+  filigrane?: boolean;
+  /** PDF protégé par un mot de passe à l'ouverture : le numéro de commande. */
+  motDePasse?: boolean;
 }
 
 /** Lu côté serveur ; une panne de l'API lève une erreur (page « Réessayer »). */

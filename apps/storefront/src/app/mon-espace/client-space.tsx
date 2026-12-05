@@ -57,6 +57,11 @@ function ItemActions({ item, orderNumber }: { item: Item; orderNumber: string })
           </span>
         </div>
       )}
+      {item.pdf?.password && d?.etat !== 'annule' && (
+        <p className="text-xs text-zinc-300">
+          PDF protégé : mot de passe à l&apos;ouverture <strong className="font-mono text-orange-300">{orderNumber}</strong> (votre numéro de commande).
+        </p>
+      )}
       {(d?.etat === 'expire' || d?.etat === 'quota') && (
         <p className="text-zinc-400">
           {d.etat === 'expire' ? `Lien expiré le ${formatDateTime(d.expiresAt)}.` : `Les ${d.max} téléchargements de ce lien ont été utilisés.`}{' '}
