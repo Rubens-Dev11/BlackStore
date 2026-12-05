@@ -35,6 +35,8 @@ interface Product {
   maxDownloads: number;
   downloadExpiryHours: number;
   filePath: string | null;
+  pdfWatermark: boolean;
+  pdfPassword: boolean;
 }
 
 interface ProductFormData {
@@ -60,6 +62,8 @@ interface ProductFormData {
   downloadExpiryHours: string;
   filePath: string;
   isFree: boolean;
+  pdfWatermark: boolean;
+  pdfPassword: boolean;
 }
 
 const EMPTY_FORM: ProductFormData = {
@@ -85,6 +89,8 @@ const EMPTY_FORM: ProductFormData = {
   downloadExpiryHours: '72',
   filePath: '',
   isFree: false,
+  pdfWatermark: true,
+  pdfPassword: false,
 };
 
 function productToForm(p: Product): ProductFormData {
@@ -111,6 +117,8 @@ function productToForm(p: Product): ProductFormData {
     downloadExpiryHours: String(p.downloadExpiryHours),
     filePath: p.filePath ?? '',
     isFree: p.price === 0,
+    pdfWatermark: p.pdfWatermark ?? true,
+    pdfPassword: p.pdfPassword ?? false,
   };
 }
 
@@ -130,6 +138,8 @@ function formToCreatePayload(f: ProductFormData) {
     downloadExpiryHours: parseInt(f.downloadExpiryHours, 10) || 72,
     isFeatured: f.isFeatured,
     platform: f.platform,
+    pdfWatermark: f.pdfWatermark,
+    pdfPassword: f.pdfPassword,
     ...detailFields(f, undefined),
   };
 }
@@ -180,6 +190,8 @@ function formToUpdatePayload(f: ProductFormData) {
     isFeatured: f.isFeatured,
     isActive: f.isActive,
     ...(f.platform && { platform: f.platform }),
+    pdfWatermark: f.pdfWatermark,
+    pdfPassword: f.pdfPassword,
     ...detailFields(f, null),
   };
 }
@@ -192,6 +204,7 @@ import { productSchema } from '@/lib/validations';
 import { apiErrorMessage } from '@/components/form-field';
 import { YOUTUBE_URL_MESSAGE, youTubeId, youTubeThumbnail } from '@/lib/youtube';
 import { ProductAnnouncement } from '@/components/product-announcement';
+import { PdfProtectionFields } from '@/components/pdf-protection-fields';
 
 function slugify(text: string) {
   return text.toLowerCase()
@@ -713,6 +726,13 @@ export function ProductFormPage() {
               Durée de validité des tokens de téléchargement après paiement
             </p>
           </div>
+
+          <PdfProtectionFields
+            watermark={form.pdfWatermark}
+            password={form.pdfPassword}
+            filePath={uploadedFilePath ?? form.filePath}
+            onChange={handleChange}
+          />
         </fieldset>
 
         {/* ── Section Guide d'installation ── */}

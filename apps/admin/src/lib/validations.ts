@@ -143,6 +143,8 @@ export const sellerProductSchema = z
     version: z.string().trim().max(20, 'La version doit faire au plus 20 caractères'),
     tags: z.array(z.string().max(30, 'Chaque mot-clé doit faire au plus 30 caractères')).max(8, '8 mots-clés au maximum'),
     demoVideoUrl: z.string().trim().refine((v) => v === '' || youTubeId(v) !== null, YOUTUBE_URL_MESSAGE),
+    pdfWatermark: z.boolean(),
+    pdfPassword: z.boolean(),
   })
   .refine((v) => v.originalPrice === null || v.originalPrice > v.price, {
     message: 'Le prix barré doit être supérieur au prix de vente',

@@ -139,6 +139,8 @@ export interface SellerProduct {
   tags: string[];
   /** Vidéo de présentation YouTube, affichée en tête de la fiche (comme sur le Play Store). */
   demoVideoUrl: string | null;
+  pdfWatermark: boolean;
+  pdfPassword: boolean;
   coverUrl: string | null;
   screenshotUrls: string[];
   file: { name: string; sizeMb: number | null } | null;

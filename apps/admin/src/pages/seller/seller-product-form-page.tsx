@@ -19,6 +19,7 @@ import { YOUTUBE_URL_MESSAGE, youTubeId, youTubeThumbnail, youTubeWatchUrl } fro
 import { sellerProductSchema } from '@/lib/validations';
 import { useAuthStore } from '@/stores/use-auth-store';
 import { apiErrorMessage, BUTTON_CLASS, FormField, INPUT_CLASS } from '@/components/form-field';
+import { PdfProtectionFields } from '@/components/pdf-protection-fields';
 
 const SECTION_CLASS = 'space-y-4 rounded-lg border bg-background p-4';
 const SECONDARY_BUTTON = 'rounded-md border px-4 py-2 text-sm hover:bg-muted disabled:opacity-50';
@@ -35,6 +36,8 @@ const EMPTY_FORM = {
   version: '',
   tags: '',
   demoVideoUrl: '',
+  pdfWatermark: true,
+  pdfPassword: false,
 };
 type ProductForm = typeof EMPTY_FORM;
 
@@ -50,6 +53,8 @@ const toForm = (p: SellerProduct): ProductForm => ({
   version: p.version ?? '',
   tags: p.tags.join(', '),
   demoVideoUrl: p.demoVideoUrl ?? '',
+  pdfWatermark: p.pdfWatermark ?? true,
+  pdfPassword: p.pdfPassword ?? false,
 });
 
 /** Formulaire → données envoyées à l'API (validées comme côté serveur). */
@@ -69,6 +74,8 @@ function toPayload(form: ProductForm) {
       .map((tag) => tag.trim())
       .filter(Boolean),
     demoVideoUrl: form.demoVideoUrl,
+    pdfWatermark: form.pdfWatermark,
+    pdfPassword: form.pdfPassword,
   });
 }
 
@@ -346,6 +353,12 @@ export function SellerProductFormPage() {
             form.demoVideoUrl.trim() !== '' && <p className="mt-1 text-xs text-red-600">{YOUTUBE_URL_MESSAGE}</p>
           )}
         </div>
+        <PdfProtectionFields
+          watermark={form.pdfWatermark}
+          password={form.pdfPassword}
+          filePath={product?.file?.name}
+          onChange={(e) => setForm((prev) => ({ ...prev, [e.target.name]: e.target.checked }))}
+        />
         <button type="submit" disabled={saving} className={BUTTON_CLASS}>
           {saving ? 'Enregistrement...' : isNew ? 'Créer le brouillon' : 'Enregistrer'}
         </button>
