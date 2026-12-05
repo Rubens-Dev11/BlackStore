@@ -6,11 +6,16 @@ import { slugify, type SellerProfile, type SellerStore } from '@/lib/seller-api'
 import { sellerStoreSchema } from '@/lib/validations';
 import { useAuthStore } from '@/stores/use-auth-store';
 import { apiErrorMessage, BUTTON_CLASS, FormField, INPUT_CLASS } from '@/components/form-field';
+import { TrackingExplanation, TrackingIdInputs } from '@/components/tracking-fields';
 
 const LOGO_MAX_BYTES = 2 * 1024 * 1024;
 const LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 
-const EMPTY_FORM = { name: '', slug: '', description: '', facebookUrl: '', instagramUrl: '', tiktokUrl: '', whatsapp: '' };
+const EMPTY_FORM = {
+  name: '', slug: '', description: '', facebookUrl: '', instagramUrl: '', tiktokUrl: '', whatsapp: '',
+  metaPixelId: '', tiktokPixelId: '', googleAnalyticsId: '',
+};
+const STORE_TRACKING_FIELDS = ['metaPixelId', 'tiktokPixelId', 'googleAnalyticsId'] as const;
 type StoreForm = typeof EMPTY_FORM;
 
 const toForm = (store: SellerStore): StoreForm => ({
@@ -21,6 +26,9 @@ const toForm = (store: SellerStore): StoreForm => ({
   instagramUrl: store.instagramUrl ?? '',
   tiktokUrl: store.tiktokUrl ?? '',
   whatsapp: store.whatsapp ?? '',
+  metaPixelId: store.metaPixelId ?? '',
+  tiktokPixelId: store.tiktokPixelId ?? '',
+  googleAnalyticsId: store.googleAnalyticsId ?? '',
 });
 
 export function SellerStorePage() {
@@ -178,6 +186,14 @@ export function SellerStorePage() {
         <FormField label="Instagram" id="instagramUrl" type="url" placeholder="https://www.instagram.com/votre-compte" value={form.instagramUrl} onChange={set('instagramUrl')} />
         <FormField label="TikTok" id="tiktokUrl" type="url" placeholder="https://www.tiktok.com/@votre-compte" value={form.tiktokUrl} onChange={set('tiktokUrl')} />
         <FormField label="WhatsApp" id="whatsapp" type="tel" placeholder="6 99 00 00 00" value={form.whatsapp} onChange={set('whatsapp')} />
+
+        <h2 className="pt-2 text-sm font-semibold">Suivi publicitaire (facultatif)</h2>
+        <TrackingExplanation scope="store" />
+        <TrackingIdInputs
+          fields={STORE_TRACKING_FIELDS}
+          values={form}
+          onChange={(field, value) => setForm((prev) => ({ ...prev, [field]: value }))}
+        />
 
         <button type="submit" disabled={saving} className={BUTTON_CLASS}>
           {saving ? 'Enregistrement...' : store ? 'Enregistrer' : 'Créer ma boutique'}

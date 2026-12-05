@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { YOUTUBE_URL_MESSAGE, youTubeId } from './youtube';
+import { normalizeTrackingId, optionalTrackingId } from './tracking';
 
 export const productSchema = z.object({
   name: z.string().min(2, 'Nom requis (min 2 caractères)'),
@@ -123,6 +124,9 @@ export const sellerStoreSchema = z.object({
   whatsapp: z.string().trim().refine((value) => value === '' || /^\+?[\d\s().-]{8,20}$/.test(value), {
     message: 'Numéro WhatsApp invalide',
   }),
+  metaPixelId: optionalTrackingId('metaPixelId').transform(normalizeTrackingId),
+  tiktokPixelId: optionalTrackingId('tiktokPixelId').transform(normalizeTrackingId),
+  googleAnalyticsId: optionalTrackingId('googleAnalyticsId').transform(normalizeTrackingId),
 });
 
 /** Mêmes règles que l'API : prix gratuit ou payable par Mobile Money (100 FCFA minimum, multiple de 5). */

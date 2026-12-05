@@ -6,6 +6,8 @@ import type { MarketplaceSettings } from '@/lib/seller-api';
 import { useAuthStore } from '@/stores/use-auth-store';
 import { apiErrorMessage, BUTTON_CLASS, INPUT_CLASS } from '@/components/form-field';
 import { useStorefrontUrl, type LegalSettings } from '@/lib/legal';
+import { TrackingExplanation, TrackingIdInputs } from '@/components/tracking-fields';
+import { normalizeTrackingId, TRACKING_FIELDS, type PlatformTracking } from '@/lib/tracking';
 
 /** Commission, délai de sécurité et retrait minimum de la marketplace. */
 export function MarketplaceSettingsPage() {
@@ -74,6 +76,7 @@ export function MarketplaceSettingsPage() {
         </button>
       </form>
       <LegalInfoForm />
+      <PlatformTrackingForm />
     </div>
   );
 }
@@ -152,6 +155,75 @@ function LegalInfoForm() {
             {field.hint && <p className="mt-1 text-xs text-muted-foreground">{field.hint}</p>}
           </div>
         ))}
+        <button type="submit" disabled={saving} className={BUTTON_CLASS}>
+          {saving ? 'Enregistrement...' : 'Enregistrer'}
+        </button>
+      </form>
+    </div>
+  );
+}
+
+const PLATFORM_TRACKING_FIELDS = ['metaPixelId', 'tiktokPixelId', 'googleAnalyticsId', 'googleTagManagerId'] as const;
+type PlatformTrackingValues = Record<(typeof PLATFORM_TRACKING_FIELDS)[number], string>;
+
+/** Pixels de BlackStore (Meta, TikTok, Google), chargés sur tout le site après l'accord du visiteur. */
+function PlatformTrackingForm() {
+  const queryClient = useQueryClient();
+  const { accessToken } = useAuthStore();
+  const { data: tracking } = useQuery({
+    queryKey: ['admin-tracking'],
+    queryFn: () => api.get<PlatformTracking>('/admin/tracking', accessToken),
+  });
+  const [form, setForm] = useState<PlatformTrackingValues | null>(null);
+  const [errors, setErrors] = useState<Partial<PlatformTrackingValues>>({});
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (tracking) {
+      setForm(Object.fromEntries(PLATFORM_TRACKING_FIELDS.map((key) => [key, tracking[key] ?? ''])) as PlatformTrackingValues);
+    }
+  }, [tracking]);
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form) return;
+    const payload = Object.fromEntries(PLATFORM_TRACKING_FIELDS.map((key) => [key, normalizeTrackingId(form[key])])) as PlatformTrackingValues;
+    const found: Partial<PlatformTrackingValues> = {};
+    for (const key of PLATFORM_TRACKING_FIELDS) {
+      if (payload[key] && !TRACKING_FIELDS[key].pattern.test(payload[key])) found[key] = TRACKING_FIELDS[key].message;
+    }
+    setErrors(found);
+    if (Object.keys(found).length > 0) return notify.error('Corrigez les identifiants signalés');
+    setSaving(true);
+    try {
+      const saved = await api.put<PlatformTracking>('/admin/tracking', payload, accessToken);
+      queryClient.setQueryData(['admin-tracking'], saved);
+      notify.success('Pixels enregistrés : ils se chargent sur le site après l’accord des visiteurs (1 minute au plus)');
+    } catch (err) {
+      notify.error(apiErrorMessage(err));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (!form) return null;
+
+  return (
+    <div className="space-y-3">
+      <div>
+        <h2 className="text-lg font-bold">Suivi publicitaire (pixels)</h2>
+        <p className="text-sm text-muted-foreground">
+          Mesurez vos publicités Facebook, Instagram, TikTok et Google. Laissez vide un outil que vous n’utilisez pas.
+        </p>
+      </div>
+      <form onSubmit={save} className="space-y-4 rounded-lg border bg-background p-4" noValidate>
+        <TrackingExplanation scope="platform" />
+        <TrackingIdInputs
+          fields={PLATFORM_TRACKING_FIELDS}
+          values={form}
+          errors={errors}
+          onChange={(key, value) => setForm({ ...form, [key]: value })}
+        />
         <button type="submit" disabled={saving} className={BUTTON_CLASS}>
           {saving ? 'Enregistrement...' : 'Enregistrer'}
         </button>

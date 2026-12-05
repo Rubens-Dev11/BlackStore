@@ -51,6 +51,9 @@ export interface SellerStore {
   instagramUrl: string | null;
   tiktokUrl: string | null;
   whatsapp: string | null;
+  metaPixelId: string | null;
+  tiktokPixelId: string | null;
+  googleAnalyticsId: string | null;
   logoUrl: string | null;
   /** Adresse publique de la boutique sur le site. */
   publicUrl: string;
