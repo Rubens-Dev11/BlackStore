@@ -18,6 +18,8 @@ const SOURCE_NAMES: [RegExp, string][] = [
   [/(^|\.)telegram\.(org|me)$|^t\.me$|^telegram$/, 'Telegram'],
   [/(^|\.)linkedin\.com$|^lnkd\.in$|^linkedin$/, 'LinkedIn'],
   [/(^|\.)bing\.com$|^bing$/, 'Bing'],
+  // Lien ou carte du widget d'achat collé sur un autre site (utm_source=widget).
+  [/^widget$/, "Widget d'achat"],
 ];
 export const DIRECT_SOURCE = 'Accès direct ou inconnu';
 
