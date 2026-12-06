@@ -7,6 +7,7 @@ import { sellerStoreSchema } from '@/lib/validations';
 import { useAuthStore } from '@/stores/use-auth-store';
 import { apiErrorMessage, BUTTON_CLASS, FormField, INPUT_CLASS } from '@/components/form-field';
 import { TrackingExplanation, TrackingIdInputs } from '@/components/tracking-fields';
+import { EmbedWidget } from '@/components/embed-widget';
 
 const LOGO_MAX_BYTES = 2 * 1024 * 1024;
 const LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
@@ -228,6 +229,16 @@ export function SellerStorePage() {
           <p className="text-sm text-muted-foreground">Créez d'abord votre boutique, puis ajoutez son logo.</p>
         )}
       </section>
+
+      {store && (
+        <EmbedWidget
+          kind="store"
+          slug={store.slug}
+          name={store.name}
+          available={approved}
+          unavailableText="Les codes pour afficher votre boutique sur un autre site apparaîtront dès que votre compte vendeur sera validé."
+        />
+      )}
     </div>
   );
 }

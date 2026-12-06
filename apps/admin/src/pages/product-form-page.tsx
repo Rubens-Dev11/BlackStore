@@ -205,6 +205,7 @@ import { apiErrorMessage } from '@/components/form-field';
 import { YOUTUBE_URL_MESSAGE, youTubeId, youTubeThumbnail } from '@/lib/youtube';
 import { ProductAnnouncement } from '@/components/product-announcement';
 import { PdfProtectionFields } from '@/components/pdf-protection-fields';
+import { EmbedWidget } from '@/components/embed-widget';
 
 function slugify(text: string) {
   return text.toLowerCase()
@@ -1008,6 +1009,16 @@ export function ProductFormPage() {
       </form>
 
       {isEditing && id && <ProductAnnouncement productId={id} />}
+      {isEditing && product && (
+        <EmbedWidget
+          kind="product"
+          slug={product.slug}
+          name={product.name}
+          price={Number(product.price)}
+          available={product.isActive}
+          unavailableText="Le produit est masqué : cochez « Actif » et enregistrez pour obtenir les codes du widget."
+        />
+      )}
     </div>
   );
 }

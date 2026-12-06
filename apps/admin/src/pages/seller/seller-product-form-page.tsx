@@ -20,6 +20,7 @@ import { sellerProductSchema } from '@/lib/validations';
 import { useAuthStore } from '@/stores/use-auth-store';
 import { apiErrorMessage, BUTTON_CLASS, FormField, INPUT_CLASS } from '@/components/form-field';
 import { PdfProtectionFields } from '@/components/pdf-protection-fields';
+import { EmbedWidget } from '@/components/embed-widget';
 
 const SECTION_CLASS = 'space-y-4 rounded-lg border bg-background p-4';
 const SECONDARY_BUTTON = 'rounded-md border px-4 py-2 text-sm hover:bg-muted disabled:opacity-50';
@@ -445,6 +446,15 @@ export function SellerProductFormPage() {
               </p>
             </section>
           )}
+
+          <EmbedWidget
+            kind="product"
+            slug={product!.slug}
+            name={product!.name}
+            price={product!.price}
+            available={product!.isPublic}
+            unavailableText="Les codes pour vendre ce produit sur un autre site apparaîtront dès qu'il sera en vente sur BlackStore."
+          />
         </>
       )}
     </div>
