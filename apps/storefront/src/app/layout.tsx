@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { QueryProvider } from '@/providers/query-provider';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
+import { HideOnEmbed } from '@/components/layout/hide-on-embed';
 import { TrackingProvider } from '@/components/tracking/tracking-provider';
 import './globals.css';
 import { Toaster } from 'sonner';
@@ -38,11 +39,15 @@ export default function RootLayout({
       <body className="font-sans bg-zinc-950 text-zinc-100 antialiased">
         <QueryProvider>
           <TrackingProvider>
-            <Header />
+            <HideOnEmbed>
+              <Header />
+            </HideOnEmbed>
             <div className="animate-fade-in">
               {children}
             </div>
-            <Footer />
+            <HideOnEmbed>
+              <Footer />
+            </HideOnEmbed>
             <Toaster position="top-right" richColors duration={3000} />
           </TrackingProvider>
         </QueryProvider>

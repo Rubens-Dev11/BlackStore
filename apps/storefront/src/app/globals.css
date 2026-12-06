@@ -41,3 +41,9 @@ body {
   background-color: rgb(9 9 11); /* zinc-950 */
   color: rgb(244 244 245); /* zinc-100 */
 }
+
+/* Widget d'achat : la page intégrée laisse voir le fond du site qui l'accueille. */
+html:has([data-embed]),
+body:has([data-embed]) {
+  background: transparent;
+}

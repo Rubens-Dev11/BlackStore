@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { getApiUrl } from '@/lib/env';
+import { isEmbedPath } from '@/lib/embed';
 import { clearTrackerCookies, readConsent, writeConsent, type ConsentChoice } from '@/lib/tracking/consent';
 import { anyPixelLoaded, loadPixels, sendEvent, type PixelIds, type Targets, type TrackPayload } from '@/lib/tracking/pixels';
 import { ConsentBanner } from './consent-banner';
@@ -102,7 +103,8 @@ export function TrackingProvider({ children }: { children: React.ReactNode }) {
     // visiteur est donc lu ici dès le premier appel, sinon « fiche produit vue » serait perdue à l'arrivée.
     if (consentRef.current === undefined) consentRef.current = readConsent();
     const ctx = ctxRef.current;
-    const sensitive = isSensitivePath(pathRef.current);
+    // Widget intégré sur un autre site : ni pixel ni bandeau (le visiteur est sur le site de quelqu'un d'autre).
+    const sensitive = isSensitivePath(pathRef.current) || isEmbedPath(pathRef.current);
     const ids = Array.from(new Set(ctx?.productIds ?? [])).sort();
     const key = JSON.stringify([sensitive, consentRef.current ?? null, ctx?.store ?? null, ids]);
     if (key === keyRef.current) return;
@@ -110,6 +112,7 @@ export function TrackingProvider({ children }: { children: React.ReactNode }) {
     const token = ++tokenRef.current;
 
     readyRef.current = (async (): Promise<LoadedPage | null> => {
+      if (isEmbedPath(pathRef.current)) return null;
       const config = await fetchConfig(ctx ? { store: ctx.store, productIds: ids } : null);
       if (token !== tokenRef.current) return null; // la page a changé entre-temps
       setPageConfig(config);
@@ -219,7 +222,8 @@ export function TrackingProvider({ children }: { children: React.ReactNode }) {
   );
 
   const api = useMemo(() => ({ setPage, clearPage, track }), [setPage, clearPage, track]);
-  const showBanner = consent !== undefined && (bannerOpen || (consent === null && configHasPixels(pageConfig)));
+  const showBanner =
+    consent !== undefined && !isEmbedPath(pathname) && (bannerOpen || (consent === null && configHasPixels(pageConfig)));
 
   return (
     <TrackingContext.Provider value={api}>
