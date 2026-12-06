@@ -59,6 +59,8 @@ sleep 65
 run e2e-pdf
 sleep 65
 run e2e-pixels
+sleep 65
+run e2e-widget
 
 # Antivirus arrêté : le faux clamd est coupé le temps de l'essai.
 seller=$(sql "select s.email from sellers s join stores st on st.seller_id = s.id join products p on p.store_id = st.id where p.name = 'Modèles gratuits' limit 1")
