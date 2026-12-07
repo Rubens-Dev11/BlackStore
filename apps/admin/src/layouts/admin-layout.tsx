@@ -12,6 +12,7 @@ const navItems = [
   { to: '/categories', label: 'Catégories' },
   { to: '/commandes', label: 'Commandes' },
   { to: '/codes-promo', label: 'Codes promo' },
+  { to: '/popups-bannieres', label: 'Popups et bannières' },
   { to: '/avis', label: 'Avis' },
   { to: '/analytics', label: 'Analytics' },
   { to: '/vendeurs', label: 'Vendeurs' },

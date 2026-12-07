@@ -35,6 +35,8 @@ import { DisputesPage } from '@/pages/disputes-page';
 import { SellerDisputesPage } from '@/pages/seller/seller-disputes-page';
 import { PromoCodesPage } from '@/pages/promo-codes-page';
 import { SellerPromoCodesPage } from '@/pages/seller/seller-promo-codes-page';
+import { PromotionsPage } from '@/pages/promotions-page';
+import { SellerPromotionsPage } from '@/pages/seller/seller-promotions-page';
 import { SellerStatsPage } from '@/pages/seller/seller-stats-page';
 import { SellerReportPage } from '@/pages/seller/seller-report-page';
 import { SellerReportAdminPage, SellerStatsAdminPage } from '@/pages/seller-stats-admin-page';
@@ -62,6 +64,7 @@ export function AppRouter() {
         <Route path="/vendeur/compte" element={<SellerAccountPage />} />
         <Route path="/vendeur/litiges" element={<SellerDisputesPage />} />
         <Route path="/vendeur/codes-promo" element={<SellerPromoCodesPage />} />
+        <Route path="/vendeur/popups-bannieres" element={<SellerPromotionsPage />} />
         <Route path="/vendeur/statistiques" element={<SellerStatsPage />} />
         <Route path="/vendeur/statistiques/releve/:month" element={<SellerReportPage />} />
         <Route path="/vendeur/*" element={<NotFoundPage space="vendeur" />} />
@@ -85,6 +88,7 @@ export function AppRouter() {
         <Route path="/retraits" element={<WithdrawalsPage />} />
         <Route path="/litiges" element={<DisputesPage />} />
         <Route path="/codes-promo" element={<PromoCodesPage />} />
+        <Route path="/popups-bannieres" element={<PromotionsPage />} />
         <Route path="/messages" element={<MessagesPage />} />
         <Route path="/sauvegardes" element={<BackupsPage />} />
         <Route path="/reglages" element={<MarketplaceSettingsPage />} />
