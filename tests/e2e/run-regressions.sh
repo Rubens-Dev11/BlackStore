@@ -21,7 +21,7 @@ start_api() {
 sql() { docker exec -e PGPASSWORD="$BS_PG_PASS" bs-test-postgres psql -U bstest -d bstest -tAc "$1"; }
 run() {
   echo "===== $1" | tee -a regressions.log
-  timeout 1200 node "$1.mjs" "${@:2}" >> regressions.log 2>&1
+  timeout 1200 node --import ./fetch-retry.mjs "$1.mjs" "${@:2}" >> regressions.log 2>&1
   local code=$?
   grep -aE "vérifications réussies|^Résultat :" regressions.log | tail -1 | sed "s/^/$1 : /" | tee -a resume.txt
   [ $code -eq 0 ] || echo "$1 : ÉCHEC (code $code)" | tee -a resume.txt

@@ -37,6 +37,10 @@ dure environ 35 minutes : des pauses de 65 secondes respectent la limite d'inscr
 ## À savoir
 
 - Un essai seul : `. ./api.env && node e2e-promo.mjs` (depuis `tests/e2e`, API démarrée).
+- `run-regressions.sh` charge `fetch-retry.mjs` avant chaque série : si le serveur coupe une connexion
+  gardée ouverte au moment où l'essai la réutilise (« read ECONNRESET », aucune réponse reçue), la
+  requête est rejouée une fois, comme le ferait un navigateur, et une ligne « connexion coupée » le
+  signale dans `regressions.log`.
 - Les conteneurs de test portent le label `bs-test=1` :
   `docker ps -aq --filter label=bs-test=1 | xargs docker rm -f -v` les supprime.
 - `e2e-admin-password.mjs` arrête MailHog un instant pour simuler une panne d'e-mail : ne pas lancer deux
