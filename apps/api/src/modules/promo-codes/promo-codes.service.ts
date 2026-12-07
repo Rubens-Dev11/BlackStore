@@ -22,7 +22,7 @@ const frenchDate = (date: Date) =>
   date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Douala' });
 
 /** Commandes qui « consomment » un code : payées, remboursées, ou en attente de paiement depuis peu. */
-const usedWhere = (promoCodeId: string): Prisma.OrderWhereInput => ({
+export const usedWhere = (promoCodeId: string): Prisma.OrderWhereInput => ({
   promoCodeId,
   OR: [
     { status: { in: ['paid', 'refunded'] } },

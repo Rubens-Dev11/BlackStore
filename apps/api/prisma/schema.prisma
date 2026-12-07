@@ -79,6 +79,7 @@ model Product {
   pageViews           PageView[]
   reports             ProductReport[]
   announcements       ProductAnnouncement[]
+  promotions          Promotion[]
   // Boutique du vendeur ; vide pour les produits de BlackStore. Une boutique
   // qui a des produits ne peut pas être supprimée.
   storeId             String?                        @map("store_id")
@@ -170,6 +171,7 @@ model PromoCode {
   expiresAt       DateTime?                                        @map("expires_at")
   isActive        Boolean           @default(true)                 @map("is_active")
   orders          Order[]
+  promotions      Promotion[]
   createdAt       DateTime          @default(now())                @map("created_at")
   updatedAt       DateTime          @updatedAt                     @map("updated_at")
 
@@ -653,6 +655,7 @@ model Store {
   googleAnalyticsId String? @db.VarChar(20)          @map("google_analytics_id")
   products     Product[]
   promoCodes   PromoCode[]
+  promotions   Promotion[]
   createdAt    DateTime  @default(now())          @map("created_at")
   updatedAt    DateTime  @updatedAt               @map("updated_at")
 
@@ -734,4 +737,44 @@ model PageView {
   @@index([productId, createdAt])
   @@index([storeId, createdAt])
   @@map("page_views")
+}
+
+// ─────────────────────────────────────────────
+// POPUPS ET BANNIÈRES
+// ─────────────────────────────────────────────
+enum PromotionKind {
+  banner // bandeau en haut des pages
+  popup  // fenêtre qui s'ouvre après quelques secondes, une fois par visiteur
+}
+
+/// Bannière ou popup d'une boutique, affichée sur sa page et ses fiches produits ; ou de BlackStore
+/// (storeId vide), affichée sur l'accueil et les fiches de ses propres produits. Texte brut seulement ;
+/// le bouton mène à un produit du même propriétaire (ou à sa boutique, ou à l'accueil).
+model Promotion {
+  id              String        @id @default(uuid())
+  storeId         String?                                     @map("store_id")
+  store           Store?        @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  kind            PromotionKind
+  title           String?       @db.VarChar(60)               // popup seulement
+  message         String        @db.VarChar(160)
+  buttonLabel     String?       @db.VarChar(30)               @map("button_label")
+  productId       String?                                     @map("product_id")
+  product         Product?      @relation(fields: [productId], references: [id], onDelete: SetNull)
+  promoCodeId     String?                                     @map("promo_code_id")
+  promoCode       PromoCode?    @relation(fields: [promoCodeId], references: [id], onDelete: SetNull)
+  color           String        @default("orange") @db.VarChar(10)
+  delaySeconds    Int           @default(5)                   @map("delay_seconds") // popup : délai avant l'ouverture
+  startsAt        DateTime?                                   @map("starts_at")
+  endsAt          DateTime?                                   @map("ends_at")
+  isActive        Boolean       @default(true)                @map("is_active")
+  // Retirée par l'administrateur (contenu non conforme) : le vendeur ne peut plus la réactiver.
+  disabledByAdmin Boolean       @default(false)               @map("disabled_by_admin")
+  // Compteurs indicatifs : ouvertures de la popup (une fois par visiteur) et clics sur le bouton.
+  displays        Int           @default(0)
+  clicks          Int           @default(0)
+  createdAt       DateTime      @default(now())               @map("created_at")
+  updatedAt       DateTime      @updatedAt                    @map("updated_at")
+
+  @@index([storeId, kind])
+  @@map("promotions")
 }
