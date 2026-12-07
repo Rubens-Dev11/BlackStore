@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { fetchProductBySlug } from '@/lib/api/products';
 import { ProductPageClient } from './product-page-client';
+import { fetchPromotionsServer } from '@/lib/api/promotions';
+import { PromotionSlot } from '@/components/promotions/promotion-slot';
 
 interface Props {
   params: { slug: string };
@@ -49,9 +51,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductPage({ params }: Props) {
   // Produit absent : page « introuvable » ; API en panne : page d'erreur (avec « Réessayer »).
-  const product = await fetchProductBySlug(params.slug);
+  const [product, promotions] = await Promise.all([
+    fetchProductBySlug(params.slug),
+    fetchPromotionsServer({ product: params.slug }),
+  ]);
   if (!product) {
     notFound();
   }
-  return <ProductPageClient product={product} />;
+  return (
+    <>
+      <PromotionSlot product={product.slug} initial={promotions} />
+      <ProductPageClient product={product} />
+    </>
+  );
 }

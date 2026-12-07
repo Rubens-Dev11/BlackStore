@@ -61,6 +61,12 @@ export default async function SellerTermsPage() {
             que vos ventes (sans nom ni e-mail d'acheteur). Vous les utilisez seulement pour mesurer et améliorer vos publicités, dans le respect
             de la loi et des règles de ces services ; BlackStore peut retirer un pixel utilisé de façon abusive.
           </li>
+          <li>
+            Vous pouvez afficher sur votre boutique et vos fiches produit une bannière ou une popup (texte, produit mis en avant, code promo).
+            Elles sont soumises aux mêmes règles que vos produits : pas de promesse trompeuse, de fausse réduction ni de
+            contenu interdit. BlackStore peut retirer une annonce qui ne les respecte pas ; elle ne peut alors plus être
+            réaffichée.
+          </li>
         </ul>
       </LegalSection>
 

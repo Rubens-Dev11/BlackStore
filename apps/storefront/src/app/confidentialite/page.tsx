@@ -168,6 +168,11 @@ export default async function PrivacyPage() {
           </li>
           <li>Aucun de ces outils n'est chargé sur les pages de téléchargement, de connexion par lien ou de désinscription.</li>
           <li>La boutique garde votre panier et votre commande en cours dans la mémoire de votre navigateur.</li>
+          <li>
+            Elle y retient aussi les bannières que vous avez fermées (jusqu'à la fermeture de l'onglet), les popups déjà vues (pour ne pas vous
+            les remontrer avant 7 jours) et le code promo que vous avez copié (pour vous le proposer au moment de payer). Les ouvertures de
+            popups et les clics sur leurs boutons sont comptés sans rien retenir de vous.
+          </li>
           <li>L'espace vendeur utilise un cookie de session et garde votre connexion dans votre navigateur.</li>
           <li>L'espace client « Mes achats » garde votre session (30 jours) dans la mémoire de votre navigateur ; « Se déconnecter » l'efface.</li>
           <li>Vous pouvez effacer ces informations à tout moment dans les réglages de votre navigateur.</li>

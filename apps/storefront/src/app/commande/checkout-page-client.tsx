@@ -8,6 +8,7 @@ import { formatFcfa } from '@/lib/format';
 import { useCartStore } from '@/stores/use-cart-store';
 import { createOrder, initiatePayment } from '@/lib/api/orders';
 import { applyPromoCode, type PromoPreview } from '@/lib/api/promo';
+import { suggestedPromoCode } from '@/lib/api/promotions';
 
 import { checkoutSchema, CheckoutFormData } from '@/lib/validations';
 
@@ -32,6 +33,12 @@ export function CheckoutPageClient() {
   const [promoLoading, setPromoLoading] = useState(false);
 
   useEffect(() => setMounted(true), []);
+
+  // Code promo proposé par une bannière ou une popup : pré-rempli, le client l'applique lui-même.
+  useEffect(() => {
+    const suggested = suggestedPromoCode();
+    if (suggested) setPromoInput((current) => current || suggested);
+  }, []);
 
   // Rediriger si panier vide (après mount), mais pas en cours de finalisation de commande
   useEffect(() => {
