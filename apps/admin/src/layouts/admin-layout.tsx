@@ -86,6 +86,7 @@ export function AdminLayout() {
       icon: Settings,
       children: [
         { label: 'Réglages', to: '/reglages', keywords: 'commission informations légales' },
+        { label: 'Paiement en ligne', to: '/paiement-en-ligne', keywords: 'saspay mobile money orange mtn webhook clé encaissement' },
         { label: 'Sauvegardes', to: '/sauvegardes', badge: badges.backupAlert, keywords: 'base de données' },
         { label: 'Mon compte', to: '/compte', keywords: 'mot de passe' },
       ],

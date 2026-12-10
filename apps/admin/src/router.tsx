@@ -31,6 +31,7 @@ import { WithdrawalsPage } from '@/pages/withdrawals-page';
 import { MarketplaceSettingsPage } from '@/pages/marketplace-settings-page';
 import { MessagesPage } from '@/pages/messages-page';
 import { BackupsPage } from '@/pages/backups-page';
+import { PaymentsPage } from '@/pages/payments-page';
 import { DisputesPage } from '@/pages/disputes-page';
 import { SellerDisputesPage } from '@/pages/seller/seller-disputes-page';
 import { PromoCodesPage } from '@/pages/promo-codes-page';
@@ -99,6 +100,7 @@ export function AppRouter() {
         <Route path="/integrations" element={<IntegrationsPage />} />
         <Route path="/messages" element={<MessagesPage />} />
         <Route path="/sauvegardes" element={<BackupsPage />} />
+        <Route path="/paiement-en-ligne" element={<PaymentsPage />} />
         <Route path="/reglages" element={<MarketplaceSettingsPage />} />
         <Route path="/compte" element={<AccountPage />} />
         <Route path="*" element={<NotFoundPage />} />
