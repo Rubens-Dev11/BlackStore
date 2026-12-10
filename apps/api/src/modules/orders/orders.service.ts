@@ -361,7 +361,7 @@ export class OrdersService {
     const order = await this.prisma.order.findFirst({
       where: {
         orderNumber,
-        buyerEmail: email.toLowerCase().trim(),
+        buyerEmail: { equals: email.trim(), mode: 'insensitive' },
       },
       include: {
         items: {

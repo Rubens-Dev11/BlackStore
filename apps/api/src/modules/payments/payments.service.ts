@@ -463,7 +463,7 @@ export class PaymentsService implements OnApplicationBootstrap {
   async refreshOrder(orderNumber: string, email: string): Promise<void> {
     if (!this.saspay.configured || typeof orderNumber !== 'string' || typeof email !== 'string') return;
     const order = await this.prisma.order.findFirst({
-      where: { orderNumber, buyerEmail: email.toLowerCase().trim(), status: 'pending' },
+      where: { orderNumber, buyerEmail: { equals: email.trim(), mode: 'insensitive' }, status: 'pending' },
       select: { id: true },
     });
     if (!order) return;
