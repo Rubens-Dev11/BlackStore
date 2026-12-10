@@ -1,7 +1,12 @@
-import { createHmac, timingSafeEqual } from 'crypto';
+import { createHash, createHmac, timingSafeEqual } from 'crypto';
+
+/** Clé des jetons de désinscription, tirée du secret des sessions (annonces et e-mails automatiques). */
+export function unsubscribeKey(jwtSecret: string): Buffer {
+  return createHash('sha256').update(`desabonnement:${jwtSecret}`).digest();
+}
 
 /**
- * Jeton du lien « Ne plus recevoir ces annonces » : l'adresse (base64url) et une signature HMAC.
+ * Jeton du lien « Ne plus recevoir ces annonces » (et des e-mails automatiques des boutiques) : l'adresse (base64url) et une signature HMAC.
  * Il n'est rien enregistré : seule une adresse signée par le serveur peut être désinscrite.
  */
 const sign = (key: Buffer, email: string) => createHmac('sha256', key).update(`desabonnement:${email}`).digest('base64url').slice(0, 32);

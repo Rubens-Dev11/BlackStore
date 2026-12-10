@@ -80,6 +80,7 @@ model Product {
   reports             ProductReport[]
   announcements       ProductAnnouncement[]
   promotions          Promotion[]
+  emailAutomations    EmailAutomation[]
   // Boutique du vendeur ; vide pour les produits de BlackStore. Une boutique
   // qui a des produits ne peut pas être supprimée.
   storeId             String?                        @map("store_id")
@@ -217,6 +218,7 @@ model Order {
   promoCodeText    String?        @db.VarChar(30)        @map("promo_code_text")
   discountAmount   Int            @default(0)            @map("discount_amount")
   items            OrderItem[]
+  automationDeliveries EmailAutomationDelivery[]
   createdAt        DateTime       @default(now())        @map("created_at")
   paidAt           DateTime?                             @map("paid_at")
   updatedAt        DateTime       @updatedAt             @map("updated_at")
@@ -656,6 +658,7 @@ model Store {
   products     Product[]
   promoCodes   PromoCode[]
   promotions   Promotion[]
+  emailAutomations EmailAutomation[]
   createdAt    DateTime  @default(now())          @map("created_at")
   updatedAt    DateTime  @updatedAt               @map("updated_at")
 
@@ -777,4 +780,61 @@ model Promotion {
 
   @@index([storeId, kind])
   @@map("promotions")
+}
+
+// ─────────────────────────────────────────────
+// AUTOMATISATIONS D'E-MAILS
+// ─────────────────────────────────────────────
+enum AutomationTrigger {
+  purchase  // après un achat (commande payée, ou gratuite)
+  abandoned // commande commencée mais pas payée
+}
+
+/// E-mail envoyé automatiquement aux clients d'une boutique (ou de BlackStore, storeId vide) : après un achat
+/// de ses produits, ou quand une commande de ses produits n'a pas été payée. Seules les commandes passées après
+/// la création de l'automatisation sont concernées ; les adresses désinscrites ne reçoivent rien.
+model EmailAutomation {
+  id              String            @id @default(uuid())
+  storeId         String?                                   @map("store_id")
+  store           Store?            @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  trigger         AutomationTrigger
+  productId       String?                                   @map("product_id") // vide : tous les produits
+  product         Product?          @relation(fields: [productId], references: [id], onDelete: Cascade)
+  delayHours      Int                                       @map("delay_hours")
+  subject         String            @db.VarChar(120)
+  message         String            @db.Text                 // texte brut ; {client} et {produit} remplacés
+  buttonLabel     String?           @db.VarChar(40)          @map("button_label")
+  isActive        Boolean           @default(true)           @map("is_active")
+  // Retirée par l'administrateur (contenu non conforme) : le vendeur ne peut plus la réactiver.
+  disabledByAdmin Boolean           @default(false)          @map("disabled_by_admin")
+  deliveries      EmailAutomationDelivery[]
+  createdAt       DateTime          @default(now())          @map("created_at")
+  updatedAt       DateTime          @updatedAt               @map("updated_at")
+
+  @@index([storeId])
+  @@map("email_automations")
+}
+
+enum AutomationDeliveryStatus {
+  sent
+  failed
+  skipped // adresse désinscrite, commande payée entre-temps (relance), limite d’envoi atteinte
+}
+
+/// Un envoi (ou un envoi évité) d'une automatisation pour une commande : jamais deux fois la même.
+model EmailAutomationDelivery {
+  id           String                   @id @default(uuid())
+  automationId String                                    @map("automation_id")
+  automation   EmailAutomation          @relation(fields: [automationId], references: [id], onDelete: Cascade)
+  orderId      String                                    @map("order_id")
+  order        Order                    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  email        String                   @db.VarChar(150)
+  status       AutomationDeliveryStatus
+  attempts     Int                      @default(1)      // envois tentés (un refus du serveur d’e-mail est retenté)
+  createdAt    DateTime                 @default(now())  @map("created_at")
+  updatedAt    DateTime                 @updatedAt       @map("updated_at")
+
+  @@unique([automationId, orderId])
+  @@index([orderId])
+  @@map("email_automation_deliveries")
 }

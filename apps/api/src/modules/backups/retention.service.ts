@@ -4,7 +4,7 @@ import { PrismaService } from '@/prisma';
 /**
  * Suppression des données au-delà des durées annoncées dans la politique de confidentialité :
  * messages de contact traités et signalements traités (2 ans), statistiques de visite (13 mois),
- * listes d'envoi des annonces de mises à jour (6 mois).
+ * listes d'envoi des annonces de mises à jour et des e-mails automatiques (6 mois).
  */
 @Injectable()
 export class RetentionService {
@@ -16,7 +16,7 @@ export class RetentionService {
       date.setMonth(date.getMonth() - months);
       return date;
     };
-    const [messages, reports, pageViews, loginLinks, sessions, deliveries] = await this.prisma.$transaction([
+    const [messages, reports, pageViews, loginLinks, sessions, deliveries, automationDeliveries] = await this.prisma.$transaction([
       this.prisma.supportRequest.deleteMany({ where: { status: { in: ['answered', 'closed'] }, updatedAt: { lt: monthsAgo(24) } } }),
       this.prisma.productReport.deleteMany({ where: { status: { not: 'open' }, resolvedAt: { lt: monthsAgo(24) } } }),
       this.prisma.pageView.deleteMany({ where: { createdAt: { lt: monthsAgo(13) } } }),
@@ -25,6 +25,8 @@ export class RetentionService {
       this.prisma.customerSession.deleteMany({ where: { expiresAt: { lt: now } } }),
       // Annonces de mises à jour : la liste d'envoi (adresses) n'est gardée que 6 mois ; les totaux restent.
       this.prisma.announcementDelivery.deleteMany({ where: { announcement: { createdAt: { lt: monthsAgo(6) } } } }),
+      // E-mails automatiques : la trace de chaque envoi (adresse) n'est gardée que 6 mois.
+      this.prisma.emailAutomationDelivery.deleteMany({ where: { createdAt: { lt: monthsAgo(6) } } }),
     ]);
     return {
       messages: messages.count,
@@ -32,6 +34,7 @@ export class RetentionService {
       pageViews: pageViews.count,
       clientAccess: loginLinks.count + sessions.count,
       announcementDeliveries: deliveries.count,
+      automationDeliveries: automationDeliveries.count,
     };
   }
 }

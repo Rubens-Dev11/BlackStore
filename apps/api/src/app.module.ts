@@ -30,6 +30,7 @@ import { DisputesModule } from './modules/disputes/disputes.module';
 import { CustomersModule } from './modules/customers/customers.module';
 import { PromoCodesModule } from './modules/promo-codes/promo-codes.module';
 import { PromotionsModule } from './modules/promotions/promotions.module';
+import { AutomationsModule } from './modules/automations/automations.module';
 import { StatsModule } from './modules/stats/stats.module';
 import { AnnouncementsModule } from './modules/announcements/announcements.module';
 
@@ -72,6 +73,9 @@ import { AnnouncementsModule } from './modules/announcements/announcements.modul
         BACKUP_S3_BUCKET: Joi.string().optional(),
         BACKUP_S3_ACCESS_KEY: Joi.string().optional(),
         BACKUP_S3_SECRET_KEY: Joi.string().optional(),
+        // E-mails automatiques des boutiques : intervalle entre deux tours et entre deux envois (essais).
+        AUTOMATION_TICK_MS: Joi.number().min(1000).optional(),
+        AUTOMATION_SEND_INTERVAL_MS: Joi.number().min(0).optional(),
       }),
     }),
 
@@ -115,6 +119,7 @@ import { AnnouncementsModule } from './modules/announcements/announcements.modul
     CustomersModule,
     PromoCodesModule,
     PromotionsModule,
+    AutomationsModule,
     StatsModule,
     AnnouncementsModule,
   ],

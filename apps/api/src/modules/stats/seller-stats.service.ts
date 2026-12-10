@@ -20,6 +20,8 @@ const SOURCE_NAMES: [RegExp, string][] = [
   [/(^|\.)bing\.com$|^bing$/, 'Bing'],
   // Lien ou carte du widget d'achat collé sur un autre site (utm_source=widget).
   [/^widget$/, "Widget d'achat"],
+  // Bouton des e-mails automatiques (après un achat, relance d'une commande non payée).
+  [/^email-auto$/, 'E-mails automatiques'],
 ];
 export const DIRECT_SOURCE = 'Accès direct ou inconnu';
 

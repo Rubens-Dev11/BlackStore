@@ -542,6 +542,63 @@ export class EmailService {
     }
   }
 
+  /**
+   * E-mail automatique d'une boutique (ou de BlackStore) : après un achat, ou relance d'une commande non
+   * payée. Le texte du vendeur est envoyé comme du texte (échappé), paragraphe par paragraphe. Expéditeur
+   * affiché : « Boutique via BlackStore », toujours depuis l'adresse de BlackStore.
+   */
+  async sendAutomation(
+    to: string,
+    data: {
+      senderName: string | null;
+      subject: string;
+      message: string;
+      button: { label: string; url: string };
+      reason: string;
+      unsubscribeUrl: string | null;
+      oneClickUnsubscribeUrl: string | null;
+      test?: boolean;
+    },
+  ): Promise<boolean> {
+    const address = /<([^>]+)>/.exec(this.fromAddress)?.[1] ?? this.fromAddress;
+    const name = data.senderName ? `${data.senderName.replace(/["\r\n<>]/g, '').slice(0, 60)} via BlackStore` : 'BlackStore';
+    const lines = data.message
+      .split(/\n\s*\n/)
+      .map((paragraph) => paragraph.trim())
+      .filter(Boolean)
+      .map((paragraph) => EmailService.multiline(paragraph));
+    if (data.test) {
+      lines.unshift(
+        '<span style="display:block;border:1px dashed #f97316;padding:8px 12px;color:#fdba74;">Essai : vos clients recevront ce même e-mail, avec leur prénom et le produit commandé.</span>',
+      );
+    }
+    const unsubscribe = data.unsubscribeUrl
+      ? ` <a href="${data.unsubscribeUrl}" style="color:#999;">Ne plus recevoir ces e-mails</a>.`
+      : '';
+    try {
+      await this.transporter.sendMail({
+        from: { name, address },
+        to,
+        subject: data.test ? `[Essai] ${data.subject}` : data.subject,
+        // Nodemailer ignore un en-tête List-Unsubscribe écrit à la main : il passe par l'option « list ».
+        ...(data.oneClickUnsubscribeUrl
+          ? { list: { unsubscribe: data.oneClickUnsubscribeUrl }, headers: { 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } }
+          : {}),
+        html: EmailService.sellerLayout({
+          lines,
+          button: { label: EmailService.escapeHtml(data.button.label), url: data.button.url },
+          note: `${EmailService.escapeHtml(data.reason)}${unsubscribe}`,
+        }),
+      });
+      this.logger.log(`E-mail automatique « ${data.subject} » envoyé à ${to}`);
+      return true;
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : String(error);
+      this.logger.error(`Échec envoi de l'e-mail automatique à ${to}: ${message}`);
+      return false;
+    }
+  }
+
   // ─────────────────────────────────────────────
   // Espace client
   // ─────────────────────────────────────────────

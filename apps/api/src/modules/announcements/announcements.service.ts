@@ -2,12 +2,11 @@ import { BadRequestException, ConflictException, Injectable, Logger, NotFoundExc
 import { ConfigService } from '@nestjs/config';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
-import { createHash } from 'crypto';
 import { Product, ProductAnnouncement } from '@prisma/client';
 import { PrismaService } from '@/prisma';
 import { EmailService } from '../email/email.service';
 import { PUBLIC_PRODUCT_WHERE } from '../products/product-visibility';
-import { maskEmail, readUnsubscribeToken, unsubscribeToken } from './unsubscribe-token';
+import { maskEmail, readUnsubscribeToken, unsubscribeKey, unsubscribeToken } from './unsubscribe-token';
 
 export const ANNOUNCEMENTS_QUEUE = 'announcements';
 export interface AnnouncementJob {
@@ -42,9 +41,7 @@ export class AnnouncementsService {
     private readonly emailService: EmailService,
     private readonly configService: ConfigService,
   ) {
-    this.unsubscribeKey = createHash('sha256')
-      .update(`desabonnement:${configService.get<string>('JWT_SECRET') ?? ''}`)
-      .digest();
+    this.unsubscribeKey = unsubscribeKey(configService.get<string>('JWT_SECRET') ?? '');
     const interval = Number(configService.get<string>('ANNOUNCEMENT_SEND_INTERVAL_MS'));
     this.sendIntervalMs = Number.isFinite(interval) && interval >= 0 ? interval : DEFAULT_SEND_INTERVAL_MS;
   }
@@ -210,7 +207,10 @@ export class AnnouncementsService {
     return { url: `${this.storefrontUrl()}/telechargement/${token.token}`, hours, maxDownloads };
   }
 
-  /** Désinscription (lien de l'e-mail, ou bouton « Se désabonner » de Gmail) : immédiate et définitive. */
+  /**
+   * Désinscription (lien de l'e-mail, ou bouton « Se désabonner » de Gmail) : immédiate et définitive, pour
+   * les annonces de mises à jour comme pour les e-mails automatiques des boutiques.
+   */
   async unsubscribe(token: string | undefined) {
     const email = readUnsubscribeToken(this.unsubscribeKey, token);
     if (!email) {
@@ -218,6 +218,6 @@ export class AnnouncementsService {
     }
     await this.prisma.emailUnsubscribe.upsert({ where: { email }, create: { email }, update: {} });
     this.logger.log(`Désinscription des annonces : ${maskEmail(email)}`);
-    return { message: 'Vous ne recevrez plus nos annonces de mises à jour.', email: maskEmail(email) };
+    return { message: 'Vous ne recevrez plus nos annonces ni les e-mails automatiques des boutiques.', email: maskEmail(email) };
   }
 }
