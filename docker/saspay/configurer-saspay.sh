@@ -41,9 +41,15 @@ mv "$ENV_FILE.tmp" "$ENV_FILE"
 echo "Réglages enregistrés (copie de l'ancien fichier gardée à côté)."
 
 if [ "${NO_RESTART:-}" != "1" ]; then
+  since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
   sudo docker compose -p blackstore --env-file "$ENV_FILE" -f docker-compose.prod.yml up -d --no-deps --no-build nestjs-api
-  sleep 8
-  if sudo docker logs blackstore-api 2>&1 | grep -q "Paiement en ligne SasPay actif (argent réel)"; then
+  # L'API met une dizaine de secondes à démarrer : on attend son message (40 secondes au plus).
+  active=0
+  for _ in $(seq 1 20); do
+    sleep 2
+    if sudo docker logs --since "$since" blackstore-api 2>&1 | grep -q "Paiement en ligne SasPay actif (argent réel)"; then active=1; break; fi
+  done
+  if [ "$active" = 1 ]; then
     echo "C'est fait : le paiement en ligne est actif. Vérifiez dans l'admin : Paramètres → Paiement en ligne."
   else
     echo "L'API a redémarré, mais SasPay n'est pas actif :"
