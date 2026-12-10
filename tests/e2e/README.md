@@ -23,8 +23,8 @@ lancement (fichiers `test.env` et `api.env`, ignorés par Git).
 bash tests/e2e/setup-test-env.sh
 ```
 
-Puis, dans `tests/e2e` : démarrer le faux antivirus (`node fake-clamd.mjs`) et le faux CinetPay
-(`node fake-cinetpay.mjs`), la boutique (`npx next start -p 3001` dans `apps/storefront`, avec les mêmes
+Puis, dans `tests/e2e` : démarrer le faux antivirus (`node fake-clamd.mjs`) et le faux SasPay
+(`node fake-saspay.mjs`, port 3998 : pages de paiement, vérification et notifications signées), la boutique (`npx next start -p 3001` dans `apps/storefront`, avec les mêmes
 variables), et enfin :
 
 ```bash
@@ -51,3 +51,9 @@ dure environ 40 minutes : des pauses de 65 secondes respectent la limite d'inscr
   les adresses locales en http (`INTEGRATIONS_ALLOW_PRIVATE_URLS=true`, jamais en production), refait un envoi
   raté après 0,3 s au lieu d'une minute (`INTEGRATION_RETRY_MS=300`) et appelle le faux Brevo/Mailchimp
   (`BREVO_API_URL`, `MAILCHIMP_API_URL`), le tout dans `api.env`.
+- Les achats payants des essais passent par le faux SasPay (`fake-saspay.mjs`, port 3998) avec l'aide
+  `saspay-pay.mjs` : ouverture de la page de paiement par l'API, paiement, notification signée, attente de la
+  commande payée. L'API d'essai l'appelle avec des valeurs factices (`SASPAY_API_URL`, `SASPAY_API_KEY`,
+  `SASPAY_WEBHOOK_SECRET` dans `api.env`) et vérifie les paiements en attente chaque seconde
+  (`SASPAY_SWEEP_MS`, `SASPAY_CHECK_MS`) au lieu de 30 secondes.
+- `e2e-saspay.mjs` passe en dernier : il simule un 429 de SasPay, qui met le suivi automatique en pause une minute.

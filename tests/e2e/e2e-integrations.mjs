@@ -6,6 +6,7 @@
 // INTEGRATIONS_ALLOW_PRIVATE_URLS=true, INTEGRATION_RETRY_MS=300, BREVO_API_URL et MAILCHIMP_API_URL (voir api.env).
 // Usage : BS_ADMIN_PASSWORD=… BS_PG_PASS=… [STOREFRONT=http://localhost:3001] node e2e-integrations.mjs
 import { execSync } from 'child_process';
+import { payOrder } from './saspay-pay.mjs';
 import { createHash, createHmac } from 'crypto';
 import http from 'http';
 import { createRequire } from 'module';
@@ -211,16 +212,14 @@ try {
     if (s.reviewStatus === 'pending') await call('PATCH', `/admin/products/${p.id}/review`, { token: admin, body: { decision: 'approve' } });
     return (await call('GET', `/seller/products/${p.id}`, { token: seller.token })).json;
   }
-  /** Commande (nom « Mireille Nkoa »), payée par le faux CinetPay sauf `pay: false`. */
+  /** Commande (nom « Mireille Nkoa »), payée par le faux SasPay sauf `pay: false`. */
   async function order(products, email, { pay = true, share } = {}) {
     const body = { customerName: 'Mireille Nkoa', customerEmail: email, customerPhone: '699000088', items: products.map((p) => ({ productId: p.id, quantity: 1 })), acceptTerms: true };
     if (share !== undefined) body.shareContact = share;
     const r = await call('POST', '/orders', { body });
     if (r.status !== 201) throw new Error(`commande refusée : ${r.status} ${JSON.stringify(r.json)}`);
     if (r.json.status === 'paid' || !pay) return r.json;
-    await call('POST', '/payments/initiate', { body: { orderId: r.json.id } });
-    const reference = sql(`select payment_reference from orders where id = '${r.json.id}'`);
-    await call('POST', '/payments/notify', { body: { transaction_id: reference } });
+    await payOrder(call, r.json);
     return r.json;
   }
   const itemOf = (orderId, productId) => sql(`select id from order_items where order_id = '${orderId}' and product_id = '${productId}' limit 1`);

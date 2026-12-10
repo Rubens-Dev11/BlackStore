@@ -181,14 +181,14 @@ check('appelée à chaque page : 120 appels en une minute acceptés', burst.ever
 // ── Boutique ────────────────────────────────────────────────────────────
 section('Boutique : textes légaux et bandeau d’accord');
 r = await call('GET', '/legal');
-check('textes légaux en version 2026-12-11', r.json.version === '2026-12-11', r.json.version);
+check('textes légaux en version 2026-12-12', r.json.version === '2026-12-12', r.json.version);
 const page = async (path) => {
   const res = await fetch(STOREFRONT + path);
   return { status: res.status, text: await res.text() };
 };
 let p = await page('/confidentialite');
 check('confidentialité : outils de mesure, section « cookies » et version du 11 décembre',
-  p.status === 200 && p.text.includes('id="cookies"') && p.text.includes('Outils de mesure publicitaire') && p.text.includes('11 décembre 2026'), p.status);
+  p.status === 200 && p.text.includes('id="cookies"') && p.text.includes('Outils de mesure publicitaire') && p.text.includes('12 décembre 2026'), p.status);
 check('confidentialité : n’annonce plus « aucun cookie publicitaire »', !p.text.includes('aucun cookie publicitaire'));
 check('confidentialité : choix gardé 6 mois, retrait par le lien « Cookies »', p.text.includes('6 mois dans votre navigateur') && p.text.includes('Le lien « Cookies »'));
 p = await page('/conditions-vendeurs');

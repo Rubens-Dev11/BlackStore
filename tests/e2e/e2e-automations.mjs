@@ -6,6 +6,7 @@
 // L'API doit tourner avec AUTOMATION_TICK_MS=2000 et AUTOMATION_SEND_INTERVAL_MS=0 (voir api.env).
 // Usage : BS_ADMIN_PASSWORD=… BS_PG_PASS=… [STOREFRONT=http://localhost:3001] node e2e-automations.mjs
 import { execSync } from 'child_process';
+import { payOrder } from './saspay-pay.mjs';
 
 const API = 'http://localhost:3100';
 const STOREFRONT = process.env.STOREFRONT ?? 'http://localhost:3001';
@@ -125,14 +126,12 @@ async function publish(seller, name, price) {
   if (s.reviewStatus === 'pending') await call('PATCH', `/admin/products/${p.id}/review`, { token: admin, body: { decision: 'approve' } });
   return (await call('GET', `/seller/products/${p.id}`, { token: seller.token })).json;
 }
-/** Commande d'un client (nom « Mireille Nkoa »), payée par le faux CinetPay sauf `pay: false`. */
+/** Commande d'un client (nom « Mireille Nkoa »), payée par le faux SasPay sauf `pay: false`. */
 async function order(product, email, { pay = true } = {}) {
   const r = await call('POST', '/orders', { body: { customerName: 'Mireille Nkoa', customerEmail: email, customerPhone: '699000077', items: [{ productId: product.id, quantity: 1 }], acceptTerms: true } });
   if (r.status !== 201) throw new Error(`commande refusée : ${r.status} ${JSON.stringify(r.json)}`);
   if (r.json.status === 'paid' || !pay) return r.json;
-  await call('POST', '/payments/initiate', { body: { orderId: r.json.id } });
-  const reference = sql(`select payment_reference from orders where id = '${r.json.id}'`);
-  await call('POST', '/payments/notify', { body: { transaction_id: reference } });
+  await payOrder(call, r.json);
   return r.json;
 }
 
@@ -445,10 +444,10 @@ const stats = (await call('GET', '/seller/stats?period=30j', { token: awa.token 
 const source = stats.sources?.find((s) => s.label === 'E-mails automatiques');
 check('visites venues des e-mails regroupées sous « E-mails automatiques »', source?.views === 1, stats.sources);
 r = await call('GET', '/legal');
-check('textes légaux en version 2026-12-11', r.json.version === '2026-12-11', r.json.version);
+check('textes légaux en version 2026-12-12', r.json.version === '2026-12-12', r.json.version);
 let p = await page('/confidentialite');
 check('confidentialité : e-mails des boutiques, conservation, version du 11 décembre',
-  p.status === 200 && p.html.includes("Vous écrire de la part d'une boutique") && p.html.includes('des e-mails automatiques des boutiques') && p.html.includes('11 décembre 2026'));
+  p.status === 200 && p.html.includes("Vous écrire de la part d'une boutique") && p.html.includes('des e-mails automatiques des boutiques') && p.html.includes('12 décembre 2026'));
 p = await page('/conditions-vendeurs');
 check('conditions vendeurs : règles des e-mails automatiques', p.status === 200 && p.html.includes('Vous pouvez écrire automatiquement aux clients de vos produits'));
 

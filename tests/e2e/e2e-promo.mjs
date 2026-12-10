@@ -1,8 +1,9 @@
-// Essais de bout en bout des codes promo contre l'API de test (port 3100), avec le faux CinetPay (port 3998) :
+// Essais de bout en bout des codes promo contre l'API de test (port 3100), avec le faux SasPay (port 3998) :
 // gestion par le vendeur et l'admin, aperçu sur le panier, commande payée, gains du vendeur, limites
 // d'utilisation (dont commandes simultanées), une fois par client, expiration, montant minimum, pages légales.
 // Usage : BS_ADMIN_PASSWORD=… BS_PG_PASS=… [STOREFRONT=http://localhost:3001] node e2e-promo.mjs
 import { execSync } from 'child_process';
+import { payOrder } from './saspay-pay.mjs';
 
 const API = 'http://localhost:3100';
 const STOREFRONT = process.env.STOREFRONT ?? 'http://localhost:3001';
@@ -101,13 +102,11 @@ async function publish(seller, name, price) {
   if (s.reviewStatus === 'pending') await call('PATCH', `/admin/products/${p.id}/review`, { token: adminToken, body: { decision: 'approve' } });
   return p;
 }
-/** Commande, payée par le faux CinetPay sauf `pay: false`. */
+/** Commande, payée par le faux SasPay sauf `pay: false`. */
 async function order(items, { email = `client.${run}@test.local`, promoCode, pay = true } = {}) {
   const r = await call('POST', '/orders', { body: { customerName: 'Client Promo', customerEmail: email, customerPhone: '699000099', items, acceptTerms: true, promoCode } });
   if (r.status !== 201 || r.json.status === 'paid' || !pay) return r;
-  await call('POST', '/payments/initiate', { body: { orderId: r.json.id } });
-  const reference = sql(`select payment_reference from orders where id = '${r.json.id}'`);
-  await call('POST', '/payments/notify', { body: { transaction_id: reference } });
+  await payOrder(call, r.json);
   return r;
 }
 const apply = (code, items, email) => call('POST', '/promo-codes/apply', { body: { code, items, email } });
@@ -335,7 +334,7 @@ let page = await html('/conditions-generales');
 if (page.status === 0) {
   console.log('  (boutique non démarrée : pages non vérifiées)');
 } else {
-  check('conditions générales : codes promo, version du 11 décembre', page.text.includes('Codes promo') && page.text.includes('11 décembre 2026'));
+  check('conditions générales : codes promo, version du 11 décembre', page.text.includes('Codes promo') && page.text.includes('12 décembre 2026'));
   page = await html('/conditions-vendeurs');
   check('conditions vendeurs : réduction à la charge du vendeur', page.text.includes('La réduction est à votre charge'));
 }

@@ -1,8 +1,9 @@
 // Essais de bout en bout des litiges (demandes de remboursement) contre l'API de test (port 3100), avec le
-// faux CinetPay (port 3998) : commande retrouvée, demande, argent bloqué, réponse du vendeur, décision,
+// faux SasPay (port 3998) : commande retrouvée, demande, argent bloqué, réponse du vendeur, décision,
 // remboursement d'un seul article, envoi de l'argent, e-mails, pages de la boutique.
 // Usage : BS_ADMIN_PASSWORD=… BS_PG_PASS=… [STOREFRONT=http://localhost:3001] node e2e-disputes.mjs
 import { execSync } from 'child_process';
+import { payOrder } from './saspay-pay.mjs';
 
 const API = 'http://localhost:3100';
 const STOREFRONT = process.env.STOREFRONT ?? 'http://localhost:3001';
@@ -96,13 +97,11 @@ async function publish(seller, name, price) {
   return p;
 }
 const buyer = `acheteur.${run}@test.local`;
-/** Commande payée par le faux CinetPay : création, initiation, notification. */
+/** Commande payée par le faux SasPay : création, initiation, notification. */
 async function buy(items, email = buyer, { pay = true } = {}) {
   const order = (await call('POST', '/orders', { body: { customerName: 'Client Testeur', customerEmail: email, customerPhone: '699000099', items, acceptTerms: true } })).json;
   if (order.status === 'paid' || !pay) return order;
-  await call('POST', '/payments/initiate', { body: { orderId: order.id } });
-  const reference = sql(`select payment_reference from orders where id = '${order.id}'`);
-  await call('POST', '/payments/notify', { body: { transaction_id: reference } });
+  await payOrder(call, order);
   return order;
 }
 const itemsOf = (orderId) => sql(`select id from order_items where order_id = '${orderId}' order by created_at, id`).split('\n').filter(Boolean);
@@ -128,7 +127,7 @@ const orderE = await buy([{ productId: p2.id, quantity: 1 }]);
 const orderF = await buy([{ productId: p2.id, quantity: 1 }]);
 const unpaid = await buy([{ productId: p2.id, quantity: 1 }], buyer, { pay: false });
 const status = (o) => sql(`select status from orders where id = '${o.id}'`);
-check('commandes payées par le faux CinetPay', [orderA, orderB, orderD, orderE, orderF].every((o) => status(o) === 'paid') && status(orderC) === 'paid', [orderA, orderB, orderD].map(status));
+check('commandes payées par le faux SasPay', [orderA, orderB, orderD, orderE, orderF].every((o) => status(o) === 'paid') && status(orderC) === 'paid', [orderA, orderB, orderD].map(status));
 const [itemA] = itemsOf(orderA.id);
 const [itemB1, itemB2] = itemsOf(orderB.id);
 const [itemC] = itemsOf(orderC.id);
@@ -321,7 +320,7 @@ if (!storefrontUp) {
   let p = await html(`/remboursements/demande?commande=${orderB.orderNumber}`);
   check('formulaire de remboursement, numéro de commande prérempli', p.status === 200 && p.text.includes('Demander un remboursement') && p.text.includes(`value="${orderB.orderNumber}"`), p.status);
   p = await html('/remboursements');
-  check('politique : lien vers le formulaire, version du 11 décembre', p.text.includes('href="/remboursements/demande"') && p.text.includes('11 décembre 2026'));
+  check('politique : lien vers le formulaire, version du 11 décembre', p.text.includes('href="/remboursements/demande"') && p.text.includes('12 décembre 2026'));
   p = await html('/conditions-vendeurs');
   check('conditions vendeurs : argent bloqué pendant un litige', p.text.includes('Pendant le litige, le montant de cette vente reste bloqué'));
   p = await html('/confidentialite');

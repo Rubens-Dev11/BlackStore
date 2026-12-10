@@ -4,6 +4,7 @@
 // e-mails, page de téléchargement et « Mes achats ».
 // Usage : BS_ADMIN_PASSWORD=… BS_PG_PASS=… [STOREFRONT=http://localhost:3001] node e2e-pdf.mjs
 import { execSync } from 'child_process';
+import { payOrder } from './saspay-pay.mjs';
 import { createRequire } from 'module';
 
 const API = 'http://localhost:3100';
@@ -135,9 +136,7 @@ const buyer = `lecteur.pdf.${run}@test.local`;
 async function buy(productId, email) {
   const order = (await call('POST', '/orders', { body: { customerName: 'Brice Essomba', customerEmail: email, items: [{ productId, quantity: 1 }], acceptTerms: true } })).json;
   if (order.status !== 'paid') {
-    await call('POST', '/payments/initiate', { body: { orderId: order.id } });
-    const reference = sql(`select payment_reference from orders where id = '${order.id}'`);
-    await call('POST', '/payments/notify', { body: { transaction_id: reference } });
+    await payOrder(call, order);
   }
   const token = sql(`select dt.token from download_tokens dt join order_items oi on oi.id = dt.order_item_id where oi.order_id = '${order.id}'`);
   return { ...order, token, number: sql(`select order_number from orders where id = '${order.id}'`), paidAt: sql(`select paid_at from orders where id = '${order.id}'`) };

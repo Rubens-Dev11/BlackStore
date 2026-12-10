@@ -35,15 +35,17 @@ POUR CHAQUE TÂCHE :
 | Storefront | Next.js 14 App Router |
 | Admin Dashboard | React 18 + Vite 5 |
 | UI | shadcn/ui + Tailwind CSS v3 |
-| Paiement | Tara (taramoney.com) — remplace CinetPay |
+| Paiement | SasPay (saspay.me) — page de paiement hébergée, depuis le 10/12/2026 (remplace CinetPay et Tara) |
 | Stockage | MinIO (S3-compatible) |
 | Mail dev | MailHog |
 | Conteneurisation | Docker + Docker Compose |
 
-### Agrégateur de paiement : TARA (pas CinetPay)
-CinetPay a été abandonné. Tara (taramoney.com) est le nouvel agrégateur.
-La doc et les clés API seront fournies par Rubens au moment de l'intégration.
-NE PAS toucher au module payments avant d'avoir reçu la doc Tara.
+### Agrégateur de paiement : SasPay
+Décision du 10/12/2026 : SasPay remplace CinetPay (et Tara, jamais intégré). Module `apps/api/src/modules/payments` :
+page de paiement hébergée (`POST /checkout-sessions/`), livraison seulement si `GET /payments/{id}/verify/` renvoie SUCCESS,
+notifications signées sur `/payments/saspay/webhook` (corps brut, 5 minutes au plus), suivi automatique en secours.
+Clé et secret uniquement dans le `.env.production` du serveur (`SASPAY_API_KEY`, `SASPAY_WEBHOOK_SECRET`) ;
+la clé choisit l'adresse (sk_live_ → réel, sk_test_ → bac à sable, refusée en production). État dans l'admin : Paramètres → Paiement en ligne.
 
 ---
 

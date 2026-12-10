@@ -1,8 +1,9 @@
-// Essais de bout en bout des statistiques par vendeur contre l'API de test (port 3100), avec le faux CinetPay
+// Essais de bout en bout des statistiques par vendeur contre l'API de test (port 3100), avec le faux SasPay
 // (port 3998) : suivi des visites (provenance, page boutique, IP hachée avec clé), chiffres du vendeur
 // (vues, ventes, gains, remboursements, produits, sources, périodes), classement admin, relevé mensuel.
 // Usage : BS_ADMIN_PASSWORD=… BS_PG_PASS=… [STOREFRONT=http://localhost:3001] node e2e-stats.mjs
 import { execSync } from 'child_process';
+import { payOrder } from './saspay-pay.mjs';
 import { createHash } from 'crypto';
 
 const API = 'http://localhost:3100';
@@ -94,9 +95,7 @@ async function publish(seller, name, price) {
 async function order(items, { promoCode, pay = true } = {}) {
   const r = await call('POST', '/orders', { body: { customerName: 'Client Stats', customerEmail: `client.${run}@test.local`, customerPhone: '699000099', items, acceptTerms: true, promoCode } });
   if (r.status !== 201 || r.json.status === 'paid' || !pay) return r.json;
-  await call('POST', '/payments/initiate', { body: { orderId: r.json.id } });
-  const reference = sql(`select payment_reference from orders where id = '${r.json.id}'`);
-  await call('POST', '/payments/notify', { body: { transaction_id: reference } });
+  await payOrder(call, r.json);
   return r.json;
 }
 const one = (p) => ({ productId: p.id, quantity: 1 });

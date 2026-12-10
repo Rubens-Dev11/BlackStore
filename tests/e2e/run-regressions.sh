@@ -67,6 +67,9 @@ sleep 65
 run e2e-automations
 sleep 65
 run e2e-integrations
+sleep 65
+# En dernier : l'essai provoque un 429 de SasPay, qui met le suivi des paiements en pause une minute.
+run e2e-saspay
 
 # Antivirus arrêté : le faux clamd est coupé le temps de l'essai.
 seller=$(sql "select s.email from sellers s join stores st on st.seller_id = s.id join products p on p.store_id = st.id where p.name = 'Modèles gratuits' limit 1")

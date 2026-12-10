@@ -2,6 +2,7 @@
 // (ouvrir la page ne compte rien), lien de connexion par e-mail, session, achats, déconnexion, purge.
 // Usage : BS_ADMIN_PASSWORD=… BS_PG_PASS=… DATABASE_URL=… [STOREFRONT=http://localhost:3001] node e2e-client.mjs
 import { execSync } from 'child_process';
+import { payOrder } from './saspay-pay.mjs';
 import { createRequire } from 'module';
 
 const API = 'http://localhost:3100';
@@ -76,9 +77,7 @@ const buyer = `client.espace.${run}@test.local`;
 async function buy(productId, email, { pay = true } = {}) {
   const order = (await call('POST', '/orders', { body: { customerName: 'Mireille Nkoa', customerEmail: email, customerPhone: '699000088', items: [{ productId, quantity: 1 }], acceptTerms: true } })).json;
   if (order.status === 'paid' || !pay) return order;
-  await call('POST', '/payments/initiate', { body: { orderId: order.id } });
-  const reference = sql(`select payment_reference from orders where id = '${order.id}'`);
-  await call('POST', '/payments/notify', { body: { transaction_id: reference } });
+  await payOrder(call, order);
   return order;
 }
 const orderFree = await buy(free.id, buyer);
@@ -216,7 +215,7 @@ if (!storefrontUp) {
   p = await html(`/mon-espace/connexion?jeton=${'a'.repeat(43)}`);
   check('page de connexion : bouton, non indexée, sans référent', p.text.includes('Ouvrir mon espace') && p.text.includes('content="noindex, nofollow"') && p.text.includes('name="referrer" content="no-referrer"'));
   p = await html('/conditions-generales');
-  check('conditions générales : espace « Mes achats », version du 11 décembre', p.text.includes('href="/mon-espace"') && p.text.includes('11 décembre 2026'));
+  check('conditions générales : espace « Mes achats », version du 11 décembre', p.text.includes('href="/mon-espace"') && p.text.includes('12 décembre 2026'));
   p = await html('/confidentialite');
   check('confidentialité : liens de connexion et sessions', p.text.includes('Espace client : liens de connexion et sessions'));
 }

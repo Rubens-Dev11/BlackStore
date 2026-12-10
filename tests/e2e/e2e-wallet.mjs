@@ -1,6 +1,7 @@
 // Essais de bout en bout du portefeuille et des retraits contre l'API de test (port 3100),
-// avec le faux CinetPay (port 3998). Usage : BS_ADMIN_PASSWORD=… BS_PG_PASS=… node e2e-wallet.mjs
+// avec le faux SasPay (port 3998). Usage : BS_ADMIN_PASSWORD=… BS_PG_PASS=… node e2e-wallet.mjs
 import { execSync } from 'child_process';
+import { fakeSaspay, payOrder } from './saspay-pay.mjs';
 
 const API = 'http://localhost:3100';
 const run = Date.now().toString(36);
@@ -100,14 +101,12 @@ async function publish(seller, name, price) {
   if (s.reviewStatus === 'pending') await call('PATCH', `/admin/products/${p.id}/review`, { token: adminToken, body: { decision: 'approve' } });
   return p;
 }
-/** Commande payée par le faux CinetPay : création, initiation, notification. */
+/** Commande payée par le faux SasPay : création, initiation, notification. */
 async function buy(items, email = `client.${run}@test.local`) {
   const order = (await call('POST', '/orders', { body: { customerName: 'Client Test', customerEmail: email, customerPhone: '699000099', items, acceptTerms: true } })).json;
   if (order.status === 'paid') return order;
-  await call('POST', '/payments/initiate', { body: { orderId: order.id } });
-  const reference = sql(`select payment_reference from orders where id = '${order.id}'`);
-  await call('POST', '/payments/notify', { body: { transaction_id: reference } });
-  return { ...order, reference };
+  const paid = await payOrder(call, order);
+  return { ...order, transactionId: paid.transactionId };
 }
 
 const paul = await makeSeller('paul');
@@ -129,12 +128,12 @@ r = await call('GET', '/seller/wallet', { token: paul.token });
 check('portefeuille vide au départ', r.json.balance.total === 0 && r.json.canWithdraw === false, r.json.balance);
 const order1 = await buy([{ productId: p1.id, quantity: 2 }]);
 r = await call('GET', `/orders/by-number/${order1.orderNumber}?email=${encodeURIComponent(`client.${run}@test.local`)}`);
-check('commande payée par le faux CinetPay', r.json.status === 'paid', r.json.status);
+check('commande payée par le faux SasPay', r.json.status === 'paid', r.json.status);
 r = await call('GET', '/seller/wallet', { token: paul.token });
 check('2 ventes de 2 500 : 4 500 FCFA en attente (commission 500)', r.json.balance.pending === 4500 && r.json.balance.available === 0, r.json.balance);
 check('statistiques de ventes', r.json.stats.salesCount === 2 && r.json.stats.grossSales === 5000 && r.json.stats.commissions === 500 && r.json.stats.netEarnings === 4500, r.json.stats);
 check('prochain déblocage dans 7 jours', Math.abs(new Date(r.json.nextRelease.date) - Date.now() - 7 * 86400000) < 120000, r.json.nextRelease);
-await call('POST', '/payments/notify', { body: { transaction_id: order1.reference } });
+await fakeSaspay('/_webhook', { event: 'transaction.success', transaction_id: order1.transactionId });
 r = await call('GET', '/seller/wallet', { token: paul.token });
 check('notification répétée : aucun double crédit', r.json.balance.pending === 4500, r.json.balance);
 await wait(1000);
