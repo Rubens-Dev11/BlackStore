@@ -807,6 +807,23 @@ export class EmailService {
     );
   }
 
+  /** Intégration (webhook, Brevo, Mailchimp) mise en pause parce que l'outil ne répond plus. */
+  async sendIntegrationPaused(to: string, firstName: string | null, name: string, reason: string, url: string): Promise<void> {
+    await this.sendSellerMail(
+      to,
+      `Intégration en pause : ${name} — BlackStore`,
+      EmailService.sellerLayout({
+        lines: [
+          firstName ? `Bonjour ${EmailService.escapeHtml(firstName)},` : 'Bonjour,',
+          `Votre intégration « ${EmailService.escapeHtml(name)} » ne fonctionne plus : nous l'avons mise en pause pour ne pas envoyer vos ventes dans le vide.`,
+          `Dernière erreur : <em>${EmailService.escapeHtml(reason)}</em>`,
+          "Vérifiez l'adresse ou la clé dans votre outil (Zapier, Make, n8n, Brevo, Mailchimp…), puis réactivez l'intégration : les ventes suivantes lui seront de nouveau envoyées.",
+        ],
+        button: { label: 'Voir mes intégrations', url },
+      }),
+    );
+  }
+
   // ─────────────────────────────────────────────
   // Formulaire de contact
   // ─────────────────────────────────────────────

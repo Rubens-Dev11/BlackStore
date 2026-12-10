@@ -8,6 +8,7 @@ import { PUBLIC_PRODUCT_WHERE } from '../products/product-visibility';
 import { WalletService } from '../wallet/wallet.service';
 import { LEGAL_VERSION } from '../legal/legal-version';
 import { pdfPasswordFor } from '../downloads/pdf-protection';
+import { IntegrationsService } from '../integrations/integrations.service';
 import { PromoCodesService, PromoUnit } from '../promo-codes/promo-codes.service';
 
 @Injectable()
@@ -19,6 +20,7 @@ export class OrdersService {
     private readonly emailService: EmailService,
     private readonly walletService: WalletService,
     private readonly promoCodesService: PromoCodesService,
+    private readonly integrationsService: IntegrationsService,
   ) {}
 
   async create(createOrderDto: CreateOrderDto) {
@@ -71,6 +73,7 @@ export class OrdersService {
           buyerPhone: orderData.customerPhone,
           termsVersion: LEGAL_VERSION,
           termsAcceptedAt: new Date(),
+          shareContact: orderData.shareContact === true,
           utmSource: orderData.utm_source,
           utmMedium: orderData.utm_medium,
           utmCampaign: orderData.utm_campaign,
@@ -105,6 +108,7 @@ export class OrdersService {
     // Send purchase emails for free orders (download + confirmation)
     if (order.totalAmount === 0) {
       this.sendPurchaseEmails(order.id).catch((err) => this.logger.error(`sendPurchaseEmails a échoué pour la commande ${order.id}`, err));
+      void this.integrationsService.saleCompleted(order.id);
     }
     return this.findOne(order.id);
   }

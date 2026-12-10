@@ -31,6 +31,7 @@ import { CustomersModule } from './modules/customers/customers.module';
 import { PromoCodesModule } from './modules/promo-codes/promo-codes.module';
 import { PromotionsModule } from './modules/promotions/promotions.module';
 import { AutomationsModule } from './modules/automations/automations.module';
+import { IntegrationsModule } from './modules/integrations/integrations.module';
 import { StatsModule } from './modules/stats/stats.module';
 import { AnnouncementsModule } from './modules/announcements/announcements.module';
 
@@ -76,6 +77,11 @@ import { AnnouncementsModule } from './modules/announcements/announcements.modul
         // E-mails automatiques des boutiques : intervalle entre deux tours et entre deux envois (essais).
         AUTOMATION_TICK_MS: Joi.number().min(1000).optional(),
         AUTOMATION_SEND_INTERVAL_MS: Joi.number().min(0).optional(),
+        // Essais seulement : webhooks et faux Brevo/Mailchimp sur la machine locale.
+        INTEGRATIONS_ALLOW_PRIVATE_URLS: Joi.string().valid('true', 'false').optional(),
+        INTEGRATION_RETRY_MS: Joi.number().min(100).optional(),
+        BREVO_API_URL: Joi.string().uri().optional(),
+        MAILCHIMP_API_URL: Joi.string().optional(),
       }),
     }),
 
@@ -120,6 +126,7 @@ import { AnnouncementsModule } from './modules/announcements/announcements.modul
     PromoCodesModule,
     PromotionsModule,
     AutomationsModule,
+    IntegrationsModule,
     StatsModule,
     AnnouncementsModule,
   ],

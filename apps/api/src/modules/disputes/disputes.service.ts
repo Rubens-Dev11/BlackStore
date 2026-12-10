@@ -4,6 +4,7 @@ import { createHash, randomInt } from 'crypto';
 import { PrismaService } from '@/prisma';
 import { EmailService } from '../email/email.service';
 import { SellersService } from '../sellers/sellers.service';
+import { IntegrationsService } from '../integrations/integrations.service';
 import { WalletService } from '../wallet/wallet.service';
 import {
   BLOCKING_DISPUTE_STATUSES,
@@ -62,6 +63,7 @@ export class DisputesService {
     private readonly prisma: PrismaService,
     private readonly emailService: EmailService,
     private readonly walletService: WalletService,
+    private readonly integrationsService: IntegrationsService,
   ) {}
 
   // ── Acheteur ────────────────────────────────────────────────────────
@@ -323,6 +325,7 @@ export class DisputesService {
         }
       });
       this.logger.log(`Litige ${dispute.reference} : remboursement accordé`);
+      void this.integrationsService.saleRefunded(dispute.orderItemId);
       await this.emailService.sendDisputeDecision(order.buyerEmail, order.buyerName, {
         reference: dispute.reference,
         productName,

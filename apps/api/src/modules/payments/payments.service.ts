@@ -9,6 +9,7 @@ import {
 import { Prisma, Order, OrderItem, Product } from '@prisma/client';
 import { PrismaService } from '@/prisma';
 import { EmailService } from '../email/email.service';
+import { IntegrationsService } from '../integrations/integrations.service';
 import { WalletService } from '../wallet/wallet.service';
 import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
@@ -26,6 +27,7 @@ export class PaymentsService {
     private readonly emailService: EmailService,
     private readonly configService: ConfigService,
     private readonly walletService: WalletService,
+    private readonly integrationsService: IntegrationsService,
   ) {}
 
   async initiatePayment(orderId: string) {
@@ -212,6 +214,8 @@ export class PaymentsService {
     });
     // Les vendeurs sont prévenus de leurs ventes une fois le paiement enregistré.
     this.walletService.notifySales(sales).catch((err) => this.logger.error(`Avis de vente aux vendeurs (commande ${order.id})`, err));
+    // Zapier, Make, Brevo… des boutiques concernées (sans attendre).
+    void this.integrationsService.saleCompleted(order.id);
 
     const downloadTokens = await this.prisma.downloadToken.findMany({
       where: { orderItem: { orderId: order.id } },

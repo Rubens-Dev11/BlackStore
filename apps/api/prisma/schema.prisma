@@ -219,6 +219,8 @@ model Order {
   discountAmount   Int            @default(0)            @map("discount_amount")
   items            OrderItem[]
   automationDeliveries EmailAutomationDelivery[]
+  // Case cochée à la commande : nom et e-mail transmis aux boutiques de la commande (et à leurs outils).
+  shareContact     Boolean        @default(false)        @map("share_contact")
   createdAt        DateTime       @default(now())        @map("created_at")
   paidAt           DateTime?                             @map("paid_at")
   updatedAt        DateTime       @updatedAt             @map("updated_at")
@@ -659,6 +661,8 @@ model Store {
   promoCodes   PromoCode[]
   promotions   Promotion[]
   emailAutomations EmailAutomation[]
+  integrations Integration[]
+  apiKeys      ApiKey[]
   createdAt    DateTime  @default(now())          @map("created_at")
   updatedAt    DateTime  @updatedAt               @map("updated_at")
 
@@ -837,4 +841,76 @@ model EmailAutomationDelivery {
   @@unique([automationId, orderId])
   @@index([orderId])
   @@map("email_automation_deliveries")
+}
+
+enum IntegrationKind {
+  webhook   // Zapier, Make, n8n… : adresse appelée à chaque vente ou remboursement
+  brevo     // acheteurs d'accord ajoutés à une liste Brevo
+  mailchimp // acheteurs d'accord ajoutés à une audience Mailchimp
+}
+
+/// Branchement d'une boutique (ou de BlackStore, storeId vide) vers un outil extérieur.
+model Integration {
+  id            String                @id @default(uuid())
+  storeId       String?                                     @map("store_id")
+  store         Store?                @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  kind          IntegrationKind
+  name          String                @db.VarChar(60)
+  url           String?               @db.VarChar(500)      // webhook
+  events        String[]              @default([])          // webhook : sale.completed, sale.refunded
+  secret        String                @db.Text              // chiffré : clé de signature (webhook) ou clé d'API (Brevo, Mailchimp)
+  listId        String?               @db.VarChar(60)       @map("list_id")
+  isActive      Boolean               @default(true)        @map("is_active")
+  disabledByAdmin Boolean             @default(false)       @map("disabled_by_admin")
+  failureCount  Int                   @default(0)           @map("failure_count") // échecs d'affilée
+  lastSuccessAt DateTime?                                   @map("last_success_at")
+  lastErrorAt   DateTime?                                   @map("last_error_at")
+  lastError     String?               @db.VarChar(300)      @map("last_error")
+  deliveries    IntegrationDelivery[]
+  createdAt     DateTime              @default(now())       @map("created_at")
+  updatedAt     DateTime              @updatedAt            @map("updated_at")
+
+  @@index([storeId])
+  @@map("integrations")
+}
+
+enum IntegrationDeliveryStatus {
+  pending
+  success
+  failed
+}
+
+/// Un envoi vers un outil (gardé 30 jours) : jamais deux fois le même événement pour la même vente.
+model IntegrationDelivery {
+  id            String                    @id @default(uuid())
+  integrationId String                                        @map("integration_id")
+  integration   Integration               @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+  event         String                    @db.VarChar(40)
+  reference     String?                   @db.VarChar(60)     // commande (vente) ou article (remboursement)
+  payload       Json
+  status        IntegrationDeliveryStatus @default(pending)
+  attempts      Int                       @default(0)
+  responseCode  Int?                                          @map("response_code")
+  error         String?                   @db.VarChar(300)
+  createdAt     DateTime                  @default(now())     @map("created_at")
+  updatedAt     DateTime                  @updatedAt          @map("updated_at")
+
+  @@unique([integrationId, event, reference])
+  @@index([integrationId, createdAt])
+  @@map("integration_deliveries")
+}
+
+/// Clé de l'API publique d'une boutique (ou de BlackStore) : seule son empreinte est gardée.
+model ApiKey {
+  id         String    @id @default(uuid())
+  storeId    String?                          @map("store_id")
+  store      Store?    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  name       String    @db.VarChar(60)
+  prefix     String    @db.VarChar(16)        // début de la clé, pour la reconnaître
+  keyHash    String    @unique @db.VarChar(64) @map("key_hash")
+  lastUsedAt DateTime?                        @map("last_used_at")
+  createdAt  DateTime  @default(now())        @map("created_at")
+
+  @@index([storeId])
+  @@map("api_keys")
 }

@@ -1,4 +1,4 @@
-import { IsString, IsEmail, IsArray, ValidateNested, IsOptional, IsUrl, IsNumber, Min, Max, MinLength, MaxLength, Equals } from 'class-validator';
+import { IsString, IsEmail, IsArray, ValidateNested, IsOptional, IsUrl, IsNumber, Min, Max, MinLength, MaxLength, Equals, IsBoolean } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
 
 class OrderItemDto {
@@ -60,4 +60,10 @@ export class CreateOrderDto {
   @Transform(({ obj }) => obj.acceptTerms === true)
   @Equals(true, { message: "Acceptez les conditions générales de vente pour passer commande" })
   acceptTerms!: boolean;
+
+  /** Case facultative (décochée par défaut) : nom et e-mail transmis aux boutiques de la commande et à leurs outils. */
+  @IsOptional()
+  @Transform(({ obj }) => obj.shareContact === true)
+  @IsBoolean()
+  shareContact?: boolean;
 }

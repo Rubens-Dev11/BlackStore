@@ -231,7 +231,7 @@ export class BackupsService implements OnApplicationBootstrap {
       const result = await this.retentionService.purge();
       return await this.finishRun(run.id, {
         status: 'success',
-        details: `supprimés : ${result.messages} message(s) de contact, ${result.reports} signalement(s), ${result.pageViews} visite(s), ${result.clientAccess} accès à l’espace client expiré(s), ${result.announcementDeliveries} envoi(s) d’annonce et ${result.automationDeliveries} envoi(s) automatique(s) de plus de 6 mois`,
+        details: `supprimés : ${result.messages} message(s) de contact, ${result.reports} signalement(s), ${result.pageViews} visite(s), ${result.clientAccess} accès à l’espace client expiré(s), ${result.announcementDeliveries} envoi(s) d’annonce et ${result.automationDeliveries} envoi(s) automatique(s) de plus de 6 mois, ${result.integrationDeliveries} envoi(s) d’intégration de plus de 30 jours`,
       });
     } catch (error) {
       this.logger.error(`Purge des données anciennes en échec : ${errorMessage(error)}`);
