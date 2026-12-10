@@ -1,4 +1,4 @@
-import { Injectable, Logger, NotFoundException, ConflictException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException, ConflictException, ServiceUnavailableException } from '@nestjs/common';
 import { Prisma, Product, DownloadToken, OrderStatus } from '@prisma/client';
 import { PrismaService } from '@/prisma';
 import { EmailService } from '../email/email.service';
@@ -47,7 +47,7 @@ export class OrdersService {
       }
     }
 
-    const orderNumber = `BS-2026-${Math.floor(10000 + Math.random() * 90000)}`;
+    const orderNumber = await this.freeOrderNumber();
 
     const order = await this.prisma.$transaction(async (prisma: Prisma.TransactionClient) => {
       // Le code promo est vérifié et compté dans cette transaction : la réduction est déduite du prix
@@ -111,6 +111,19 @@ export class OrdersService {
       void this.integrationsService.saleCompleted(order.id);
     }
     return this.findOne(order.id);
+  }
+
+  /**
+   * Numéro de commande tiré au hasard (BS-2026-12345) parmi ceux qui ne sont pas encore pris : sans cette
+   * vérification, un numéro déjà utilisé faisait échouer la commande (« Cet élément existe déjà »).
+   */
+  private async freeOrderNumber(): Promise<string> {
+    for (let attempt = 0; attempt < 50; attempt++) {
+      const candidate = `BS-2026-${Math.floor(10000 + Math.random() * 90000)}`;
+      const taken = await this.prisma.order.findUnique({ where: { orderNumber: candidate }, select: { id: true } });
+      if (!taken) return candidate;
+    }
+    throw new ServiceUnavailableException('Impossible de créer la commande pour le moment. Réessayez dans un instant.');
   }
 
   /**
