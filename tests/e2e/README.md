@@ -47,3 +47,7 @@ dure environ 40 minutes : des pauses de 65 secondes respectent la limite d'inscr
   séries en même temps.
 - `e2e-automations.mjs` attend que les e-mails automatiques partent : l'API d'essai fait un tour toutes les
   2 secondes (`AUTOMATION_TICK_MS=2000` dans `api.env`) au lieu de 10 minutes, sans pause entre deux envois.
+- `e2e-integrations.mjs` fait tourner un faux Zapier/Brevo/Mailchimp sur le port 3996. L'API d'essai accepte
+  les adresses locales en http (`INTEGRATIONS_ALLOW_PRIVATE_URLS=true`, jamais en production), refait un envoi
+  raté après 0,3 s au lieu d'une minute (`INTEGRATION_RETRY_MS=300`) et appelle le faux Brevo/Mailchimp
+  (`BREVO_API_URL`, `MAILCHIMP_API_URL`), le tout dans `api.env`.
