@@ -14,6 +14,7 @@ const navItems = [
   { to: '/codes-promo', label: 'Codes promo' },
   { to: '/popups-bannieres', label: 'Popups et bannières' },
   { to: '/emails-automatiques', label: 'E-mails automatiques' },
+  { to: '/integrations', label: 'Intégrations' },
   { to: '/avis', label: 'Avis' },
   { to: '/analytics', label: 'Analytics' },
   { to: '/vendeurs', label: 'Vendeurs' },

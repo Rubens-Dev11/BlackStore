@@ -39,6 +39,8 @@ import { PromotionsPage } from '@/pages/promotions-page';
 import { SellerPromotionsPage } from '@/pages/seller/seller-promotions-page';
 import { AutomationsPage } from '@/pages/automations-page';
 import { SellerAutomationsPage } from '@/pages/seller/seller-automations-page';
+import { IntegrationsPage } from '@/pages/integrations-page';
+import { SellerIntegrationsPage } from '@/pages/seller/seller-integrations-page';
 import { SellerStatsPage } from '@/pages/seller/seller-stats-page';
 import { SellerReportPage } from '@/pages/seller/seller-report-page';
 import { SellerReportAdminPage, SellerStatsAdminPage } from '@/pages/seller-stats-admin-page';
@@ -68,6 +70,7 @@ export function AppRouter() {
         <Route path="/vendeur/codes-promo" element={<SellerPromoCodesPage />} />
         <Route path="/vendeur/popups-bannieres" element={<SellerPromotionsPage />} />
         <Route path="/vendeur/emails-automatiques" element={<SellerAutomationsPage />} />
+        <Route path="/vendeur/integrations" element={<SellerIntegrationsPage />} />
         <Route path="/vendeur/statistiques" element={<SellerStatsPage />} />
         <Route path="/vendeur/statistiques/releve/:month" element={<SellerReportPage />} />
         <Route path="/vendeur/*" element={<NotFoundPage space="vendeur" />} />
@@ -93,6 +96,7 @@ export function AppRouter() {
         <Route path="/codes-promo" element={<PromoCodesPage />} />
         <Route path="/popups-bannieres" element={<PromotionsPage />} />
         <Route path="/emails-automatiques" element={<AutomationsPage />} />
+        <Route path="/integrations" element={<IntegrationsPage />} />
         <Route path="/messages" element={<MessagesPage />} />
         <Route path="/sauvegardes" element={<BackupsPage />} />
         <Route path="/reglages" element={<MarketplaceSettingsPage />} />
