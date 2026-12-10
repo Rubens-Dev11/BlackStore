@@ -42,7 +42,7 @@ export function OrderFailureClient() {
         Le paiement a été refusé ou annulé : cette commande n&apos;est pas payée et ne donne pas accès au téléchargement. Vous pouvez recommencer votre achat
         depuis le catalogue.
       </p>
-      <p>Votre compte Mobile Money a quand même été débité ? Écrivez-nous avec la référence de la commande : nous vérifierons auprès de l&apos;opérateur.</p>
+      <p>Votre compte Mobile Money ou votre carte a quand même été débité ? Écrivez-nous avec la référence de la commande : nous vérifierons auprès de notre prestataire de paiement.</p>
     </ErrorPanel>
   );
 }

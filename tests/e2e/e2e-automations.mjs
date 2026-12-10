@@ -444,10 +444,10 @@ const stats = (await call('GET', '/seller/stats?period=30j', { token: awa.token 
 const source = stats.sources?.find((s) => s.label === 'E-mails automatiques');
 check('visites venues des e-mails regroupées sous « E-mails automatiques »', source?.views === 1, stats.sources);
 r = await call('GET', '/legal');
-check('textes légaux en version 2026-12-12', r.json.version === '2026-12-12', r.json.version);
+check('textes légaux en version 2026-12-13', r.json.version === '2026-12-13', r.json.version);
 let p = await page('/confidentialite');
 check('confidentialité : e-mails des boutiques, conservation, version du 11 décembre',
-  p.status === 200 && p.html.includes("Vous écrire de la part d'une boutique") && p.html.includes('des e-mails automatiques des boutiques') && p.html.includes('12 décembre 2026'));
+  p.status === 200 && p.html.includes("Vous écrire de la part d'une boutique") && p.html.includes('des e-mails automatiques des boutiques') && p.html.includes('13 décembre 2026'));
 p = await page('/conditions-vendeurs');
 check('conditions vendeurs : règles des e-mails automatiques', p.status === 200 && p.html.includes('Vous pouvez écrire automatiquement aux clients de vos produits'));
 

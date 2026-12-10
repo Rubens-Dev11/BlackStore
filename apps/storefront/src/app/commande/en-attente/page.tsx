@@ -3,7 +3,7 @@ import { OrderPendingClient } from './order-pending-client';
 
 export const metadata: Metadata = {
   title: 'Paiement en attente...',
-  description: 'Nous attendons la confirmation de votre paiement Mobile Money.',
+  description: 'Nous attendons la confirmation de votre paiement.',
   robots: { index: false },
 };
 

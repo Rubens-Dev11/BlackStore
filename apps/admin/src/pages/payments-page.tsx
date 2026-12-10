@@ -94,7 +94,7 @@ export function PaymentsPage() {
         <div>
           <h1 className="text-2xl font-bold">Paiement en ligne</h1>
           <p className="text-sm text-muted-foreground">
-            Les acheteurs paient sur la page sécurisée de SasPay (Orange Money, MTN Mobile Money). Une commande n'est livrée qu'après la
+            Les acheteurs paient sur la page sécurisée de SasPay (Orange Money, MTN Mobile Money, ou carte Visa / Mastercard payée en dollars). Une commande n'est livrée qu'après la
             confirmation du paiement par SasPay, jamais sur la seule parole du navigateur.
           </p>
         </div>

@@ -334,7 +334,7 @@ let page = await html('/conditions-generales');
 if (page.status === 0) {
   console.log('  (boutique non démarrée : pages non vérifiées)');
 } else {
-  check('conditions générales : codes promo, version du 11 décembre', page.text.includes('Codes promo') && page.text.includes('12 décembre 2026'));
+  check('conditions générales : codes promo, version du 11 décembre', page.text.includes('Codes promo') && page.text.includes('13 décembre 2026'));
   page = await html('/conditions-vendeurs');
   check('conditions vendeurs : réduction à la charge du vendeur', page.text.includes('La réduction est à votre charge'));
 }

@@ -320,7 +320,7 @@ if (!storefrontUp) {
   let p = await html(`/remboursements/demande?commande=${orderB.orderNumber}`);
   check('formulaire de remboursement, numéro de commande prérempli', p.status === 200 && p.text.includes('Demander un remboursement') && p.text.includes(`value="${orderB.orderNumber}"`), p.status);
   p = await html('/remboursements');
-  check('politique : lien vers le formulaire, version du 11 décembre', p.text.includes('href="/remboursements/demande"') && p.text.includes('12 décembre 2026'));
+  check('politique : lien vers le formulaire, version du 11 décembre', p.text.includes('href="/remboursements/demande"') && p.text.includes('13 décembre 2026'));
   p = await html('/conditions-vendeurs');
   check('conditions vendeurs : argent bloqué pendant un litige', p.text.includes('Pendant le litige, le montant de cette vente reste bloqué'));
   p = await html('/confidentialite');

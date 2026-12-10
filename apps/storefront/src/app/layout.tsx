@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     template: '%s | BlackStore',
   },
   description:
-    'Téléchargez les meilleurs APK Android, logiciels Desktop et produits numériques au Cameroun. Paiement Mobile Money sécurisé.',
+    'Téléchargez les meilleurs APK Android, logiciels Desktop et produits numériques au Cameroun. Paiement sécurisé par Mobile Money ou carte bancaire.',
   keywords: [
     'APK',
     'Android',
