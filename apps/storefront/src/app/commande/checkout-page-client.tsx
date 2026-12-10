@@ -181,7 +181,7 @@ export function CheckoutPageClient() {
       // 4. Vider le panier AVANT la redirection
       clearCart();
 
-      // 5. Redirection vers CinetPay
+      // 5. Redirection vers la page de paiement SasPay (le client y choisit Orange Money ou MTN)
       window.location.href = payment.paymentUrl;
     } catch (err) {
       setGlobalError(
@@ -349,7 +349,7 @@ export function CheckoutPageClient() {
             {isSubmitting ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                {total === 0 ? 'Préparation du téléchargement…' : 'Redirection vers CinetPay…'}
+                {total === 0 ? 'Préparation du téléchargement…' : 'Ouverture de la page de paiement…'}
               </>
             ) : (
               <>
@@ -361,7 +361,7 @@ export function CheckoutPageClient() {
 
           {/* Rassurance */}
           <p className="text-center text-xs text-zinc-500">
-            🔒 Paiement sécurisé par CinetPay · Orange Money · MTN MoMo · Carte
+            🔒 Paiement sécurisé par SasPay · Orange Money · MTN MoMo
           </p>
         </div>
 
