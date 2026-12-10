@@ -16,6 +16,7 @@ const navItems = [
   { to: '/vendeur/gains', label: 'Mes gains', end: false },
   { to: '/vendeur/codes-promo', label: 'Codes promo', end: false },
   { to: '/vendeur/popups-bannieres', label: 'Popups et bannières', end: false },
+  { to: '/vendeur/emails-automatiques', label: 'E-mails automatiques', end: false },
   { to: '/vendeur/litiges', label: 'Litiges', end: false },
   { to: '/vendeur/identite', label: "Vérification d'identité", end: false },
   { to: '/vendeur/compte', label: 'Mon compte', end: false },
