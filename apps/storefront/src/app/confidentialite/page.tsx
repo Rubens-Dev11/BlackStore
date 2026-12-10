@@ -73,6 +73,11 @@ export default async function PrivacyPage() {
             Vous annoncer par e-mail les mises à jour des produits du site, si vous avez déjà commandé chez nous (intérêt légitime). Chaque
             e-mail contient un lien pour ne plus les recevoir : la désinscription est immédiate.
           </li>
+          <li>
+            Vous écrire de la part d'une boutique où vous avez commandé : un message après votre achat (remerciements, conseils, offre), ou un
+            rappel si votre commande n'a pas été payée (intérêt légitime de la boutique). Ces e-mails partent de l'adresse de BlackStore, au plus
+            3 par jour pour une même boutique, et contiennent le même lien de désinscription, valable aussi pour nos annonces.
+          </li>
           <li>Répondre à vos messages, et respecter nos obligations légales, notamment comptables.</li>
         </ul>
         <p>Vos données ne sont jamais vendues. Les outils publicitaires ne servent qu'avec votre accord, et BlackStore ne leur transmet ni votre nom, ni votre e-mail, ni votre numéro.</p>
@@ -115,8 +120,8 @@ export default async function PrivacyPage() {
               <tr><td className={CELL}>Photos des pièces d'identité</td><td className={CELL}>effacées dès qu'une vérification est refusée ; sinon gardées tant que le compte est ouvert, et au plus 1 an après sa fermeture</td></tr>
               <tr><td className={CELL}>Messages de contact et signalements</td><td className={CELL}>2 ans après leur traitement</td></tr>
               <tr><td className={CELL}>Statistiques de visite (adresse IP transformée)</td><td className={CELL}>13 mois</td></tr>
-              <tr><td className={CELL}>Listes d'envoi des annonces de mises à jour</td><td className={CELL}>6 mois, puis effacées automatiquement (seuls les totaux restent)</td></tr>
-              <tr><td className={CELL}>Désinscriptions des annonces</td><td className={CELL}>tant que le site existe, pour ne plus jamais vous écrire</td></tr>
+              <tr><td className={CELL}>Listes d'envoi des annonces de mises à jour et des e-mails automatiques des boutiques</td><td className={CELL}>6 mois, puis effacées automatiquement (seuls les totaux restent)</td></tr>
+              <tr><td className={CELL}>Désinscriptions des annonces et des e-mails automatiques</td><td className={CELL}>tant que le site existe, pour ne plus jamais vous écrire</td></tr>
               <tr><td className={CELL}>Votre choix sur les outils de mesure publicitaire</td><td className={CELL}>6 mois dans votre navigateur, puis redemandé</td></tr>
               <tr><td className={CELL}>Journaux techniques du serveur</td><td className={CELL}>environ 15 jours</td></tr>
               <tr><td className={CELL}>Liens de téléchargement</td><td className={CELL}>valables 72 heures en général</td></tr>

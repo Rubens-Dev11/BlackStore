@@ -67,6 +67,12 @@ export default async function SellerTermsPage() {
             contenu interdit. BlackStore peut retirer une annonce qui ne les respecte pas ; elle ne peut alors plus être
             réaffichée.
           </li>
+          <li>
+            Vous pouvez écrire automatiquement aux clients de vos produits : un e-mail après leur achat, ou un rappel si leur commande n'a pas
+            été payée. Ces e-mails partent de BlackStore avec un lien de désinscription, et une même adresse en reçoit au plus 3 par jour de
+            votre boutique. Mêmes règles que pour vos annonces, et jamais de demande de paiement en dehors de BlackStore : un e-mail
+            automatique retiré par BlackStore ne peut plus être réactivé.
+          </li>
         </ul>
       </LegalSection>
 

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Unsubscribe } from './unsubscribe';
 
 export const metadata: Metadata = {
-  title: 'Ne plus recevoir nos annonces',
+  title: 'Ne plus recevoir nos e-mails',
   robots: { index: false, follow: false },
   // L'adresse contient le jeton de désinscription : elle ne doit pas partir vers d'autres sites.
   referrer: 'no-referrer',
