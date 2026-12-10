@@ -4,7 +4,7 @@ Ces essais appellent l'API (port 3100) et la boutique (port 3001) comme le ferai
 l'administrateur, sur une base de test jetable. Ils vérifient chaque fonctionnalité : comptes vendeurs,
 boutiques, produits et antivirus, signalements, identité, portefeuille et retraits, vidéos, textes légaux,
 sauvegardes, messages d'erreur, litiges, espace client, mot de passe admin, codes promo, statistiques,
-annonces de mises à jour, protection des PDF (filigrane, mot de passe), pixels publicitaires (Meta, TikTok, Google), widget d'achat (cartes et vitrines à intégrer sur un autre site), popups et bannières des boutiques et de BlackStore.
+annonces de mises à jour, protection des PDF (filigrane, mot de passe), pixels publicitaires (Meta, TikTok, Google), widget d'achat (cartes et vitrines à intégrer sur un autre site), popups et bannières des boutiques et de BlackStore, e-mails automatiques (après un achat, relance des commandes non payées).
 
 Aucun secret n'est enregistré ici : `setup-test-env.sh` tire des mots de passe de test au hasard à chaque
 lancement (fichiers `test.env` et `api.env`, ignorés par Git).
@@ -32,7 +32,7 @@ bash tests/e2e/run-regressions.sh
 ```
 
 Le résumé s'affiche à la fin (fichier `resume.txt`) et le détail est dans `regressions.log`. La série complète
-dure environ 37 minutes : des pauses de 65 secondes respectent la limite d'inscriptions de vendeurs par minute.
+dure environ 40 minutes : des pauses de 65 secondes respectent la limite d'inscriptions de vendeurs par minute.
 
 ## À savoir
 
@@ -45,3 +45,5 @@ dure environ 37 minutes : des pauses de 65 secondes respectent la limite d'inscr
   `docker ps -aq --filter label=bs-test=1 | xargs docker rm -f -v` les supprime.
 - `e2e-admin-password.mjs` arrête MailHog un instant pour simuler une panne d'e-mail : ne pas lancer deux
   séries en même temps.
+- `e2e-automations.mjs` attend que les e-mails automatiques partent : l'API d'essai fait un tour toutes les
+  2 secondes (`AUTOMATION_TICK_MS=2000` dans `api.env`) au lieu de 10 minutes, sans pause entre deux envois.
