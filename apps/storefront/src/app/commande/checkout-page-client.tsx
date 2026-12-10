@@ -27,6 +27,7 @@ export function CheckoutPageClient() {
   const [isCompletingOrder, setIsCompletingOrder] = useState(false);
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [termsError, setTermsError] = useState(false);
+  const [shareContact, setShareContact] = useState(false);
   const [promoInput, setPromoInput] = useState('');
   const [promo, setPromo] = useState<PromoPreview | null>(null);
   const [promoError, setPromoError] = useState<string | null>(null);
@@ -147,6 +148,7 @@ export function CheckoutPageClient() {
         customerPhone: form.customerPhone?.trim() ?? '',
         items: orderItems,
         acceptTerms: true,
+        shareContact,
         promoCode: promo?.code,
       });
 
@@ -312,6 +314,24 @@ export function CheckoutPageClient() {
             </label>
             {termsError && <p className="mt-1 text-xs text-red-400">Cochez cette case pour passer commande.</p>}
           </div>
+
+          {/* Partage du contact avec la boutique (facultatif, décoché par défaut) */}
+          <label className="flex items-start gap-3 text-sm text-zinc-400">
+            <input
+              type="checkbox"
+              name="shareContact"
+              checked={shareContact}
+              onChange={(e) => setShareContact(e.target.checked)}
+              className="mt-0.5 h-4 w-4 shrink-0 accent-orange-500"
+            />
+            <span>
+              Facultatif : je partage mon nom et mon e-mail avec la boutique qui vend ces produits, pour recevoir ses nouveautés et
+              ses offres. Elle pourra les ajouter à ses outils d&apos;envoi (Brevo, Mailchimp…), avec un lien pour se désinscrire.{' '}
+              <Link href="/confidentialite" target="_blank" className="text-orange-400 hover:underline">
+                En savoir plus
+              </Link>
+            </span>
+          </label>
 
           {/* Erreur globale */}
           {globalError && (

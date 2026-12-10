@@ -73,6 +73,12 @@ export default async function SellerTermsPage() {
             votre boutique. Mêmes règles que pour vos annonces, et jamais de demande de paiement en dehors de BlackStore : un e-mail
             automatique retiré par BlackStore ne peut plus être réactivé.
           </li>
+          <li>
+            Vous pouvez relier votre boutique à vos outils (Zapier, Make, n8n, Brevo, Mailchimp, ou l'API de BlackStore). Ils reçoivent vos ventes ;
+            le nom et l'e-mail d'un client n'y figurent que s'il a coché la case de partage à la commande. Vous devenez alors responsable de ces
+            données : utilisez-les seulement pour lui écrire au sujet de votre boutique, respectez sa désinscription, ne les revendez pas et gardez
+            vos clés d'API secrètes. En cas d'abus, BlackStore peut retirer une intégration ou une clé.
+          </li>
         </ul>
       </LegalSection>
 

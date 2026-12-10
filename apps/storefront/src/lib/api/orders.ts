@@ -14,6 +14,8 @@ export interface CreateOrderPayload {
   referrer_url?: string;
   /** Conditions générales de vente acceptées (case à cocher). */
   acceptTerms: true;
+  /** Case facultative : nom et e-mail transmis à la boutique (et à ses outils, comme Brevo). */
+  shareContact?: boolean;
   /** Code promo (un seul par commande). */
   promoCode?: string;
 }

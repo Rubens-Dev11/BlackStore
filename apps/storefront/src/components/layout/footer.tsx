@@ -19,6 +19,9 @@ export function Footer() {
               {link.label}
             </Link>
           ))}
+          <Link href="/developpeurs" className="transition-colors hover:text-white">
+            Intégrations et API
+          </Link>
           <ConsentSettingsButton className="transition-colors hover:text-white" />
         </nav>
       </div>
