@@ -12,7 +12,8 @@ import { validationExceptionFactory } from './common/errors/validation-messages'
  * Bootstrap the NestJS application with all middleware and configurations.
  */
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule);
+  // Corps brut gardé (req.rawBody) : la signature des notifications SasPay se vérifie dessus, octet pour octet.
+  const app = await NestFactory.create(AppModule, { rawBody: true });
   const configService = app.get(ConfigService);
 
   // 1. Security headers
@@ -57,7 +58,7 @@ async function bootstrap(): Promise<void> {
       .addTag('Products', 'Gestion des produits')
       .addTag('Categories', 'Gestion des catégories')
       .addTag('Orders', 'Gestion des commandes')
-      .addTag('Payments', 'Paiement CinetPay')
+      .addTag('Payments', 'Paiement en ligne SasPay')
       .addTag('Downloads', 'Téléchargement sécurisé')
       .addTag('Reviews', 'Avis clients')
       .addTag('Analytics', 'Tracking et analytics')

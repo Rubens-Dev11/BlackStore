@@ -1,5 +1,7 @@
-import { Controller, Get, Post, Body, HttpCode, HttpStatus } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Post, RawBodyRequest, Req, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Request } from 'express';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { PaymentsService } from './payments.service';
 
 @ApiTags('Payments')
@@ -8,27 +10,41 @@ export class PaymentsController {
   constructor(private readonly paymentsService: PaymentsService) {}
 
   @Post('initiate')
-  @ApiOperation({ summary: 'Initialiser paiement CinetPay' })
-  @ApiResponse({ status: 201, description: 'Paiement initié' })
+  @ApiOperation({ summary: 'Ouvrir la page de paiement SasPay de la commande' })
+  @ApiResponse({ status: 201, description: 'Adresse de la page de paiement (paymentUrl)' })
   @ApiResponse({ status: 404, description: 'Commande introuvable' })
-  @ApiResponse({ status: 409, description: 'Commande non en attente' })
-  async initiatePayment(@Body('orderId') orderId: string) {
+  @ApiResponse({ status: 409, description: 'Commande déjà payée, gratuite ou non en attente' })
+  @ApiResponse({ status: 503, description: 'Paiement en ligne indisponible' })
+  async initiatePayment(@Body('orderId') orderId: unknown) {
     return this.paymentsService.initiatePayment(orderId);
   }
 
-  @Get('notify')
+  @Post('saspay/webhook')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Ping de disponibilité CinetPay' })
-  @ApiResponse({ status: 200, description: 'Ping reçu' })
-  handleNotifyGet() {
-    return this.paymentsService.handleNotifyGet();
+  @ApiOperation({ summary: 'Notification SasPay (signature HMAC vérifiée sur le corps brut)' })
+  @ApiResponse({ status: 200, description: 'Notification reçue' })
+  @ApiResponse({ status: 401, description: 'Signature invalide ou notification trop ancienne' })
+  async saspayWebhook(
+    @Req() req: RawBodyRequest<Request>,
+    @Headers('x-webhook-signature') signature?: string,
+    @Headers('x-webhook-timestamp') timestamp?: string,
+    @Headers('x-webhook-event') event?: string,
+  ) {
+    await this.paymentsService.handleWebhook(req.rawBody, { signature, timestamp, event });
+    return { received: true };
   }
+}
 
-  @Post('notify')
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Notification CinetPay (Webhook)' })
-  @ApiResponse({ status: 200, description: 'Webhook traité' })
-  async handleNotifyPost(@Body() body: any) {
-    return this.paymentsService.handleNotifyPost(body);
+@ApiTags('Payments')
+@Controller('admin/payments')
+@UseGuards(JwtAuthGuard)
+@ApiBearerAuth()
+export class AdminPaymentsController {
+  constructor(private readonly paymentsService: PaymentsService) {}
+
+  @Get('status')
+  @ApiOperation({ summary: 'État du paiement en ligne SasPay (clé, mode, notifications, paiements en double)' })
+  status() {
+    return this.paymentsService.adminStatus();
   }
 }

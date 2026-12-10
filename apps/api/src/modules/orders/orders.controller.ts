@@ -15,6 +15,7 @@ import {
   HttpCode,
 } from '@nestjs/common';
 import { OrdersService } from './orders.service';
+import { PaymentsService } from '../payments/payments.service';
 import { Response } from 'express';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -23,7 +24,10 @@ import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagg
 @ApiTags('Orders')
 @Controller('orders')
 export class OrdersController {
-  constructor(private readonly ordersService: OrdersService) {}
+  constructor(
+    private readonly ordersService: OrdersService,
+    private readonly paymentsService: PaymentsService,
+  ) {}
 
   @Post()
   @ApiOperation({ summary: 'Créer une commande' })
@@ -64,6 +68,12 @@ export class OrdersController {
     if (!email?.trim()) {
       throw new BadRequestException('Le paramètre "email" est requis');
     }
+    // Commande en attente de paiement : SasPay est interrogé tout de suite (au plus toutes les 5 secondes),
+    // sans faire attendre l'acheteur plus de 8 secondes si SasPay est lent (la vérification continue en arrière-plan).
+    await Promise.race([
+      this.paymentsService.refreshOrder(orderNumber, email).catch(() => undefined),
+      new Promise((resolve) => setTimeout(resolve, 8000)),
+    ]);
     return this.ordersService.findByNumberPublic(orderNumber, email);
   }
 

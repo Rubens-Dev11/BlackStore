@@ -1,6 +1,6 @@
 import { PromoDiscountType } from '@prisma/client';
 
-/** CinetPay refuse les paiements de moins de 100 FCFA : une commande est gratuite ou atteint ce montant. */
+/** Montant minimal d'un paiement en ligne (Mobile Money) : une commande est gratuite ou atteint ce montant. */
 export const MIN_PAYABLE_AMOUNT = 100;
 /** Une commande en attente de paiement « réserve » son code pendant 30 minutes, puis ne compte plus. */
 export const PENDING_HOLD_MS = 30 * 60_000;

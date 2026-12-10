@@ -74,7 +74,7 @@ async function main(): Promise<void> {
       slug: 'app-demo-android-v1',
       shortDescription: 'Application Android de démonstration pour tester la plateforme.',
       description:
-        '<h2>App Demo Android</h2><p>Cette application est un produit de démonstration pour tester le flux complet de BlackStore : ajout au panier, paiement CinetPay, et téléchargement sécurisé.</p><h3>Fonctionnalités</h3><ul><li>Interface Material Design</li><li>Mode hors-ligne</li><li>Notifications push</li></ul>',
+        '<h2>App Demo Android</h2><p>Cette application est un produit de démonstration pour tester le flux complet de BlackStore : ajout au panier, paiement en ligne, et téléchargement sécurisé.</p><h3>Fonctionnalités</h3><ul><li>Interface Material Design</li><li>Mode hors-ligne</li><li>Notifications push</li></ul>',
       price: 5000,
       originalPrice: 7500,
       categoryId: categories[0].id,

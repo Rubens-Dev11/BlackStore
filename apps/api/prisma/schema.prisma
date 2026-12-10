@@ -219,6 +219,8 @@ model Order {
   discountAmount   Int            @default(0)            @map("discount_amount")
   items            OrderItem[]
   automationDeliveries EmailAutomationDelivery[]
+  // Sessions de paiement SasPay ouvertes pour la commande (une par clic sur « Payer », réutilisée 20 minutes).
+  paymentAttempts  PaymentAttempt[]
   // Case cochée à la commande : nom et e-mail transmis aux boutiques de la commande (et à leurs outils).
   shareContact     Boolean        @default(false)        @map("share_contact")
   createdAt        DateTime       @default(now())        @map("created_at")
@@ -913,4 +915,45 @@ model ApiKey {
 
   @@index([storeId])
   @@map("api_keys")
+}
+
+enum PaymentAttemptStatus {
+  pending
+  paid
+  failed
+  expired
+  cancelled
+  // Payée alors que la commande l'était déjà par une autre session : à rembourser.
+  duplicate
+}
+
+/// Une session de paiement SasPay (page de paiement hébergée) ouverte pour une commande.
+/// Le statut vient toujours de SasPay (GET /checkout-sessions/{id}/status/ puis /payments/{id}/verify/).
+model PaymentAttempt {
+  id                   String               @id @default(uuid())
+  orderId              String               @map("order_id")
+  order                Order                @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  provider             String               @default("saspay") @db.VarChar(20)
+  sessionId            String               @unique @map("session_id") @db.VarChar(64)
+  checkoutUrl          String               @map("checkout_url") @db.Text
+  status               PaymentAttemptStatus @default(pending)
+  // Montant demandé (FCFA) : celui de la commande au moment de l'ouverture.
+  amount               Int
+  currency             String               @default("XAF") @db.VarChar(3)
+  transactionId        String?              @unique @map("transaction_id") @db.VarChar(64)
+  transactionReference String?              @map("transaction_reference") @db.VarChar(100)
+  // Comptabilité : ce que le client a payé (frais compris) et ce que BlackStore reçoit.
+  paidCurrency         String?              @map("paid_currency") @db.VarChar(3)
+  chargedAmount        Decimal?             @map("charged_amount") @db.Decimal(14, 2)
+  netAmount            Decimal?             @map("net_amount") @db.Decimal(14, 2)
+  network              String?              @db.VarChar(40)
+  checks               Int                  @default(0)
+  lastCheckedAt        DateTime?            @map("last_checked_at")
+  expiresAt            DateTime?            @map("expires_at")
+  createdAt            DateTime             @default(now()) @map("created_at")
+  updatedAt            DateTime             @updatedAt @map("updated_at")
+
+  @@index([orderId])
+  @@index([status, createdAt])
+  @@map("payment_attempts")
 }
