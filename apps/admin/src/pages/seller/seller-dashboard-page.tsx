@@ -73,6 +73,7 @@ export function SellerDashboardPage() {
       to: '/vendeur/produits',
     },
     { label: 'Vérifier votre identité', detail: IDENTITY_STEP[identity], done: identity === 'approved', to: '/vendeur/identite' },
+    { label: 'Créer votre code PIN', detail: 'Six chiffres qui protègent vos retraits', done: wallet?.pin?.set ?? false, to: '/vendeur/compte#code-pin' },
     { label: 'Réaliser votre première vente', detail: 'Partagez le lien de votre boutique sur vos réseaux', done: hasSale, to: '/vendeur/boutique' },
   ];
 

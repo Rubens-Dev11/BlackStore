@@ -8,6 +8,7 @@ import { TONE_CLASSES } from '@/lib/seller-api';
 import { useAuthStore } from '@/stores/use-auth-store';
 import { apiErrorMessage, BUTTON_CLASS, INPUT_CLASS } from '@/components/form-field';
 import { formatDay } from '@/components/promotions-manager';
+import { PinField } from '@/components/pin-field';
 
 export type IntegrationKind = 'webhook' | 'brevo' | 'mailchimp';
 export type IntegrationState = 'active' | 'paused' | 'removed';
@@ -240,6 +241,9 @@ export function IntegrationsManager({ basePath, intro }: { basePath: string; int
   const [shownSecret, setShownSecret] = useState<{ title: string; value: string; hint: string } | null>(null);
   const [openLog, setOpenLog] = useState<string | null>(null);
   const [keyName, setKeyName] = useState('');
+  // Espace vendeur : une clé d'API se crée avec le code PIN (elle donne accès aux ventes sans mot de passe).
+  const needsPin = basePath.startsWith('/seller');
+  const [keyPin, setKeyPin] = useState('');
   const [newKey, setNewKey] = useState<string | null>(null);
 
   const refresh = () => queryClient.invalidateQueries({ queryKey });
@@ -321,13 +325,18 @@ export function IntegrationsManager({ basePath, intro }: { basePath: string; int
   });
 
   const createKey = useMutation({
-    mutationFn: () => api.post<ApiKeyView & { key: string }>(`${basePath}/cles-api`, { name: keyName.trim() }, accessToken),
+    mutationFn: () =>
+      api.post<ApiKeyView & { key: string }>(`${basePath}/cles-api`, needsPin ? { name: keyName.trim(), pin: keyPin } : { name: keyName.trim() }, accessToken),
     onSuccess: (created) => {
       refresh();
       setKeyName('');
+      setKeyPin('');
       setNewKey(created.key);
     },
-    onError: (err) => notify.error(apiErrorMessage(err)),
+    onError: (err) => {
+      setKeyPin('');
+      notify.error(apiErrorMessage(err));
+    },
   });
 
   const removeKey = useMutation({
@@ -613,6 +622,10 @@ export function IntegrationsManager({ basePath, intro }: { basePath: string; int
                   notify.error('Donnez un nom à la clé (par exemple « Make »).');
                   return;
                 }
+                if (needsPin && keyPin.length !== 6) {
+                  notify.error('Saisissez votre code PIN (6 chiffres).');
+                  return;
+                }
                 createKey.mutate();
               }}
               className="flex flex-wrap items-end gap-2"
@@ -621,6 +634,7 @@ export function IntegrationsManager({ basePath, intro }: { basePath: string; int
                 <label htmlFor="api-key-name" className="mb-1 block text-sm font-medium">Nom de la nouvelle clé</label>
                 <input id="api-key-name" maxLength={60} placeholder="Make, Mon site…" value={keyName} onChange={(e) => setKeyName(e.target.value)} className={INPUT_CLASS} />
               </div>
+              {needsPin && <PinField id="api-key-pin" label="Code PIN" value={keyPin} onChange={setKeyPin} />}
               <button type="submit" disabled={createKey.isPending} className={BUTTON_CLASS}>
                 {createKey.isPending ? 'Création...' : 'Créer une clé'}
               </button>

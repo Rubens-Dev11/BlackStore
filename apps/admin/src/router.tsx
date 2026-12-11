@@ -16,6 +16,7 @@ import { SellerVerifyEmailPage } from '@/pages/seller/seller-verify-email-page';
 import { SellerLoginPage } from '@/pages/seller/seller-login-page';
 import { SellerForgotPasswordPage } from '@/pages/seller/seller-forgot-password-page';
 import { SellerResetPasswordPage } from '@/pages/seller/seller-reset-password-page';
+import { SellerResetPinPage } from '@/pages/seller/seller-reset-pin-page';
 import { SellerDashboardPage } from '@/pages/seller/seller-dashboard-page';
 import { SellerAccountPage } from '@/pages/seller/seller-account-page';
 import { SellerStorePage } from '@/pages/seller/seller-store-page';
@@ -57,6 +58,7 @@ export function AppRouter() {
       <Route path="/vendeur/verifier-email" element={<SellerVerifyEmailPage />} />
       <Route path="/vendeur/mot-de-passe-oublie" element={<SellerForgotPasswordPage />} />
       <Route path="/vendeur/reinitialiser-mot-de-passe" element={<SellerResetPasswordPage />} />
+      <Route path="/vendeur/nouveau-code-pin" element={<SellerResetPinPage />} />
       <Route element={<SellerLayout />}>
         <Route path="/vendeur" element={<SellerDashboardPage />} />
         <Route path="/vendeur/boutique" element={<SellerStorePage />} />

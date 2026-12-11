@@ -13,6 +13,9 @@ export interface SellerProfile {
   emailVerifiedAt: string | null;
   statusChangedAt: string | null;
   lastLogin: string | null;
+  /** Code PIN : date de création (null s'il n'y en a pas) et fin d'un blocage après 5 erreurs. */
+  pinSetAt: string | null;
+  pinLockedUntil: string | null;
   createdAt: string;
   store: { name: string; slug: string } | null;
   /** Dernière vérification d'identité (vide si le vendeur n'a rien envoyé). */
@@ -241,6 +244,8 @@ export interface WalletSummary {
   settings: MarketplaceSettings;
   identity: { status: IdentityCheckStatus | 'none'; fullName: string | null };
   defaultPhone: string | null;
+  /** Code PIN demandé pour retirer. */
+  pin: { set: boolean; lockedUntil: string | null };
   pendingWithdrawal: Withdrawal | null;
   canWithdraw: boolean;
   /** Ce qui empêche un retrait (null si rien). */

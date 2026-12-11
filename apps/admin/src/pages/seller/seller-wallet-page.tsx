@@ -15,6 +15,8 @@ import {
 } from '@/lib/seller-api';
 import { useAuthStore } from '@/stores/use-auth-store';
 import { apiErrorMessage, BUTTON_CLASS, INPUT_CLASS } from '@/components/form-field';
+import { PinField } from '@/components/pin-field';
+import { pinLockedUntil } from '@/lib/pin';
 
 const formatDate = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
 
@@ -59,7 +61,7 @@ export function SellerWalletPage() {
     queryFn: () => api.get<Withdrawal[]>('/seller/wallet/withdrawals', accessToken),
   });
 
-  const [form, setForm] = useState({ amount: '', operator: 'orange' as MobileMoneyOperator, phone: '', accountName: '' });
+  const [form, setForm] = useState({ amount: '', operator: 'orange' as MobileMoneyOperator, phone: '', accountName: '', pin: '' });
   const [sending, setSending] = useState(false);
 
   // Formulaire prérempli : tout le solde retirable (multiple de 5), numéro du compte, nom vérifié.
@@ -84,14 +86,18 @@ export function SellerWalletPage() {
     const amount = Number(form.amount.replace(/\s/g, ''));
     if (!Number.isInteger(amount) || amount <= 0) return notify.error('Indiquez un montant en FCFA');
     if (amount % 5 !== 0) return notify.error('Le montant doit être un multiple de 5 FCFA');
+    if (form.pin.length !== 6) return notify.error('Saisissez votre code PIN (6 chiffres)');
     setSending(true);
     try {
       await api.post<Withdrawal>('/seller/wallet/withdrawals', { ...form, amount }, accessToken);
       notify.success('Demande de retrait envoyée : l’équipe BlackStore vous paie sous 72 heures');
-      setForm((prev) => ({ ...prev, amount: '' }));
+      setForm((prev) => ({ ...prev, amount: '', pin: '' }));
       refresh();
     } catch (err) {
       notify.error(apiErrorMessage(err));
+      // Code faux : on l'efface, et le blocage éventuel (5 erreurs) s'affiche.
+      setForm((prev) => ({ ...prev, pin: '' }));
+      queryClient.invalidateQueries({ queryKey: ['seller-wallet'] });
     } finally {
       setSending(false);
     }
@@ -114,6 +120,7 @@ export function SellerWalletPage() {
   if (isError || !wallet) return <p className="text-sm text-red-600">Impossible de charger vos gains. Rechargez la page.</p>;
 
   const { balance, stats, settings } = wallet;
+  const pinLock = pinLockedUntil(wallet.pin.lockedUntil);
 
   return (
     <div className="max-w-4xl space-y-6">
@@ -166,6 +173,16 @@ export function SellerWalletPage() {
           </p>
         ) : !wallet.canWithdraw ? (
           <p className="text-sm text-muted-foreground">{wallet.blocker} Vous avez {formatFcfa(balance.withdrawable)} retirables.</p>
+        ) : !wallet.pin.set ? (
+          <p className="text-sm">
+            Pour protéger vos gains, chaque retrait se confirme avec un code PIN à 6 chiffres. Créez-le d'abord.{' '}
+            <Link to="/vendeur/compte#code-pin" className="font-medium text-primary hover:underline">Créer mon code PIN</Link>
+          </p>
+        ) : pinLock ? (
+          <p className={`rounded-md border px-4 py-3 text-sm ${TONE_CLASSES.yellow}`}>
+            Code PIN bloqué jusqu'à {pinLock} après 5 codes faux. Vous l'avez oublié ?{' '}
+            <Link to="/vendeur/compte#code-pin" className="font-medium underline">Choisir un nouveau code</Link>
+          </p>
         ) : (
           <form onSubmit={requestWithdrawal} className="space-y-4" noValidate>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -195,6 +212,13 @@ export function SellerWalletPage() {
             <p className="text-xs text-muted-foreground">
               Le compte Mobile Money doit être à votre nom, celui de votre pièce d'identité. L'équipe BlackStore envoie l'argent sous 72 heures.
             </p>
+            <PinField
+              id="withdrawalPin"
+              label="Code PIN"
+              value={form.pin}
+              onChange={(pin) => setForm({ ...form, pin })}
+              hint="Les 6 chiffres choisis dans « Mon compte ». 5 erreurs d’affilée le bloquent 30 minutes."
+            />
             <button type="submit" disabled={sending} className={BUTTON_CLASS}>
               {sending ? 'Envoi...' : 'Demander le retrait'}
             </button>
