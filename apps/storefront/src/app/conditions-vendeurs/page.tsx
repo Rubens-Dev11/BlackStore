@@ -54,7 +54,7 @@ export default async function SellerTermsPage() {
         <ul className={LIST}>
           <li>Après confirmation de votre adresse e-mail, BlackStore vérifie votre compte avant de le valider. Il peut refuser une inscription incomplète, douteuse ou contraire à ces conditions.</li>
           <li>Votre boutique est publiée à l'adresse blackstore.pymail.cm/boutique/nom-de-votre-boutique une fois votre compte validé.</li>
-          <li>Vous gardez votre mot de passe secret : toute action faite depuis votre compte est réputée faite par vous.</li>
+          <li>Vous gardez votre mot de passe et votre code PIN secrets : toute action faite depuis votre compte est réputée faite par vous. BlackStore ne vous demandera jamais votre code PIN.</li>
           <li>
             Vous pouvez ajouter vos propres pixels publicitaires (Meta, TikTok, Google Analytics) en indiquant leurs identifiants. Ils ne se
             chargent que sur votre boutique, vos fiches produit et les commandes de vos produits, après l'accord du visiteur, et ne reçoivent
@@ -134,6 +134,10 @@ export default async function SellerTermsPage() {
         <ul className={LIST}>
           <li>Votre identité est vérifiée avant votre premier retrait : carte nationale d'identité (recto et verso) ou passeport, et un selfie avec la pièce.</li>
           <li>Montant minimum : {formatFcfa(minWithdrawal)}, par multiples de 5 ; un seul retrait à la fois.</li>
+          <li>
+            Chaque retrait se confirme avec votre code PIN à 6 chiffres, choisi dans « Mon compte ». Après 5 codes faux d&apos;affilée, il est bloqué 30
+            minutes et vous êtes prévenu par e-mail ; un code oublié se remplace avec un lien reçu par e-mail et votre mot de passe.
+          </li>
           <li>L'argent est envoyé sur un compte Orange Money ou MTN Mobile Money à votre nom, sous 72 heures. Vous recevez un reçu par e-mail, avec la référence de la transaction.</li>
           <li>BlackStore peut refuser un retrait (titulaire du compte différent, soupçon de fraude) : le montant revient alors dans votre solde, et le motif vous est envoyé.</li>
         </ul>
