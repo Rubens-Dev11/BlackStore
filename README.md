@@ -19,6 +19,10 @@ Boutique en ligne de produits numériques (applications Android, logiciels, fich
 - Catégories, commandes (renvoi des liens, remboursement, export CSV) et avis clients.
 - Mon compte : changement du mot de passe administrateur.
 
+### Espace vendeur
+- Compte, boutique, produits, statistiques, codes promo, popups et bannières, e-mails automatiques, intégrations et API.
+- Gains et retraits vers Orange Money ou MTN Mobile Money après vérification d'identité. Chaque retrait, comme chaque création de clé d'API, se confirme avec un code PIN à 6 chiffres : 5 erreurs le bloquent 30 minutes, et un code oublié se remplace avec un lien reçu par e-mail et le mot de passe.
+
 ## Architecture
 
 Monorepo npm (workspaces) :
@@ -74,5 +78,5 @@ docker compose -p blackstore --env-file .env.production -f docker-compose.prod.y
 
 ## Feuille de route
 
-- Mise en service du paiement SasPay en argent réel (clé et secret de notification à installer sur le serveur).
-- Marketplace : permettre à d'autres vendeurs de créer un compte et de vendre leurs propres produits numériques sur BlackStore, avec une commission pour la plateforme (en conception).
+- Paiement SasPay : clé réelle installée le 10/12/2026 ; restent le secret de notification et l'activation de la carte bancaire par SasPay.
+- Marketplace en ligne (vendeurs, commission de 10 %) ; suite de la V2 : plusieurs boutiques par compte, thèmes, domaine personnalisé, formations, licences, bundles.

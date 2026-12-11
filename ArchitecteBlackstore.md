@@ -46,6 +46,21 @@ page de paiement hébergée (`POST /checkout-sessions/`), livraison seulement si
 notifications signées sur `/payments/saspay/webhook` (corps brut, 5 minutes au plus), suivi automatique en secours.
 Clé et secret uniquement dans le `.env.production` du serveur (`SASPAY_API_KEY`, `SASPAY_WEBHOOK_SECRET`) ;
 la clé choisit l'adresse (sk_live_ → réel, sk_test_ → bac à sable, refusée en production). État dans l'admin : Paramètres → Paiement en ligne.
+La carte bancaire (Stripe, en dollars) n'est pas encore activée sur le compte marchand : la boutique n'annonce que Orange Money et MTN MoMo (11/12/2026).
+
+### Code PIN des vendeurs
+Depuis le 11/12/2026 (`apps/api/src/modules/sellers/seller-pin.service.ts`) : 6 chiffres, demandés pour chaque retrait et pour
+créer une clé d'API (champ `pin`). Création avec le mot de passe (`POST /seller/me/pin`), changement avec l'ancien code
+(`PATCH /seller/me/pin`), oubli : lien d'une heure par e-mail (`POST /seller/me/pin/oubli`, jeton `pin_reset`) puis mot de passe
+(`POST /seller/auth/reset-pin`, page `/vendeur/nouveau-code-pin`). Codes trop simples refusés (chiffres répétés, suites).
+5 erreurs d'affilée → blocage de 30 minutes et e-mail ; l'essai est compté avant la comparaison (pas plus de 5 essais même en rafale).
+Empreinte bcrypt d'un HMAC-SHA256 du code (clé tirée de `JWT_SECRET`) : changer `JWT_SECRET` oblige les vendeurs à refaire leur code
+(« Code PIN oublié »). Refus : 403 `PIN_NOT_SET` / `PIN_LOCKED`, 400 `PIN_REQUIRED` / `PIN_INCORRECT`.
+
+### Deux connexions distinctes
+L'admin (`/login`, table `admins`, mot de passe oublié par code à 6 chiffres) et les vendeurs (`/vendeur/connexion`, table `sellers`,
+mot de passe oublié par lien) ne partagent ni comptes ni formulaires : une adresse admin tapée côté vendeur est refusée et ne reçoit
+aucun e-mail (réponse identique pour ne pas révéler les adresses). Les deux pages se renvoient l'une à l'autre depuis le 11/12/2026.
 
 ---
 
