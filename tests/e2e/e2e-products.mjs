@@ -115,7 +115,9 @@ check('boutique créée', r.status === 200, r);
 
 const base = { name: 'Guide d’été : créer sa boutique', price: 2500, categoryId };
 r = await call('POST', '/seller/products', { token: awa.token, body: { ...base, price: 50 } });
-check('prix 50 FCFA refusé', r.status === 400 && /100 FCFA/.test(msg(r)), msg(r));
+check('prix 50 FCFA refusé', r.status === 400 && /200 FCFA/.test(msg(r)), msg(r));
+r = await call('POST', '/seller/products', { token: awa.token, body: { ...base, price: 150 } });
+check('prix 150 FCFA refusé (minimum du paiement en ligne : 200)', r.status === 400 && /au moins 200 FCFA/.test(msg(r)), msg(r));
 r = await call('POST', '/seller/products', { token: awa.token, body: { ...base, price: 2503 } });
 check('prix non multiple de 5 refusé', r.status === 400, msg(r));
 r = await call('POST', '/seller/products', { token: awa.token, body: { ...base, originalPrice: 2000 } });

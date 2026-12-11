@@ -85,6 +85,7 @@ const statusOf = (id) => sql(`select status from orders where id = '${id}'`);
 section('Règles');
 {
   const conf = (apiKey, apiUrl, production = false, allowSandbox = false) => rules.resolveSaspayConfig({ apiKey, apiUrl, production, allowSandbox });
+  check('minimum des paiements en ligne : 200 FCFA (refus de SasPay en dessous)', rules.SASPAY_MIN_AMOUNT === 200, rules.SASPAY_MIN_AMOUNT);
   let c = conf('');
   check('sans clé : désactivé (clé manquante)', !c.ok && c.missing === true, c);
   c = conf('sk_live_abc');
@@ -328,6 +329,18 @@ r = await call('POST', '/payments/initiate', { body: { orderId: orderWrong.id } 
 await fakeSaspay('/_pay', { session_id: r.json.paymentToken, outcome: 'success', requested_amount: '100.00', notify: true });
 check('paiement de 100 FCFA pour une commande de 2 500 : rien livré', await until(() => attempt(r.json.paymentToken).startsWith('failed|')) && statusOf(orderWrong.id) !== 'paid' && sql(`select count(*) from download_tokens dt join order_items oi on oi.id = dt.order_item_id where oi.order_id = '${orderWrong.id}'`) === '0', [attempt(r.json.paymentToken), statusOf(orderWrong.id)]);
 
+const oldPrice = await publish(`Ancien prix SasPay ${run}`, 2000);
+sql(`update products set price = 150 where id = '${oldPrice.id}'`);
+const orderSmall = await newOrder(oldPrice);
+r = await call('POST', '/payments/initiate', { body: { orderId: orderSmall.id } });
+check('commande de 150 FCFA (produit mis en vente avant la règle) : 400 clair, rien demandé à SasPay', r.status === 400 && /commence à 200 FCFA/.test(msg(r)) && /150 FCFA/.test(msg(r)) && sql(`select count(*) from payment_attempts where order_id = '${orderSmall.id}'`) === '0', [r.status, msg(r)]);
+r = await call('POST', '/products', { token: adminToken, body: { name: `Petit prix ${run}`, description: 'Produit de l’admin à 150 FCFA.', price: 150, categoryId } });
+check('produit de l’admin à 150 FCFA : refusé', r.status === 400 && /au moins 200 FCFA/.test(msg(r)), [r.status, msg(r)]);
+r = await call('PATCH', `/products/${oldPrice.id}`, { token: adminToken, body: { version: '1.1' } });
+check('ancien produit à 150 FCFA : ses autres champs restent modifiables', r.status === 200, [r.status, msg(r)]);
+r = await call('PATCH', `/products/${oldPrice.id}`, { token: adminToken, body: { price: 100 } });
+check('mais pas un nouveau prix sous 200 FCFA', r.status === 400 && /au moins 200 FCFA/.test(msg(r)), [r.status, msg(r)]);
+
 // ── Paiement en double ──────────────────────────────────────────────────
 section('Paiement en double');
 const orderI = await newOrder();
@@ -363,16 +376,20 @@ check('clé refusée par SasPay : signalée', r.json.credentials === 'refused', 
 // ── Erreurs de SasPay ───────────────────────────────────────────────────
 section('Erreurs de SasPay');
 const orderX = await newOrder();
-await fakeSaspay('/_fail', { match: '/checkout-sessions/', status: 500, code: 'server_error', times: 1 });
+await fakeSaspay('/_fail', { match: '/checkout-sessions/', method: 'POST', status: 500, code: 'server_error', times: 1 });
 r = await call('POST', '/payments/initiate', { body: { orderId: orderX.id } });
 check('SasPay en panne (500) : 503 compréhensible, rien enregistré', r.status === 503 && /indisponible/.test(msg(r)) && sql(`select count(*) from payment_attempts where order_id = '${orderX.id}'`) === '0', [r.status, msg(r)]);
-await fakeSaspay('/_fail', { match: '/checkout-sessions/', status: 401, code: 'authentication_failed', times: 1 });
+await fakeSaspay('/_fail', { match: '/checkout-sessions/', method: 'POST', status: 401, code: 'authentication_failed', times: 1 });
 r = await call('POST', '/payments/initiate', { body: { orderId: orderX.id } });
 check('clé refusée (401) : 503 pour l’acheteur', r.status === 503, [r.status, msg(r)]);
 r = await call('POST', '/payments/initiate', { body: { orderId: orderX.id } });
 check('SasPay de retour : la page s’ouvre', r.status === 201, r.status);
+const orderMin = await newOrder();
+await fakeSaspay('/_fail', { match: '/checkout-sessions/', method: 'POST', status: 400, code: 'validation', message: 'amount : Le montant minimum est de 3 000 XAF.', times: 1 });
+r = await call('POST', '/payments/initiate', { body: { orderId: orderMin.id } });
+check('minimum relevé par SasPay : 400 avec son montant, pas « indisponible »', r.status === 400 && /commence à 3000 FCFA/.test(msg(r)), [r.status, msg(r)]);
 const orderY = await newOrder();
-await fakeSaspay('/_fail', { match: '/checkout-sessions/', status: 429, code: 'throttled', times: 1 });
+await fakeSaspay('/_fail', { match: '/checkout-sessions/', method: 'POST', status: 429, code: 'throttled', times: 1 });
 r = await call('POST', '/payments/initiate', { body: { orderId: orderY.id } });
 check('trop d’appels (429) : « réessayez dans une minute »', r.status === 503 && /minute/.test(msg(r)), [r.status, msg(r)]);
 // Pendant la pause, une notification valide est quand même traitée.

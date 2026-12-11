@@ -47,6 +47,7 @@ notifications signées sur `/payments/saspay/webhook` (corps brut, 5 minutes au 
 Clé et secret uniquement dans le `.env.production` du serveur (`SASPAY_API_KEY`, `SASPAY_WEBHOOK_SECRET`, installés avec `docker/saspay/configurer-saspay.sh`) ; le webhook est déclaré chez SasPay depuis le 11/12/2026 (SasPay envoie un message d'essai à la création : installer le secret sur le serveur avant, sinon la création échoue) ;
 la clé choisit l'adresse (sk_live_ → réel, sk_test_ → bac à sable, refusée en production). État dans l'admin : Paramètres → Paiement en ligne.
 La carte bancaire (Stripe, en dollars) n'est pas encore activée sur le compte marchand : la boutique n'annonce que Orange Money et MTN MoMo (11/12/2026).
+Montant minimal : 200 FCFA (`SASPAY_MIN_AMOUNT` dans `saspay-rules.ts`, refus de SasPay en dessous constaté le 11/12/2026, absent de sa documentation) ; repris par les prix des produits (vendeurs et admin), les codes promo et la page de commande (`MIN_ONLINE_PAYMENT`). Si SasPay le relève, l'acheteur reçoit un message avec le nouveau montant et le journal demande de mettre à jour la constante.
 
 ### Code PIN des vendeurs
 Depuis le 11/12/2026 (`apps/api/src/modules/sellers/seller-pin.service.ts`) : 6 chiffres, demandés pour chaque retrait et pour

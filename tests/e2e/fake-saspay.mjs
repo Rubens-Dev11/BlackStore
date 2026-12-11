@@ -5,7 +5,7 @@
 // Commandes réservées aux essais (sans clé) :
 //   POST /_pay      { session_id, outcome: success|failed|pending, network?, notify?, currency?, requested_amount? }
 //   POST /_webhook  { event, data, timestamp?, secret?, badSignature? }  → envoie une notification signée à l'API
-//   POST /_expire   { session_id }      POST /_fail { match, status, code, times }      POST /_tamper { amount }
+//   POST /_expire   { session_id }      POST /_fail { match, method?, status, code, message?, times }      POST /_tamper { amount }
 //   GET  /_requests                     GET /_sessions?order_number=…                    POST /_reset
 // Page de paiement factice (navigateur) : GET /checkout/<slug>, boutons « payer » ou « refusé ».
 import { createServer } from 'http';
@@ -166,7 +166,7 @@ createServer((req, res) => {
         return send(200, { sessions: [...sessions.values()].filter((s) => !wanted || s.metadata?.order_number === wanted).map(sessionState) });
       }
       if (path === '/_fail') {
-        failures.push({ match: body.match ?? '', status: body.status ?? 500, code: body.code ?? 'server_error', times: body.times ?? 1 });
+        failures.push({ match: body.match ?? '', status: body.status ?? 500, code: body.code ?? 'server_error', message: body.message, method: body.method, times: body.times ?? 1 });
         return send(200, { ok: true });
       }
       if (path === '/_tamper') {
@@ -200,10 +200,11 @@ createServer((req, res) => {
     const authOk = req.headers.authorization === `Bearer ${KEY}`;
     requests.push({ method: req.method, path: `${path}${url.search}`, authOk, idempotencyKey: req.headers['idempotency-key'] ?? null, body });
     if (!authOk) return send(401, failure('authentication_failed', 'Clé API invalide ou expirée.', 401));
-    const injected = failures.find((f) => f.times > 0 && path.includes(f.match));
+    // method : pour viser la création (POST) sans que le suivi des sessions (GET) consomme l'erreur.
+    const injected = failures.find((f) => f.times > 0 && path.includes(f.match) && (!f.method || f.method === req.method));
     if (injected) {
       injected.times--;
-      return send(injected.status, failure(injected.code, `Erreur simulée ${injected.status}`, injected.status));
+      return send(injected.status, failure(injected.code, injected.message ?? `Erreur simulée ${injected.status}`, injected.status));
     }
 
     if (req.method === 'POST' && path === '/checkout-sessions/') {

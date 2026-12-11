@@ -117,7 +117,7 @@ const awa = await makeSeller('awa');
 const autre = await makeSeller('autre');
 const p1 = await publish(awa, `Formation ${run}`, 3000);
 const p2 = await publish(awa, `Modèles ${run}`, 1500);
-const p3 = await publish(awa, `Fiche ${run}`, 150);
+const p3 = await publish(awa, `Fiche ${run}`, 250);
 const free = await publish(awa, `Guide gratuit ${run}`, 0);
 const q1 = await publish(autre, `Logo ${run}`, 2000);
 const bs = (await call('POST', '/products', { token: adminToken, body: { name: `Logiciel BlackStore promo ${run}`, description: 'Produit vendu par BlackStore.', price: 2000, categoryId } })).json;
@@ -203,11 +203,11 @@ check('quantité 2 : réduction sur chaque exemplaire', r.json.discount === 600 
 r = await apply(AWA1000, [one(p2), one(p1)]);
 check('montant : déduit une fois, sur le produit le plus cher', r.json.discount === 1000 && r.json.discountByProduct[p1.id] === 1000 && !r.json.discountByProduct[p2.id], r.json);
 r = await apply(AWA1000, [one(p3)]);
-check('montant supérieur au prix : produit gratuit (total 0)', r.status === 200 && r.json.discount === 150 && r.json.total === 0, r.json);
+check('montant supérieur au prix : produit gratuit (total 0)', r.status === 200 && r.json.discount === 250 && r.json.total === 0, r.json);
 r = await apply(AWA100, [one(p3)]);
-check('reste à payer entre 1 et 99 FCFA : refusé (minimum Mobile Money)', r.status === 400 && /il resterait 50 FCFA/.test(msg(r)), msg(r));
+check('reste à payer entre 1 et 199 FCFA : refusé (minimum du paiement en ligne)', r.status === 400 && /il resterait 150 FCFA/.test(msg(r)) && /au moins 200 FCFA/.test(msg(r)), msg(r));
 r = await apply(AWA20, [one(p3)]);
-check('−20 % sur 150 FCFA : 30 de réduction, 120 à payer', r.json.discount === 30 && r.json.total === 120, r.json);
+check('−20 % sur 250 FCFA : 50 de réduction, 200 à payer (le minimum, accepté)', r.json.discount === 50 && r.json.total === 200, r.json);
 r = await apply(`INCONNU${RUN}`, cart);
 check('code inconnu : 400', r.status === 400 && /n’existe pas/.test(msg(r)), msg(r));
 r = await apply('NO EL!', cart);
@@ -267,7 +267,7 @@ const before = sql('select count(*) from orders');
 r = await order([one(q1)], { promoCode: AWA20 });
 check('code sans produit concerné : commande refusée (400), rien d’enregistré', r.status === 400 && /ne vaut que/.test(msg(r)) && sql('select count(*) from orders') === before, { s: r.status, m: msg(r) });
 r = await order([one(p3)], { promoCode: AWA100 });
-check('reste à payer < 100 FCFA : commande refusée', r.status === 400 && /au moins 100 FCFA/.test(msg(r)), msg(r));
+check('reste à payer < 200 FCFA : commande refusée', r.status === 400 && /au moins 200 FCFA/.test(msg(r)), msg(r));
 
 // ── Limites ──────────────────────────────────────────────────────────────
 section('Nombre d’utilisations');
