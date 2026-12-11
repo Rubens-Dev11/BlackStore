@@ -74,6 +74,12 @@ export class CreateApiKeyDto {
   @MinLength(2, { message: 'Donnez un nom à la clé (2 caractères au moins).' })
   @MaxLength(60, { message: 'Le nom fait 60 caractères au plus.' })
   name!: string;
+
+  @ApiPropertyOptional({ description: 'Code PIN du vendeur (espace vendeur seulement)' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(12)
+  pin?: string;
 }
 
 /** API publique : abonnement d'un webhook par un outil (Make, n8n, Zapier…). */

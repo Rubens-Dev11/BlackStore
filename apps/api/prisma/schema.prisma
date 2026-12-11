@@ -345,6 +345,12 @@ model Seller {
   // Version des conditions vendeurs acceptées à l'inscription.
   termsVersion    String?       @db.VarChar(20)        @map("terms_version")
   termsAcceptedAt DateTime?                            @map("terms_accepted_at")
+  // Code PIN à 6 chiffres demandé pour les opérations sensibles (retrait, clé d'API). Seule une empreinte
+  // bcrypt d'un HMAC du code est gardée (clé tirée de JWT_SECRET) : une copie de la base ne suffit pas à le retrouver.
+  pinHash           String?   @db.VarChar(255)         @map("pin_hash")
+  pinSetAt          DateTime?                          @map("pin_set_at")
+  pinFailedAttempts Int       @default(0)              @map("pin_failed_attempts") // erreurs d'affilée
+  pinLockedUntil    DateTime?                          @map("pin_locked_until")    // bloqué après 5 erreurs
   tokens          SellerToken[]
   store           Store?
   identityChecks  IdentityCheck[]
@@ -623,6 +629,7 @@ enum IdentityCheckStatus {
 enum SellerTokenType {
   email_verification
   password_reset
+  pin_reset // code PIN oublié
 }
 
 // Lien à usage unique envoyé par e-mail : seule son empreinte SHA-256 est stockée.

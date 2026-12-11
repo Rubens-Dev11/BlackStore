@@ -5,10 +5,12 @@ import { Throttle } from '@nestjs/throttler';
 import { Request, Response } from 'express';
 import { IpThrottlerGuard } from '../auth/guards/ip-throttler.guard';
 import { SellersService } from './sellers.service';
+import { SellerPinService } from './seller-pin.service';
 import {
   LoginSellerDto,
   RegisterSellerDto,
   ResetSellerPasswordDto,
+  ResetSellerPinDto,
   SellerEmailDto,
   SellerTokenDto,
 } from './dto/seller-auth.dto';
@@ -23,6 +25,7 @@ const REFRESH_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 export class SellerAuthController {
   constructor(
     private readonly sellersService: SellersService,
+    private readonly pins: SellerPinService,
     private readonly configService: ConfigService,
   ) {}
 
@@ -106,5 +109,14 @@ export class SellerAuthController {
   @ApiResponse({ status: 400, description: 'Lien invalide ou expiré' })
   resetPassword(@Body() dto: ResetSellerPasswordDto) {
     return this.sellersService.resetPassword(dto);
+  }
+
+  @Post('reset-pin')
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  @ApiOperation({ summary: 'Nouveau code PIN après un oubli (lien reçu par e-mail et mot de passe)' })
+  @ApiResponse({ status: 400, description: 'Lien invalide ou expiré, mot de passe incorrect ou code trop simple' })
+  resetPin(@Body() dto: ResetSellerPinDto) {
+    return this.pins.reset(dto.token, dto.password, dto.pin);
   }
 }

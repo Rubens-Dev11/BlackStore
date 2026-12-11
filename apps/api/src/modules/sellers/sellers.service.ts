@@ -37,6 +37,9 @@ const SELLER_PROFILE = {
   emailVerifiedAt: true,
   statusChangedAt: true,
   lastLogin: true,
+  // Code PIN : seulement sa date et un éventuel blocage, jamais son empreinte.
+  pinSetAt: true,
+  pinLockedUntil: true,
   createdAt: true,
   store: { select: { name: true, slug: true } },
   // Dernière vérification d'identité (obligatoire avant le premier retrait).
@@ -291,7 +294,7 @@ export class SellersService {
     return { accessToken: this.signAccessToken(seller.id, pwd), refreshToken };
   }
 
-  private appLink(path: string, token: string): string {
+  appLink(path: string, token: string): string {
     const base = this.configService.get<string>('SELLER_APP_URL', 'http://localhost:3002').replace(/\/+$/, '');
     return `${base}${path}?token=${token}`;
   }
@@ -306,7 +309,7 @@ export class SellersService {
   }
 
   /** Crée un lien à usage unique ; les liens précédents du même type sont annulés. */
-  private async issueToken(sellerId: string, type: SellerTokenType, ttlMs: number): Promise<string> {
+  async issueToken(sellerId: string, type: SellerTokenType, ttlMs: number): Promise<string> {
     const token = randomBytes(32).toString('hex');
     await this.prisma.$transaction([
       this.prisma.sellerToken.updateMany({
@@ -320,14 +323,20 @@ export class SellersService {
     return token;
   }
 
-  /** Consomme un lien valide (non utilisé, non expiré) et renvoie son vendeur. */
-  private async consumeToken(token: string, type: SellerTokenType): Promise<Seller> {
+  /**
+   * Consomme un lien valide (non utilisé, non expiré) et renvoie son vendeur. `check` est appelé avant : s’il
+   * refuse (ex. mot de passe faux), le lien reste utilisable.
+   */
+  async consumeToken(token: string, type: SellerTokenType, check?: (seller: Seller) => Promise<void>): Promise<Seller> {
     const record = await this.prisma.sellerToken.findUnique({
       where: { tokenHash: sha256(token) },
       include: { seller: true },
     });
     if (!record || record.type !== type || record.usedAt || record.expiresAt < new Date()) {
       throw new BadRequestException('Lien invalide ou expiré');
+    }
+    if (check) {
+      await check(record.seller);
     }
     // Mise à jour conditionnelle : deux clics simultanés ne consomment le lien qu'une fois.
     const { count } = await this.prisma.sellerToken.updateMany({

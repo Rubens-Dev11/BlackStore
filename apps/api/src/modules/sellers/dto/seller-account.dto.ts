@@ -6,6 +6,8 @@ import {
   SELLER_PASSWORD_PATTERN,
   SELLER_PHONE_MESSAGE,
   SELLER_PHONE_PATTERN,
+  SELLER_PIN_MESSAGE,
+  SELLER_PIN_PATTERN,
   Trim,
 } from './seller-fields';
 
@@ -50,4 +52,29 @@ export class UpdateSellerStatusDto {
   @ApiProperty({ enum: SellerStatus })
   @IsEnum(SellerStatus, { message: 'Statut invalide' })
   status!: SellerStatus;
+}
+
+export class CreateSellerPinDto {
+  @ApiProperty({ description: 'Mot de passe du compte' })
+  @IsString()
+  @MinLength(1, { message: 'Saisissez votre mot de passe' })
+  @MaxLength(72)
+  password!: string;
+
+  @ApiProperty({ example: '482915', description: '6 chiffres' })
+  @IsString()
+  @Matches(SELLER_PIN_PATTERN, { message: SELLER_PIN_MESSAGE })
+  pin!: string;
+}
+
+export class ChangeSellerPinDto {
+  @ApiProperty({ description: 'Code PIN actuel' })
+  @IsString()
+  @MaxLength(12)
+  currentPin!: string;
+
+  @ApiProperty({ example: '482915', description: '6 chiffres' })
+  @IsString()
+  @Matches(SELLER_PIN_PATTERN, { message: 'Le nouveau code PIN doit faire exactement 6 chiffres.' })
+  newPin!: string;
 }

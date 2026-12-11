@@ -3,6 +3,7 @@ import { MarketplaceSettings, Prisma, WithdrawalStatus } from '@prisma/client';
 import { PrismaService } from '@/prisma';
 import { EmailService } from '../email/email.service';
 import { SellersService } from '../sellers/sellers.service';
+import { SellerPinService } from '../sellers/seller-pin.service';
 import { RequestWithdrawalDto, UpdateMarketplaceSettingsDto } from './dto/wallet.dto';
 import { BLOCKING_DISPUTE_STATUSES } from '../disputes/dispute-rules';
 
@@ -63,6 +64,7 @@ export class WalletService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly emailService: EmailService,
+    private readonly pins: SellerPinService,
   ) {}
 
   // ── Réglages ────────────────────────────────────────────────────────
@@ -197,7 +199,7 @@ export class WalletService {
 
   async summaryFor(sellerId: string) {
     const [seller, settings, balance, sales, refunds, paidOut, pendingWithdrawal, nextRelease, identity, openDisputes] = await Promise.all([
-      this.prisma.seller.findUnique({ where: { id: sellerId }, select: { status: true, phone: true } }),
+      this.prisma.seller.findUnique({ where: { id: sellerId }, select: { status: true, phone: true, pinSetAt: true, pinLockedUntil: true } }),
       this.getSettings(),
       this.balanceOf(sellerId),
       this.prisma.walletEntry.aggregate({ where: { sellerId, type: 'sale' }, _sum: { grossAmount: true, commission: true, amount: true }, _count: true }),
@@ -236,6 +238,11 @@ export class WalletService {
       settings: WalletService.settingsView(settings),
       identity: { status: identityStatus, fullName: identity?.status === 'approved' ? identity.fullName : null },
       defaultPhone: seller?.phone ?? null,
+      // Code PIN demandé pour retirer : créé ou non, et bloqué jusqu'à quand après 5 erreurs.
+      pin: {
+        set: Boolean(seller?.pinSetAt),
+        lockedUntil: seller?.pinLockedUntil && seller.pinLockedUntil > new Date() ? seller.pinLockedUntil : null,
+      },
       pendingWithdrawal: pendingWithdrawal ? WalletService.withdrawalView(pendingWithdrawal) : null,
       canWithdraw: blocker === null,
       blocker,
@@ -304,7 +311,8 @@ export class WalletService {
   /**
    * Demande de retrait : compte validé, identité vérifiée, un seul retrait en cours, montant au moins
    * égal au minimum, multiple de 5 et couvert par le solde retirable. Le vendeur est verrouillé le temps
-   * de la vérification : deux demandes simultanées ne peuvent pas dépasser le solde.
+   * de la vérification : deux demandes simultanées ne peuvent pas dépasser le solde. Le code PIN du vendeur
+   * est demandé (5 erreurs d'affilée le bloquent 30 minutes).
    */
   async requestWithdrawal(sellerId: string, dto: RequestWithdrawalDto) {
     const phone = SellersService.normalizePhone(dto.phone);
@@ -314,6 +322,7 @@ export class WalletService {
     if (dto.amount % 5 !== 0) {
       throw new BadRequestException('Le montant doit être un multiple de 5 FCFA');
     }
+    await this.pins.verify(sellerId, dto.pin);
 
     const withdrawal = await this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM sellers WHERE id = ${sellerId} FOR UPDATE`;

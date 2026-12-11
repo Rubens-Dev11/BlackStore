@@ -34,3 +34,7 @@ export const StrictBoolean = () =>
     const raw = (obj as Record<string, unknown>)[key];
     return raw === 'true' ? true : raw === 'false' ? false : raw;
   });
+
+/** Code PIN : exactement 6 chiffres (les codes trop simples sont refusés par le service). */
+export const SELLER_PIN_PATTERN = /^\d{6}$/;
+export const SELLER_PIN_MESSAGE = 'Le code PIN doit faire exactement 6 chiffres.';

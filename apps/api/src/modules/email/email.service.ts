@@ -260,6 +260,54 @@ export class EmailService {
     );
   }
 
+  /** Avis de sécurité : code PIN créé, changé ou remplacé après un oubli. */
+  async sendSellerPinChanged(to: string, firstName: string, kind: 'created' | 'changed' | 'reset'): Promise<void> {
+    const what = { created: 'a été créé', changed: 'a été changé', reset: 'a été remplacé (code PIN oublié)' }[kind];
+    await this.sendSellerMail(
+      to,
+      'Votre code PIN — BlackStore Vendeurs',
+      EmailService.sellerLayout({
+        lines: [
+          `Bonjour ${EmailService.escapeHtml(firstName)},`,
+          `Le code PIN de votre compte vendeur ${what}. Il vous sera demandé pour retirer vos gains et pour créer une clé d'API.`,
+          "Si ce n'est pas vous, changez tout de suite votre mot de passe puis votre code PIN, et prévenez l'équipe BlackStore.",
+        ],
+        note: "BlackStore ne vous demandera jamais votre code PIN, ni par téléphone, ni par e-mail, ni sur WhatsApp.",
+      }),
+    );
+  }
+
+  async sendSellerPinLocked(to: string, firstName: string, until: Date, attempts: number): Promise<void> {
+    const time = until.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Douala' });
+    await this.sendSellerMail(
+      to,
+      'Code PIN bloqué — BlackStore Vendeurs',
+      EmailService.sellerLayout({
+        lines: [
+          `Bonjour ${EmailService.escapeHtml(firstName)},`,
+          `Un code PIN faux a été saisi ${attempts} fois de suite sur votre compte vendeur : il est bloqué jusqu'à ${time} (heure du Cameroun).`,
+          "Si ce n'est pas vous, quelqu'un utilise peut-être votre session : changez tout de suite votre mot de passe (cela ferme toutes les sessions ouvertes) et prévenez l'équipe BlackStore.",
+        ],
+        note: 'Code oublié ? Dans « Mon compte », le lien « Code PIN oublié » vous permet d’en choisir un nouveau.',
+      }),
+    );
+  }
+
+  async sendSellerPinReset(to: string, firstName: string, link: string): Promise<void> {
+    await this.sendSellerMail(
+      to,
+      'Choisir un nouveau code PIN — BlackStore Vendeurs',
+      EmailService.sellerLayout({
+        lines: [
+          `Bonjour ${EmailService.escapeHtml(firstName)},`,
+          'Vous avez demandé à remplacer le code PIN de votre compte vendeur. Ce lien est valable 1 heure ; votre mot de passe vous sera demandé.',
+        ],
+        button: { label: 'Choisir un nouveau code PIN', url: link },
+        note: "Si vous n'avez rien demandé, ignorez cet e-mail : votre code PIN reste inchangé.",
+      }),
+    );
+  }
+
   async sendSellerStatus(to: string, firstName: string, status: 'approved' | 'suspended'): Promise<void> {
     const appUrl = this.configService.get<string>('SELLER_APP_URL', 'http://localhost:3002').replace(/\/+$/, '');
     const hello = `Bonjour ${EmailService.escapeHtml(firstName)},`;

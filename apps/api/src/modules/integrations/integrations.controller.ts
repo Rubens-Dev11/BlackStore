@@ -23,6 +23,7 @@ import { Request } from 'express';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { SellerAuthGuard } from '../sellers/guards/seller-auth.guard';
 import { SellerRequestUser } from '../sellers/strategies/seller-jwt.strategy';
+import { SellerPinService } from '../sellers/seller-pin.service';
 import { IntegrationsService, Owner } from './integrations.service';
 import {
   CreateApiKeyDto,
@@ -44,7 +45,10 @@ const NO_STORE = 'Créez d’abord votre boutique : les intégrations transmette
 @Controller('seller/integrations')
 @UseGuards(SellerAuthGuard)
 export class SellerIntegrationsController {
-  constructor(private readonly integrations: IntegrationsService) {}
+  constructor(
+    private readonly integrations: IntegrationsService,
+    private readonly pins: SellerPinService,
+  ) {}
 
   private async owner(req: Request): Promise<string> {
     const store = await this.integrations.storeOfSeller((req.user as SellerRequestUser).sellerId);
@@ -106,9 +110,12 @@ export class SellerIntegrationsController {
   }
 
   @Post('cles-api')
-  @ApiOperation({ summary: 'Créer une clé d’API (affichée une seule fois)' })
+  @ApiOperation({ summary: 'Créer une clé d’API (affichée une seule fois) : code PIN du vendeur demandé' })
   async createKey(@Req() req: Request, @Body() dto: CreateApiKeyDto) {
-    return this.integrations.createKey(await this.owner(req), dto.name);
+    const owner = await this.owner(req);
+    // Une clé donne accès aux ventes sans mot de passe, même après un changement de mot de passe.
+    await this.pins.verify((req.user as SellerRequestUser).sellerId, dto.pin);
+    return this.integrations.createKey(owner, dto.name);
   }
 
   @Delete('cles-api/:id')

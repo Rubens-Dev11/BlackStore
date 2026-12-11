@@ -26,6 +26,12 @@ export class RequestWithdrawalDto {
   @MinLength(3, { message: 'Indiquez le nom du titulaire du compte Mobile Money' })
   @MaxLength(160)
   accountName!: string;
+
+  @ApiPropertyOptional({ example: '482915', description: 'Code PIN du vendeur (6 chiffres)' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(12)
+  pin?: string;
 }
 
 export class HandleWithdrawalDto {
