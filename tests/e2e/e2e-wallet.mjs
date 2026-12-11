@@ -66,6 +66,7 @@ const adminToken = (await call('POST', '/auth/login', { body: { email: 'admin@bl
 check('connexion admin', !!adminToken);
 const categoryId = (await call('GET', '/categories')).json[0].id;
 
+const SELLER_PIN = '482915';
 async function makeSeller(label, { verified = true } = {}) {
   const email = `${label}.${run}@test.local`;
   await call('POST', '/seller/auth/register', { body: { firstName: 'Paul', lastName: 'Ekane', email, phone: '677001122', password: 'vendeur2026', acceptTerms: true } });
@@ -75,6 +76,8 @@ async function makeSeller(label, { verified = true } = {}) {
   const token = (await call('POST', '/seller/auth/login', { body: { email, password: 'vendeur2026' } })).json.accessToken;
   const id = (await call('GET', '/seller/me', { token })).json.id;
   await call('PATCH', `/admin/sellers/${id}/status`, { token: adminToken, body: { status: 'approved' } });
+  // Code PIN demandé pour chaque retrait.
+  await call('POST', '/seller/me/pin', { token, body: { password: 'vendeur2026', pin: SELLER_PIN } });
   await call('PUT', '/seller/store', { token, body: { name: `Paul ${label} ${run}`, slug: `paul-${label}-${run}` } });
   if (verified) {
     const form = new FormData();
@@ -147,7 +150,7 @@ r = await call('GET', '/seller/wallet', { token: paul.token });
 check('produit gratuit : aucun crédit', freeOrder.status === 'paid' && r.json.balance.total === 4500, r.json.balance);
 
 section('Délai de sécurité et retrait minimum');
-r = await call('POST', '/seller/wallet/withdrawals', { token: paul.token, body: { amount: 4500, operator: 'orange', phone: '699112233', accountName: 'Paul Ekane' } });
+r = await call('POST', '/seller/wallet/withdrawals', { token: paul.token, body: { amount: 4500, operator: 'orange', phone: '699112233', accountName: 'Paul Ekane', pin: SELLER_PIN } });
 check('retrait impossible pendant le délai', r.status === 400 && /solde retirable/.test(msg(r)), msg(r));
 sql(`update wallet_entries set available_at = now() - interval '1 minute' where seller_id = '${paul.id}'`);
 r = await call('GET', '/seller/wallet', { token: paul.token });
@@ -157,7 +160,7 @@ r = await call('PUT', '/admin/wallet/settings', { token: adminToken, body: { com
 check('retrait minimum abaissé à 1 000 FCFA', r.status === 200 && r.json.minWithdrawal === 1000, r.json);
 
 section('Demande de retrait');
-const base = { operator: 'orange', phone: '6 99 11 22 33', accountName: 'Paul Ekane' };
+const base = { operator: 'orange', phone: '6 99 11 22 33', accountName: 'Paul Ekane', pin: SELLER_PIN };
 r = await call('POST', '/seller/wallet/withdrawals', { token: paul.token, body: { ...base, amount: 4501 } });
 check('montant non multiple de 5 : 400', r.status === 400, msg(r));
 r = await call('POST', '/seller/wallet/withdrawals', { token: paul.token, body: { ...base, amount: 5000 } });

@@ -215,7 +215,7 @@ if (!storefrontUp) {
   p = await html(`/mon-espace/connexion?jeton=${'a'.repeat(43)}`);
   check('page de connexion : bouton, non indexée, sans référent', p.text.includes('Ouvrir mon espace') && p.text.includes('content="noindex, nofollow"') && p.text.includes('name="referrer" content="no-referrer"'));
   p = await html('/conditions-generales');
-  check('conditions générales : espace « Mes achats », version du 11 décembre', p.text.includes('href="/mon-espace"') && p.text.includes('14 décembre 2026'));
+  check('conditions générales : espace « Mes achats », version du 11 décembre', p.text.includes('href="/mon-espace"') && p.text.includes('15 décembre 2026'));
   p = await html('/confidentialite');
   check('confidentialité : liens de connexion et sessions', p.text.includes('Espace client : liens de connexion et sessions'));
 }

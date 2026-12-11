@@ -36,7 +36,7 @@ run e2e-sellers; sleep 65
 run e2e-stores; sleep 65
 # L'essai des boutiques rattache le produit de démo à une boutique : on le détache pour les suivants.
 sql "update products set store_id = null where slug = 'app-demo-android-v1'" >/dev/null
-for s in e2e-products e2e-reports e2e-identity e2e-wallet e2e-video e2e-legal; do
+for s in e2e-products e2e-reports e2e-identity e2e-wallet e2e-pin e2e-video e2e-legal; do
   run "$s"
   sleep 65
 done

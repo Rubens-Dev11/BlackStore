@@ -190,6 +190,7 @@ try {
   sql('delete from api_keys where store_id is null');
   const categoryId = (await call('GET', '/categories')).json[0].id;
 
+  const SELLER_PIN = '482915';
   async function makeSeller(label, { store = true } = {}) {
     const email = `${label}.vendeur-integ.${run}@test.local`;
     await call('POST', '/seller/auth/register', { body: { firstName: 'Awa', lastName: 'Outils', email, phone: '677001188', password: 'vendeur2026', acceptTerms: true }, ip: '10.67.250.1' });
@@ -199,6 +200,8 @@ try {
     const token = (await call('POST', '/seller/auth/login', { body: { email, password: 'vendeur2026' } })).json.accessToken;
     const id = (await call('GET', '/seller/me', { token })).json.id;
     await call('PATCH', `/admin/sellers/${id}/status`, { token: admin, body: { status: 'approved' } });
+    // Code PIN demandé pour créer une clé d'API.
+    await call('POST', '/seller/me/pin', { token, body: { password: 'vendeur2026', pin: SELLER_PIN } });
     const slug = `outils-${label}-${run}`;
     if (store) await call('PUT', '/seller/store', { token, body: { name: `Boutique ${label} ${run}`, slug } });
     return { email, token, id, slug };
@@ -426,9 +429,13 @@ try {
   check('clé inventée : 401', r.status === 401 && /invalide/.test(msg(r)), msg(r));
   r = await call('GET', '/public/v1/me', { token: awa.token });
   check('jeton de connexion vendeur : refusé', r.status === 401, r.status);
-  r = await call('POST', '/seller/integrations/cles-api', { token: awa.token, body: { name: 'x' } });
+  r = await call('POST', '/seller/integrations/cles-api', { token: awa.token, body: { pin: SELLER_PIN, name: 'x' } });
   check('nom de clé trop court refusé', r.status === 400 && /2 caractères/.test(msg(r)), msg(r));
   r = await call('POST', '/seller/integrations/cles-api', { token: awa.token, body: { name: 'Make' } });
+  check('clé sans code PIN : refusée', r.status === 400 && r.json.code === 'PIN_REQUIRED', r.json);
+  r = await call('POST', '/seller/integrations/cles-api', { token: awa.token, body: { name: 'Make', pin: '390417' } });
+  check('clé avec un code PIN faux : refusée', r.status === 400 && r.json.code === 'PIN_INCORRECT' && /Encore 4 essais/.test(msg(r)), r.json);
+  r = await call('POST', '/seller/integrations/cles-api', { token: awa.token, body: { pin: SELLER_PIN, name: 'Make' } });
   const awaKey = r.json.key;
   check('clé créée (affichée une fois)', r.status === 201 && /^bs_[A-Za-z0-9]{40}$/.test(awaKey) && r.json.hint === `${awaKey.slice(0, 10)}…`, r.json);
   check('seule l’empreinte de la clé est gardée', sql(`select key_hash from api_keys where id = '${r.json.id}'`) === createHash('sha256').update(awaKey).digest('hex') && !sql(`select prefix || key_hash from api_keys where id = '${r.json.id}'`).includes(awaKey));
@@ -476,12 +483,12 @@ try {
   r = await call('DELETE', `/public/v1/webhooks/${apiHook.id}`, { token: awaKey });
   check('API : désabonner', r.status === 200 && sql(`select count(*) from integrations where id = '${apiHook.id}'`) === '0', r.status);
 
-  const limited = (await call('POST', '/seller/integrations/cles-api', { token: awa.token, body: { name: 'Rafale' } })).json.key;
+  const limited = (await call('POST', '/seller/integrations/cles-api', { token: awa.token, body: { pin: SELLER_PIN, name: 'Rafale' } })).json.key;
   let statuses = [];
   for (let i = 0; i < 121; i++) statuses.push((await call('GET', '/public/v1/me', { token: limited })).status);
   check('120 appels par minute au plus (429 ensuite)', statuses.slice(0, 120).every((s) => s === 200) && statuses[120] === 429, statuses.slice(115));
-  for (let i = 0; i < 3; i++) await call('POST', '/seller/integrations/cles-api', { token: awa.token, body: { name: `Clé ${i}` } });
-  r = await call('POST', '/seller/integrations/cles-api', { token: awa.token, body: { name: 'Sixième' } });
+  for (let i = 0; i < 3; i++) await call('POST', '/seller/integrations/cles-api', { token: awa.token, body: { pin: SELLER_PIN, name: `Clé ${i}` } });
+  r = await call('POST', '/seller/integrations/cles-api', { token: awa.token, body: { pin: SELLER_PIN, name: 'Sixième' } });
   check('6e clé refusée (5 au plus)', r.status === 409 && /5 clés/.test(msg(r)), [r.status, msg(r)]);
   const rafaleId = sql(`select id from api_keys where key_hash = '${createHash('sha256').update(limited).digest('hex')}'`);
   r = await call('DELETE', `/seller/integrations/cles-api/${rafaleId}`, { token: bob.token });
@@ -526,7 +533,7 @@ try {
   const awaKeyId = sql(`select id from api_keys where key_hash = '${createHash('sha256').update(awaKey).digest('hex')}'`);
   r = await call('DELETE', `/admin/integrations/vendeurs/cles-api/${awaKeyId}`, { token: admin });
   check('supprimer la clé d’un vendeur', r.status === 200 && (await call('GET', '/public/v1/me', { token: awaKey })).status === 401, r.status);
-  const bobKey = (await call('POST', '/seller/integrations/cles-api', { token: bob.token, body: { name: 'Bob' } })).json.key;
+  const bobKey = (await call('POST', '/seller/integrations/cles-api', { token: bob.token, body: { pin: SELLER_PIN, name: 'Bob' } })).json.key;
   check('clé de Bob valide', (await call('GET', '/public/v1/me', { token: bobKey })).status === 200);
   await call('PATCH', `/admin/sellers/${bob.id}/status`, { token: admin, body: { status: 'suspended' } });
   r = await call('GET', '/public/v1/me', { token: bobKey });
