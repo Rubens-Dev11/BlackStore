@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuthStore } from '../stores/use-auth-store';
 import { notify } from '@/lib/toast';
 import { loginSchema, passwordChangeCodeSchema } from '@/lib/validations';
@@ -37,7 +37,7 @@ export function LoginPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const sessionExpired = searchParams.get('session') === 'expiree';
-  const { accessToken, setTokens } = useAuthStore();
+  const { accessToken, role, setTokens } = useAuthStore();
   const [form, setForm] = useState({ email: '', password: '' });
   const [loading, setLoading] = useState<boolean>(false);
   const [pending, setPending] = useState<PendingChange | null>(null);
@@ -160,10 +160,9 @@ export function LoginPage() {
     }
   };
 
-  if (accessToken) {
-    navigate('/dashboard');
-    return null;
-  }
+  // Déjà connecté en admin : direction le tableau de bord. Une session vendeur ouverte dans le même navigateur
+  // ne bloque pas la page (elle restait blanche) : se connecter ici la remplace par la session admin.
+  if (accessToken && role !== 'seller') return <Navigate to="/dashboard" replace />;
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-950 px-4">
@@ -279,6 +278,16 @@ export function LoginPage() {
                 Votre session a expiré : reconnectez-vous pour continuer.
               </p>
             )}
+            {accessToken && role === 'seller' && (
+              <p className="mb-4 rounded-md border border-gray-600 bg-gray-900 px-4 py-3 text-sm text-gray-300" role="status">
+                Vous êtes connecté à un espace vendeur dans ce navigateur. Connectez-vous ici avec votre compte
+                administrateur, ou{' '}
+                <Link to="/vendeur" className="text-orange-400 underline hover:text-orange-300">
+                  retournez à l'espace vendeur
+                </Link>
+                .
+              </p>
+            )}
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label htmlFor="email" className="block text-sm font-medium text-gray-300 mb-1">
@@ -320,6 +329,10 @@ export function LoginPage() {
             >
               Mot de passe oublié ?
             </button>
+            <p className="mt-4 text-center text-xs text-gray-500">
+              Vous vendez sur BlackStore ?{' '}
+              <Link to="/vendeur/connexion" className="text-gray-300 underline hover:text-white">Connexion vendeur</Link>
+            </p>
           </>
         )}
       </div>

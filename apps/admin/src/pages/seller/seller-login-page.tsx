@@ -61,6 +61,10 @@ export function SellerLoginPage() {
             Pas encore de compte ?{' '}
             <Link to="/vendeur/inscription" className="text-orange-400 hover:underline">Devenir vendeur</Link>
           </p>
+          <p className="pt-2 text-xs text-gray-500">
+            Administrateur de BlackStore ?{' '}
+            <Link to="/login" className="text-gray-300 underline hover:text-white">Connexion admin</Link>
+          </p>
         </>
       }
     >

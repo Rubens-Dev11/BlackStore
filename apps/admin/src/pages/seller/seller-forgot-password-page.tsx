@@ -35,7 +35,17 @@ export function SellerForgotPasswordPage() {
     <SellerAuthCard
       title="Mot de passe oublié"
       subtitle={sent ? undefined : 'Indiquez votre e-mail : nous vous enverrons un lien pour choisir un nouveau mot de passe.'}
-      footer={<Link to="/vendeur/connexion" className="text-orange-400 hover:underline">Retour à la connexion</Link>}
+      footer={
+        <>
+          <p>
+            <Link to="/vendeur/connexion" className="text-orange-400 hover:underline">Retour à la connexion</Link>
+          </p>
+          <p className="pt-2 text-xs text-gray-500">
+            Ce formulaire concerne les comptes vendeurs. Administrateur de BlackStore ?{' '}
+            <Link to="/login" className="text-gray-300 underline hover:text-white">Connexion admin</Link>, puis « Mot de passe oublié ».
+          </p>
+        </>
+      }
     >
       {sent ? (
         <AuthNotice tone="success">
