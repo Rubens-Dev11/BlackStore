@@ -1,4 +1,4 @@
-import { Injectable, Logger, NotFoundException, ConflictException } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException, ConflictException } from '@nestjs/common';
 import { PrismaService } from '@/prisma';
 import { FileStorageService } from '../file-storage/file-storage.service';
 import { CreateProductDto } from './dto/create-product.dto';
@@ -7,6 +7,16 @@ import { ProductQueryDto } from './dto/product-query.dto';
 import { Platform, Prisma } from '@prisma/client';
 import 'multer';
 import { PUBLIC_PRODUCT_WHERE, plainTextToHtml } from './product-visibility';
+import { MIN_PAYABLE_AMOUNT } from '../promo-codes/promo-rules';
+
+/** Un produit payant doit pouvoir être payé en ligne : SasPay refuse les montants sous son minimum. */
+function assertPayablePrice(price: number | undefined): void {
+  if (price !== undefined && price > 0 && price < MIN_PAYABLE_AMOUNT) {
+    throw new BadRequestException(
+      `Le prix doit être 0 (gratuit) ou au moins ${MIN_PAYABLE_AMOUNT} FCFA : le paiement en ligne n'accepte pas de montant plus petit.`,
+    );
+  }
+}
 
 @Injectable()
 export class ProductsService {
@@ -280,6 +290,7 @@ export class ProductsService {
   }
 
   async create(createProductDto: CreateProductDto) {
+    assertPayablePrice(createProductDto.price);
     const slug = await this.generateUniqueSlug(createProductDto.name);
 
     return await this.prisma.product.create({
@@ -310,6 +321,8 @@ export class ProductsService {
 
   async update(id: string, updateProductDto: UpdateProductDto) {
     const product = await this.findById(id);
+    // Seulement si le prix change : un ancien produit à moins de 200 FCFA reste modifiable sur ses autres champs.
+    if (updateProductDto.price !== undefined && updateProductDto.price !== product.price) assertPayablePrice(updateProductDto.price);
 
     let slug = product.slug;
     if (updateProductDto.name && updateProductDto.name !== product.name) {

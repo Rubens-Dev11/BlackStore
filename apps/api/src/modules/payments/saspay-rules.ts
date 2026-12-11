@@ -1,6 +1,12 @@
 import { createHmac, timingSafeEqual } from 'crypto';
 import { PaymentMethod } from '@prisma/client';
 
+/**
+ * Montant minimal d'une page de paiement SasPay en XAF. Constaté le 11/12/2026 (« Le montant minimum est de 200 XAF ») ;
+ * la documentation ne le donne pas : à ajuster ici si SasPay le change.
+ */
+export const SASPAY_MIN_AMOUNT = 200;
+
 /** Adresses officielles : c'est l'adresse appelée, pas le préfixe de la clé, qui décide argent réel ou essai. */
 export const SASPAY_LIVE_URL = 'https://api.saspay.me/api/v1';
 export const SASPAY_SANDBOX_URL = 'https://sandbox-api.saspay.me/api/v1';

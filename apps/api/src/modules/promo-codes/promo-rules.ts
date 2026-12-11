@@ -1,7 +1,8 @@
 import { PromoDiscountType } from '@prisma/client';
+import { SASPAY_MIN_AMOUNT } from '../payments/saspay-rules';
 
-/** Montant minimal d'un paiement en ligne (Mobile Money) : une commande est gratuite ou atteint ce montant. */
-export const MIN_PAYABLE_AMOUNT = 100;
+/** Montant minimal d'un paiement en ligne (celui de SasPay) : une commande est gratuite ou atteint ce montant. */
+export const MIN_PAYABLE_AMOUNT = SASPAY_MIN_AMOUNT;
 /** Une commande en attente de paiement « réserve » son code pendant 30 minutes, puis ne compte plus. */
 export const PENDING_HOLD_MS = 30 * 60_000;
 export const MAX_PERCENT = 100;

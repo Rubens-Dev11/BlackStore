@@ -42,7 +42,7 @@ export class CreateSellerProductDto {
   @MaxLength(5000, { message: 'La description doit faire au plus 5 000 caractères' })
   description?: string | null;
 
-  @ApiProperty({ example: 2500, description: 'Prix en FCFA : 0 (gratuit) ou de 100 à 1 000 000, multiple de 5' })
+  @ApiProperty({ example: 2500, description: 'Prix en FCFA : 0 (gratuit) ou de 200 à 1 000 000, multiple de 5' })
   @IsInt({ message: 'Le prix doit être un nombre entier de FCFA' })
   @Min(0, { message: 'Le prix ne peut pas être négatif' })
   @Max(SELLER_PRICE_MAX, { message: 'Le prix doit faire au plus 1 000 000 FCFA' })

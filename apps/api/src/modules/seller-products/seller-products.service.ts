@@ -6,6 +6,7 @@ import { PrismaService } from '@/prisma';
 import { FileStorageService } from '../file-storage/file-storage.service';
 import { detectImageType } from '../file-storage/image-type';
 import { ProductsService } from '../products/products.service';
+import { MIN_PAYABLE_AMOUNT } from '../promo-codes/promo-rules';
 import { AntivirusService } from '../antivirus/antivirus.service';
 import { CreateSellerProductDto, UpdateSellerProductDto } from './dto/seller-product.dto';
 import {
@@ -326,10 +327,10 @@ export class SellerProductsService {
     }
   }
 
-  /** Paiement Mobile Money : montant de 100 FCFA au moins, multiple de 5 (ou produit gratuit). */
+  /** Paiement en ligne : au moins le minimum de SasPay (200 FCFA), multiple de 5 (ou produit gratuit). */
   static assertPrices(price: number, originalPrice: number | null): void {
-    if (price !== 0 && (price < 100 || price % 5 !== 0)) {
-      throw new BadRequestException('Le prix doit être 0 (gratuit) ou au moins 100 FCFA, multiple de 5');
+    if (price !== 0 && (price < MIN_PAYABLE_AMOUNT || price % 5 !== 0)) {
+      throw new BadRequestException(`Le prix doit être 0 (gratuit) ou au moins ${MIN_PAYABLE_AMOUNT} FCFA, multiple de 5`);
     }
     if (originalPrice !== null && originalPrice <= price) {
       throw new BadRequestException('Le prix barré doit être supérieur au prix de vente');

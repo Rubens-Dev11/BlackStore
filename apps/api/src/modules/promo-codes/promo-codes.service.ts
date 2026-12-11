@@ -194,7 +194,7 @@ export class PromoCodesService {
     const total = units.reduce((sum, u, i) => sum + u.price - discounts[i], 0);
     if (total > 0 && total < MIN_PAYABLE_AMOUNT) {
       throw new BadRequestException(
-        `Après réduction, il resterait ${total} FCFA à payer : le paiement Mobile Money demande au moins ${MIN_PAYABLE_AMOUNT} FCFA.`,
+        `Après réduction, il resterait ${total} FCFA à payer : le paiement en ligne demande au moins ${MIN_PAYABLE_AMOUNT} FCFA.`,
       );
     }
     return { promo, discounts };

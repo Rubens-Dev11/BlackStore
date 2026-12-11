@@ -19,7 +19,7 @@ import { IntegrationsService } from '../integrations/integrations.service';
 import { WalletService } from '../wallet/wallet.service';
 import { pdfPasswordFor } from '../downloads/pdf-protection';
 import { SaspayClient, SaspayError, VerifiedTransaction } from './saspay.client';
-import { checkWebhookSignature, decimalOrNull, networkToMethod, sameAmount, toSaspayAmount } from './saspay-rules';
+import { checkWebhookSignature, decimalOrNull, networkToMethod, sameAmount, SASPAY_MIN_AMOUNT, toSaspayAmount } from './saspay-rules';
 
 export const PAYMENTS_QUEUE = 'payments';
 
@@ -110,6 +110,12 @@ export class PaymentsService implements OnApplicationBootstrap {
     if (!this.saspay.configured) {
       throw new ServiceUnavailableException("Le paiement en ligne n'est pas encore disponible. Réessayez plus tard ou écrivez-nous depuis la page Contact.");
     }
+    // Produit mis en vente avant que le minimum de SasPay soit connu : refus clair plutôt qu'une erreur du prestataire.
+    if (order.totalAmount < SASPAY_MIN_AMOUNT) {
+      throw new BadRequestException(
+        `Le paiement en ligne commence à ${SASPAY_MIN_AMOUNT} FCFA et cette commande fait ${order.totalAmount} FCFA : ajoutez un autre produit à votre panier, ou écrivez-nous depuis la page Contact.`,
+      );
+    }
 
     // Page encore ouverte et récente : la même (jamais deux pages payables pour une commande).
     const open = await this.prisma.paymentAttempt.findMany({ where: { orderId, status: 'pending' }, orderBy: { createdAt: 'desc' } });
@@ -180,6 +186,13 @@ export class PaymentsService implements OnApplicationBootstrap {
     }
     this.noteError(error, `ouverture du paiement de la commande ${orderNumber}`);
     if (error.status === 429) return new ServiceUnavailableException('Beaucoup de paiements en ce moment : réessayez dans une minute.');
+    // Montant refusé par SasPay (son minimum a pu changer) : le dire à l'acheteur plutôt qu'une « indisponibilité ».
+    const minimum = error.status === 400 ? /minimum[^0-9]{0,20}(\d[\d\s]*)/i.exec(error.message) : null;
+    if (minimum) {
+      const amount = minimum[1].replace(/\s/g, '');
+      this.logger.error(`SasPay demande désormais au moins ${amount} XAF : mettre à jour SASPAY_MIN_AMOUNT`);
+      return new BadRequestException(`Le paiement en ligne commence à ${amount} FCFA : ajoutez un autre produit à votre panier, ou écrivez-nous depuis la page Contact.`);
+    }
     return new ServiceUnavailableException('Service de paiement temporairement indisponible');
   }
 
