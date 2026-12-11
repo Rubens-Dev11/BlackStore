@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { TrackingPage, useTrack } from '@/components/tracking/tracking-page';
 import Link from 'next/link';
 import { ArrowLeft, Loader2, ShieldCheck, Tag, X } from 'lucide-react';
-import { formatFcfa } from '@/lib/format';
+import { formatFcfa, MIN_ONLINE_PAYMENT } from '@/lib/format';
 import { useCartStore } from '@/stores/use-cart-store';
 import { createOrder, initiatePayment } from '@/lib/api/orders';
 import { applyPromoCode, type PromoPreview } from '@/lib/api/promo';
@@ -70,6 +70,8 @@ export function CheckoutPageClient() {
 
   const subtotal = getTotalAmount();
   const total = promo ? promo.total : subtotal;
+  // SasPay refuse les paiements sous son minimum : on le dit avant l'ouverture de la commande.
+  const belowMinimum = total > 0 && total < MIN_ONLINE_PAYMENT;
 
   const handleApplyPromo = async () => {
     const code = promoInput.trim();
@@ -340,10 +342,17 @@ export function CheckoutPageClient() {
             </div>
           )}
 
+          {belowMinimum && (
+            <div className="rounded-lg border border-amber-500/30 bg-amber-900/20 px-4 py-3 text-sm text-amber-300" role="status">
+              Le paiement en ligne commence à {formatFcfa(MIN_ONLINE_PAYMENT)} : votre commande fait {formatFcfa(total)}.
+              Ajoutez un autre produit à votre panier pour pouvoir payer.
+            </div>
+          )}
+
           {/* Bouton payer */}
           <button
             onClick={handleSubmit}
-            disabled={isSubmitting}
+            disabled={isSubmitting || belowMinimum}
             className="flex w-full items-center justify-center gap-2 rounded-lg bg-orange-500 py-3 font-semibold text-white transition-colors hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSubmitting ? (

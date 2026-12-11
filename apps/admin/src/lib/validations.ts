@@ -2,6 +2,9 @@ import { z } from 'zod';
 import { YOUTUBE_URL_MESSAGE, youTubeId } from './youtube';
 import { normalizeTrackingId, optionalTrackingId } from './tracking';
 
+/** Montant minimal d'un paiement en ligne (SasPay refuse moins) : même valeur que l'API. */
+export const MIN_PAYABLE_PRICE = 200;
+
 export const productSchema = z.object({
   name: z.string().min(2, 'Nom requis (min 2 caractères)'),
   slug: z.string()
@@ -11,7 +14,10 @@ export const productSchema = z.object({
     .min(10, 'Description courte requise (min 10 caractères)')
     .max(200, 'Description courte trop longue (max 200)'),
   price: z.coerce.number({ message: 'Le prix doit être un nombre' })
-    .min(0, 'Le prix ne peut pas être négatif'),
+    .min(0, 'Le prix ne peut pas être négatif')
+    .refine((p) => p === 0 || p >= MIN_PAYABLE_PRICE, {
+      message: `Le prix doit être 0 (gratuit) ou au moins ${MIN_PAYABLE_PRICE} FCFA : le paiement en ligne n'accepte pas moins`,
+    }),
   categoryId: z.string().min(1, 'Catégorie requise'),
   platform: z.enum(['android', 'desktop', 'multiplatform'],
     { message: 'Plateforme invalide' }).optional(),
@@ -129,7 +135,7 @@ export const sellerStoreSchema = z.object({
   googleAnalyticsId: optionalTrackingId('googleAnalyticsId').transform(normalizeTrackingId),
 });
 
-/** Mêmes règles que l'API : prix gratuit ou payable par Mobile Money (100 FCFA minimum, multiple de 5). */
+/** Mêmes règles que l'API : prix gratuit ou payable en ligne (200 FCFA minimum, multiple de 5). */
 export const sellerProductSchema = z
   .object({
     name: z.string().trim().min(3, 'Nom du produit requis (3 caractères minimum)').max(120, 'Nom trop long (120 caractères maximum)'),
@@ -140,8 +146,8 @@ export const sellerProductSchema = z
     price: z
       .number({ message: 'Indiquez un prix en FCFA' })
       .int('Le prix doit être un nombre entier de FCFA')
-      .refine((p) => p === 0 || (p >= 100 && p <= 1_000_000 && p % 5 === 0), {
-        message: 'Le prix doit être 0 (gratuit) ou de 100 à 1 000 000 FCFA, multiple de 5',
+      .refine((p) => p === 0 || (p >= MIN_PAYABLE_PRICE && p <= 1_000_000 && p % 5 === 0), {
+        message: `Le prix doit être 0 (gratuit) ou de ${MIN_PAYABLE_PRICE} à 1 000 000 FCFA, multiple de 5`,
       }),
     originalPrice: z.number().int('Le prix barré doit être un nombre entier de FCFA').max(1_000_000).nullable(),
     version: z.string().trim().max(20, 'La version doit faire au plus 20 caractères'),

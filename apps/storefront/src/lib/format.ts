@@ -10,3 +10,5 @@ export function formatFcfa(amount: number): string {
     maximumFractionDigits: 0,
   }).format(amount) + ' FCFA';
 }
+/** Montant minimal d'un paiement en ligne : SasPay refuse moins (même valeur que l'API, SASPAY_MIN_AMOUNT). */
+export const MIN_ONLINE_PAYMENT = 200;

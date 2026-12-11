@@ -322,7 +322,7 @@ export function SellerProductFormPage() {
         )}
         {!form.isFree && (
           <p className="text-xs text-muted-foreground">
-            100 FCFA minimum, multiple de 5. BlackStore prélève une commission de {wallet?.settings.commissionRate ?? 10} % sur chaque
+            200 FCFA minimum (le paiement en ligne n’accepte pas moins), multiple de 5. BlackStore prélève une commission de {wallet?.settings.commissionRate ?? 10} % sur chaque
             vente.
           </p>
         )}
