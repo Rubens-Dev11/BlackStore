@@ -12,9 +12,6 @@ import { suggestedPromoCode } from '@/lib/api/promotions';
 
 import { checkoutSchema, CheckoutFormData } from '@/lib/validations';
 
-/** SasPay refuse la carte sous 0,50 $ (payée en dollars) : environ 300 FCFA, arrondi avec une marge pour le change. */
-const CARD_MIN_FCFA = 350;
-
 export function CheckoutPageClient() {
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
@@ -184,7 +181,7 @@ export function CheckoutPageClient() {
       // 4. Vider le panier AVANT la redirection
       clearCart();
 
-      // 5. Redirection vers la page de paiement SasPay (le client y choisit Orange Money, MTN ou la carte)
+      // 5. Redirection vers la page de paiement SasPay (le client y choisit Orange Money ou MTN)
       window.location.href = payment.paymentUrl;
     } catch (err) {
       setGlobalError(
@@ -287,7 +284,7 @@ export function CheckoutPageClient() {
               <p className="mt-1 text-xs text-red-400">{errors.customerPhone}</p>
             )}
             <p className="mt-1 text-xs text-zinc-500">
-              Paiement par Orange Money, MTN Mobile Money ou carte Visa / Mastercard.
+              Orange Money ou MTN Mobile Money acceptés.
             </p>
           </div>
 
@@ -364,12 +361,7 @@ export function CheckoutPageClient() {
 
           {/* Rassurance */}
           <p className="text-center text-xs text-zinc-500">
-            🔒 Paiement sécurisé par SasPay · Orange Money · MTN MoMo · Carte Visa / Mastercard
-          </p>
-          <p className="text-center text-xs text-zinc-500">
-            {total > 0 && (total < CARD_MIN_FCFA
-              ? 'Pour ce montant, payez par Mobile Money : la carte demande au moins 0,50 $ (environ 350 FCFA).'
-              : 'Par carte, SasPay convertit le montant en dollars ; votre banque peut ajouter des frais de change.')}
+            🔒 Paiement sécurisé par SasPay · Orange Money · MTN MoMo
           </p>
         </div>
 

@@ -53,7 +53,7 @@ export default async function TermsPage() {
       <LegalSection title="4. Prix et paiement">
         <ul className={LIST}>
           <li>Les prix sont indiqués en francs CFA (FCFA) et fixés par chaque vendeur. Le prix affiché est le prix total à payer : BlackStore n'ajoute aucun frais.</li>
-          <li>Le paiement se fait par Mobile Money (Orange Money, MTN Mobile Money) ou par carte bancaire (Visa, Mastercard) auprès de notre prestataire de paiement, SasPay. Par carte, le montant est converti en dollars américains par SasPay ; les éventuels frais de change de votre banque restent à votre charge. Selon le moyen choisi, des frais du prestataire peuvent s&apos;ajouter : le montant total est indiqué sur sa page de paiement avant que vous validiez. BlackStore ne voit jamais votre code secret ni votre numéro de carte.</li>
+          <li>Le paiement se fait par Mobile Money (Orange Money, MTN Mobile Money) auprès de notre prestataire de paiement, SasPay. Des frais du prestataire peuvent s&apos;ajouter : le montant total est indiqué sur sa page de paiement avant que vous validiez. BlackStore ne voit jamais votre code secret.</li>
           <li>Un produit gratuit s'obtient sans paiement, après avoir indiqué votre adresse e-mail.</li>
           <li>
             Codes promo : un vendeur peut proposer un code de réduction valable sur les produits de sa boutique, et BlackStore sur les

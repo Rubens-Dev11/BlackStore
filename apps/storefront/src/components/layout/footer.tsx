@@ -11,7 +11,7 @@ export function Footer() {
           <p className="font-semibold text-white">
             Black<span className="text-orange-500">Store</span>
           </p>
-          <p className="mt-1 text-xs">Produits numériques vérifiés · Paiement Mobile Money ou carte</p>
+          <p className="mt-1 text-xs">Produits numériques vérifiés · Paiement Mobile Money</p>
         </div>
         <nav aria-label="Informations" className="flex flex-wrap gap-x-5 gap-y-2">
           {LEGAL_LINKS.map((link) => (

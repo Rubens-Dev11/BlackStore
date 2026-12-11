@@ -250,7 +250,7 @@ if (page.status === 0) {
 } else {
   check('page de désinscription : bouton, non indexée, sans référent', page.status === 200 && page.text.includes('Ne plus recevoir ces e-mails') && page.text.includes('content="noindex, nofollow"') && page.text.includes('name="referrer" content="no-referrer"'), page.status);
   page = await html('/confidentialite');
-  check('confidentialité : annonces de mises à jour et durée des listes d’envoi', page.text.includes('mises à jour des produits') && page.text.includes("Listes d'envoi des annonces") && page.text.includes('13 décembre 2026'));
+  check('confidentialité : annonces de mises à jour et durée des listes d’envoi', page.text.includes('mises à jour des produits') && page.text.includes("Listes d'envoi des annonces") && page.text.includes('14 décembre 2026'));
 }
 
 console.log(`\n${ok} vérifications réussies, ${ko} échouées`);

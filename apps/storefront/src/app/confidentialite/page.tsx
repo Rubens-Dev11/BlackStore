@@ -50,7 +50,7 @@ export default async function PrivacyPage() {
           <li><strong className="text-zinc-200">Demandes de remboursement</strong> : produit concerné, motif et description du problème, numéro Mobile Money et nom du titulaire du compte qui recevra l'argent, réponse du vendeur et décision.</li>
           <li><strong className="text-zinc-200">Vendeurs</strong> : nom, prénom, e-mail, téléphone, mot de passe (enregistré sous une forme chiffrée irréversible), boutique (nom, description, logo, liens vers vos réseaux, WhatsApp), produits, ventes, retraits (numéro Mobile Money et nom du titulaire).</li>
           <li><strong className="text-zinc-200">Vérification d'identité des vendeurs</strong> : type de pièce, nom inscrit dessus, photos de la pièce (recto, verso) et selfie avec la pièce.</li>
-          <li><strong className="text-zinc-200">Paiement</strong> : il est traité par notre prestataire de paiement, SasPay, qui reçoit votre nom et votre adresse e-mail ; votre numéro de téléphone ou de carte, vous le saisissez directement sur sa page de paiement (les cartes sont traitées par Stripe, partenaire de SasPay). Nous recevons seulement le résultat, la référence de la transaction et le moyen utilisé (Orange Money, MTN Mobile Money, carte…), jamais votre code secret ni votre numéro de carte.</li>
+          <li><strong className="text-zinc-200">Paiement</strong> : il est traité par notre prestataire de paiement, SasPay, qui reçoit votre nom et votre adresse e-mail ; votre numéro, vous le saisissez directement sur sa page de paiement. Nous recevons seulement le résultat, la référence de la transaction et le moyen utilisé (Orange Money, MTN Mobile Money…), jamais votre code secret.</li>
         </ul>
       </LegalSection>
 
@@ -91,7 +91,7 @@ export default async function PrivacyPage() {
       <LegalSection title="4. Qui peut y accéder">
         <ul className={LIST}>
           <li>L'équipe BlackStore, pour ce qui relève de sa mission.</li>
-          <li>Notre prestataire de paiement (SasPay), pour les paiements par Mobile Money ou par carte (cartes traitées par Stripe, son partenaire) : il reçoit votre nom et votre adresse e-mail.</li>
+          <li>Notre prestataire de paiement (SasPay), pour les paiements Mobile Money : il reçoit votre nom et votre adresse e-mail.</li>
           <li>Notre hébergeur : les données sont stockées sur un serveur situé à Douala, au Cameroun ; les e-mails partent de notre propre serveur de messagerie.</li>
           <li>
             Si vous l'acceptez : Meta, TikTok et Google, pour les outils de mesure de BlackStore et ceux du vendeur de la boutique visitée. Ils
