@@ -44,7 +44,7 @@ POUR CHAQUE TÂCHE :
 Décision du 10/12/2026 : SasPay remplace CinetPay (et Tara, jamais intégré). Module `apps/api/src/modules/payments` :
 page de paiement hébergée (`POST /checkout-sessions/`), livraison seulement si `GET /payments/{id}/verify/` renvoie SUCCESS,
 notifications signées sur `/payments/saspay/webhook` (corps brut, 5 minutes au plus), suivi automatique en secours.
-Clé et secret uniquement dans le `.env.production` du serveur (`SASPAY_API_KEY`, `SASPAY_WEBHOOK_SECRET`) ;
+Clé et secret uniquement dans le `.env.production` du serveur (`SASPAY_API_KEY`, `SASPAY_WEBHOOK_SECRET`, installés avec `docker/saspay/configurer-saspay.sh`) ; le webhook est déclaré chez SasPay depuis le 11/12/2026 (SasPay envoie un message d'essai à la création : installer le secret sur le serveur avant, sinon la création échoue) ;
 la clé choisit l'adresse (sk_live_ → réel, sk_test_ → bac à sable, refusée en production). État dans l'admin : Paramètres → Paiement en ligne.
 La carte bancaire (Stripe, en dollars) n'est pas encore activée sur le compte marchand : la boutique n'annonce que Orange Money et MTN MoMo (11/12/2026).
 

@@ -43,9 +43,9 @@ echo "Réglages enregistrés (copie de l'ancien fichier gardée à côté)."
 if [ "${NO_RESTART:-}" != "1" ]; then
   since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
   sudo docker compose -p blackstore --env-file "$ENV_FILE" -f docker-compose.prod.yml up -d --no-deps --no-build nestjs-api
-  # L'API met une dizaine de secondes à démarrer : on attend son message (40 secondes au plus).
+  # L'API met de 10 secondes à plus d'une minute à démarrer (serveur chargé) : on attend son message (2 minutes au plus).
   active=0
-  for _ in $(seq 1 20); do
+  for _ in $(seq 1 60); do
     sleep 2
     if sudo docker logs --since "$since" blackstore-api 2>&1 | grep -q "Paiement en ligne SasPay actif (argent réel)"; then active=1; break; fi
   done

@@ -78,5 +78,5 @@ docker compose -p blackstore --env-file .env.production -f docker-compose.prod.y
 
 ## Feuille de route
 
-- Paiement SasPay : clé réelle installée le 10/12/2026 ; restent le secret de notification et l'activation de la carte bancaire par SasPay.
+- Paiement SasPay : clé réelle installée le 10/12/2026, notifications signées en place depuis le 11/12/2026 ; reste l'activation de la carte bancaire par SasPay.
 - Marketplace en ligne (vendeurs, commission de 10 %) ; suite de la V2 : plusieurs boutiques par compte, thèmes, domaine personnalisé, formations, licences, bundles.
