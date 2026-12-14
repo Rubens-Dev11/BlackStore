@@ -91,7 +91,10 @@ export default async function PrivacyPage() {
       <LegalSection title="4. Qui peut y accéder">
         <ul className={LIST}>
           <li>L'équipe BlackStore, pour ce qui relève de sa mission.</li>
-          <li>Notre prestataire de paiement (SasPay), pour les paiements Mobile Money : il reçoit votre nom et votre adresse e-mail.</li>
+          <li>
+            Notre prestataire de paiement (SasPay), pour les paiements Mobile Money : il reçoit votre nom et votre adresse e-mail. Pour envoyer un
+            retrait à un vendeur ou un remboursement à un acheteur, il reçoit le numéro Mobile Money qui recevra l'argent.
+          </li>
           <li>Notre hébergeur : les données sont stockées sur un serveur situé à Douala, au Cameroun ; les e-mails partent de notre propre serveur de messagerie.</li>
           <li>
             Si vous l'acceptez : Meta, TikTok et Google, pour les outils de mesure de BlackStore et ceux du vendeur de la boutique visitée. Ils

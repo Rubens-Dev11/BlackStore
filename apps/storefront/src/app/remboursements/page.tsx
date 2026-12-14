@@ -88,7 +88,7 @@ export default async function RefundsPage() {
             BlackStore, notre équipe examine directement la demande.
           </li>
           <li>Notre équipe prend ensuite la décision et vous l'annonce par e-mail, en général sous 5 jours ouvrés.</li>
-          <li>Si la demande est acceptée, le montant payé vous est renvoyé par Mobile Money sous 10 jours ouvrés ; un e-mail vous donne la référence de l'envoi.</li>
+          <li>Si la demande est acceptée, le montant payé vous est renvoyé en entier par Mobile Money, par notre prestataire SasPay, sous 10 jours ouvrés ; un e-mail vous donne la référence de l'envoi.</li>
           <li>Les liens de téléchargement du produit remboursé cessent alors de fonctionner.</li>
           <li>La vente est retirée du solde du vendeur, comme le prévoient les <Link href="/conditions-vendeurs" className={LINK}>conditions vendeurs</Link>.</li>
         </ul>

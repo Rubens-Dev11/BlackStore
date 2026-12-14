@@ -138,7 +138,23 @@ export default async function SellerTermsPage() {
             Chaque retrait se confirme avec votre code PIN à 6 chiffres, choisi dans « Mon compte ». Après 5 codes faux d&apos;affilée, il est bloqué 30
             minutes et vous êtes prévenu par e-mail ; un code oublié se remplace avec un lien reçu par e-mail et votre mot de passe.
           </li>
-          <li>L'argent est envoyé sur un compte Orange Money ou MTN Mobile Money à votre nom, sous 72 heures. Vous recevez un reçu par e-mail, avec la référence de la transaction.</li>
+          <li>
+            L'argent est envoyé sur un compte Orange Money ou MTN Mobile Money à votre nom, par notre prestataire de paiement SasPay : en général
+            automatiquement, en quelques minutes, sinon par l'équipe BlackStore sous 72 heures. Vous recevez un reçu par e-mail, avec la référence de
+            la transaction.
+          </li>
+          <li>
+            Les frais d'envoi de SasPay sont à votre charge : ils sont déduits du montant envoyé, et indiqués avant votre demande puis sur votre reçu.
+          </li>
+          <li>
+            Pour votre sécurité, un retrait part 24 heures après la demande quand il va vers un numéro qui n'a encore jamais reçu de retrait, ou
+            qu'il suit un changement de votre mot de passe ou de votre code PIN. Chaque demande vous est confirmée par e-mail : si ce n'est pas
+            vous, vous pouvez l'annuler d'ici là.
+          </li>
+          <li>
+            Sont vérifiés par l'équipe avant l'envoi : un compte Mobile Money dont le titulaire n'est pas la personne de votre pièce d'identité, et
+            les montants au-delà d'un plafond sur 24 heures.
+          </li>
           <li>BlackStore peut refuser un retrait (titulaire du compte différent, soupçon de fraude) : le montant revient alors dans votre solde, et le motif vous est envoyé.</li>
         </ul>
       </LegalSection>
