@@ -6,6 +6,7 @@ import { SellersService } from '../sellers/sellers.service';
 import { SellerPinService } from '../sellers/seller-pin.service';
 import { RequestWithdrawalDto, UpdateMarketplaceSettingsDto } from './dto/wallet.dto';
 import { BLOCKING_DISPUTE_STATUSES } from '../disputes/dispute-rules';
+import { PayoutsService } from '../payouts/payouts.service';
 
 type Db = Prisma.TransactionClient | PrismaService;
 
@@ -37,6 +38,9 @@ const ENTRY_INCLUDE = {
   withdrawal: { select: { operator: true, phone: true, status: true, transferReference: true } },
 } satisfies Prisma.WalletEntryInclude;
 
+/** Retrait en cours : à envoyer, ou envoi SasPay en cours. */
+const OPEN_WITHDRAWAL: WithdrawalStatus[] = ['pending', 'processing'];
+
 const WITHDRAWAL_ADMIN_INCLUDE = {
   seller: {
     select: {
@@ -50,12 +54,14 @@ const WITHDRAWAL_ADMIN_INCLUDE = {
       identityChecks: { where: { status: 'approved' }, orderBy: { createdAt: 'desc' }, take: 1, select: { fullName: true, reviewedAt: true } },
     },
   },
+  payouts: { orderBy: { createdAt: 'desc' }, take: 3 },
 } satisfies Prisma.WithdrawalInclude;
 
 /**
  * Portefeuille des vendeurs : chaque vente payée crédite le vendeur (commission déduite), l'argent
- * devient retirable après le délai de sécurité, et les retraits vers Mobile Money sont payés à la main
- * par l'administrateur. Le solde est toujours la somme des mouvements.
+ * devient retirable après le délai de sécurité, et les retraits vers Mobile Money partent par SasPay
+ * (automatiquement quand l'admin l'a activé) ou sont payés à la main par l'administrateur. Le solde est
+ * toujours la somme des mouvements.
  */
 @Injectable()
 export class WalletService {
@@ -65,6 +71,7 @@ export class WalletService {
     private readonly prisma: PrismaService,
     private readonly emailService: EmailService,
     private readonly pins: SellerPinService,
+    private readonly payouts: PayoutsService,
   ) {}
 
   // ── Réglages ────────────────────────────────────────────────────────
@@ -205,7 +212,7 @@ export class WalletService {
       this.prisma.walletEntry.aggregate({ where: { sellerId, type: 'sale' }, _sum: { grossAmount: true, commission: true, amount: true }, _count: true }),
       this.prisma.walletEntry.aggregate({ where: { sellerId, type: 'refund' }, _sum: { grossAmount: true, commission: true, amount: true }, _count: true }),
       this.prisma.withdrawal.aggregate({ where: { sellerId, status: 'paid' }, _sum: { amount: true } }),
-      this.prisma.withdrawal.findFirst({ where: { sellerId, status: 'pending' } }),
+      this.prisma.withdrawal.findFirst({ where: { sellerId, status: { in: OPEN_WITHDRAWAL } } }),
       this.prisma.walletEntry.findFirst({ where: { sellerId, availableAt: { gt: new Date() }, NOT: DISPUTED }, orderBy: { availableAt: 'asc' } }),
       this.prisma.identityCheck.findFirst({ where: { sellerId }, orderBy: { createdAt: 'desc' }, select: { status: true, fullName: true } }),
       this.prisma.dispute.count({ where: { sellerId, status: { in: BLOCKING_DISPUTE_STATUSES } } }),
@@ -219,7 +226,7 @@ export class WalletService {
         : identityStatus !== 'approved'
           ? 'Votre identité doit être vérifiée avant votre premier retrait.'
           : pendingWithdrawal
-            ? 'Un retrait est déjà en cours de paiement.'
+            ? 'Un retrait est déjà en cours.'
             : withdrawable < settings.minWithdrawal
               ? `Le retrait minimum est de ${fcfa(settings.minWithdrawal)}.`
               : null;
@@ -328,7 +335,7 @@ export class WalletService {
       await tx.$queryRaw`SELECT id FROM sellers WHERE id = ${sellerId} FOR UPDATE`;
       const seller = await tx.seller.findUnique({ where: { id: sellerId }, select: { status: true } });
       const identity = await tx.identityCheck.findFirst({ where: { sellerId }, orderBy: { createdAt: 'desc' }, select: { status: true } });
-      const pending = await tx.withdrawal.findFirst({ where: { sellerId, status: 'pending' }, select: { id: true } });
+      const pending = await tx.withdrawal.findFirst({ where: { sellerId, status: { in: OPEN_WITHDRAWAL } }, select: { id: true } });
       const settings = await this.getSettings(tx);
       const balance = await this.balanceOf(sellerId, tx);
       if (seller?.status !== 'approved') {
@@ -338,7 +345,7 @@ export class WalletService {
         throw new ForbiddenException('Votre identité doit être vérifiée avant votre premier retrait');
       }
       if (pending) {
-        throw new ConflictException('Un retrait est déjà en cours de paiement : attendez son traitement');
+        throw new ConflictException('Un retrait est déjà en cours : attendez son envoi');
       }
       if (dto.amount > balance.available) {
         throw new BadRequestException(`Montant supérieur à votre solde retirable (${fcfa(Math.max(0, balance.available))})`);
@@ -353,9 +360,25 @@ export class WalletService {
       await tx.walletEntry.create({
         data: { sellerId, type: 'withdrawal', amount: -dto.amount, availableAt: new Date(), withdrawalId: created.id },
       });
-      return created;
+      // Envoi automatique par SasPay : tout de suite, plus tard (délai de sécurité) ou par l'équipe.
+      const plan = await this.payouts.plan(tx, created);
+      return tx.withdrawal.update({ where: { id: created.id }, data: plan });
     });
     this.logger.log(`Retrait demandé : ${withdrawal.amount} FCFA (vendeur ${sellerId})`);
+    if (withdrawal.sendAfter && withdrawal.sendAfter <= new Date()) await this.payouts.enqueueSend(withdrawal.id);
+
+    const seller = await this.prisma.seller.findUnique({ where: { id: sellerId }, select: { email: true, firstName: true } });
+    if (seller) {
+      const settings = await this.getSettings();
+      await this.emailService.sendSellerWithdrawalRequested(seller.email, seller.firstName, {
+        amount: withdrawal.amount,
+        operator: withdrawal.operator,
+        phone: withdrawal.phone,
+        sendAfter: withdrawal.sendAfter,
+        waitReason: withdrawal.waitReason,
+        automatic: settings.autoPayouts,
+      });
+    }
     return WalletService.withdrawalView(withdrawal);
   }
 
@@ -376,10 +399,16 @@ export class WalletService {
 
   // ── Retraits (administration) ───────────────────────────────────────
 
-  async listWithdrawals(status: WithdrawalStatus) {
+  /**
+   * Retraits pour l'admin. « pending » : tous les retraits en cours (à envoyer, programmés, envoi SasPay
+   * en cours) ; « todo » : seulement ceux qui attendent une décision de l'admin (pastille du menu).
+   */
+  async listWithdrawals(status: WithdrawalStatus | 'todo') {
+    const where: Prisma.WithdrawalWhereInput =
+      status === 'todo' ? { status: 'pending', sendAfter: null } : status === 'pending' ? { status: { in: OPEN_WITHDRAWAL } } : { status };
     const withdrawals = await this.prisma.withdrawal.findMany({
-      where: { status },
-      orderBy: status === 'pending' ? { createdAt: 'asc' } : { processedAt: 'desc' },
+      where,
+      orderBy: status === 'pending' || status === 'todo' || status === 'processing' ? { createdAt: 'asc' } : { processedAt: 'desc' },
       take: 200,
       include: WITHDRAWAL_ADMIN_INCLUDE,
     });
@@ -397,6 +426,7 @@ export class WalletService {
           verifiedName: w.seller.identityChecks[0]?.fullName ?? null,
         },
         sellerBalance: await this.balanceOf(w.sellerId),
+        payouts: w.payouts.map((p) => PayoutsService.payoutView(p)),
       })),
     );
   }
@@ -415,7 +445,7 @@ export class WalletService {
         where: { id: withdrawalId, status: 'pending' },
         data:
           action === 'paid'
-            ? { status: 'paid', transferReference: reference!.trim(), processedAt: new Date() }
+            ? { status: 'paid', transferReference: reference!.trim(), processedAt: new Date(), paidVia: 'manual', waitReason: null }
             : { status: 'rejected', adminNote: note!.trim(), processedAt: new Date() },
       });
       if (updated.count === 0) {
@@ -443,7 +473,7 @@ export class WalletService {
     const [commissions, balances, pending, paid] = await Promise.all([
       this.prisma.walletEntry.aggregate({ where: { type: { in: ['sale', 'refund'] } }, _sum: { commission: true, grossAmount: true } }),
       this.prisma.walletEntry.aggregate({ _sum: { amount: true } }),
-      this.prisma.withdrawal.aggregate({ where: { status: 'pending' }, _sum: { amount: true }, _count: true }),
+      this.prisma.withdrawal.aggregate({ where: { status: { in: OPEN_WITHDRAWAL } }, _sum: { amount: true }, _count: true }),
       this.prisma.withdrawal.aggregate({ where: { status: 'paid' }, _sum: { amount: true } }),
     ]);
     return {
@@ -478,6 +508,11 @@ export class WalletService {
     adminNote: string | null;
     processedAt: Date | null;
     createdAt: Date;
+    sendAfter?: Date | null;
+    waitReason?: string | null;
+    paidVia?: string | null;
+    fee?: number | null;
+    netAmount?: number | null;
   }) {
     return {
       id: w.id,
@@ -490,6 +525,11 @@ export class WalletService {
       adminNote: w.adminNote,
       processedAt: w.processedAt,
       createdAt: w.createdAt,
+      sendAfter: w.sendAfter ?? null,
+      waitReason: w.waitReason ?? null,
+      paidVia: w.paidVia ?? null,
+      fee: w.fee ?? null,
+      netAmount: w.netAmount ?? null,
     };
   }
 }

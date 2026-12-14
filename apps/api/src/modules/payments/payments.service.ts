@@ -17,6 +17,7 @@ import { PrismaService } from '@/prisma';
 import { EmailService } from '../email/email.service';
 import { IntegrationsService } from '../integrations/integrations.service';
 import { WalletService } from '../wallet/wallet.service';
+import { PayoutsService } from '../payouts/payouts.service';
 import { pdfPasswordFor } from '../downloads/pdf-protection';
 import { SaspayClient, SaspayError, VerifiedTransaction } from './saspay.client';
 import { checkWebhookSignature, decimalOrNull, networkToMethod, sameAmount, SASPAY_MIN_AMOUNT, toSaspayAmount } from './saspay-rules';
@@ -56,6 +57,7 @@ export class PaymentsService implements OnApplicationBootstrap {
     private readonly walletService: WalletService,
     private readonly integrationsService: IntegrationsService,
     private readonly saspay: SaspayClient,
+    private readonly payouts: PayoutsService,
   ) {
     const sweep = Number(configService.get<string>('SASPAY_SWEEP_MS'));
     this.sweepMs = Number.isFinite(sweep) && sweep >= 200 ? sweep : 30_000;
@@ -429,8 +431,13 @@ export class PaymentsService implements OnApplicationBootstrap {
     }
     const event = String(payload.event ?? headers.event ?? '').slice(0, 60);
     this.lastWebhook = { at: new Date(), event };
-    if (event === 'transaction.success') {
-      void this.reconcileTransaction(payload.data).catch((error) => this.logger.error(`Notification SasPay ${event} : ${error instanceof Error ? error.message : String(error)}`));
+    if (event === 'transaction.success' || event === 'transaction.failed') {
+      const data = payload.data;
+      void (async () => {
+        // Un envoi (retrait, remboursement) est revérifié par les envois ; un paiement réussi, rapproché de sa commande.
+        if (await this.payouts.onTransactionEvent(data)) return;
+        if (event === 'transaction.success') await this.reconcileTransaction(data);
+      })().catch((error) => this.logger.error(`Notification SasPay ${event} : ${error instanceof Error ? error.message : String(error)}`));
     }
   }
 

@@ -42,6 +42,7 @@ const DISPUTE_INCLUDE = {
     },
   },
   seller: { select: { id: true, firstName: true, lastName: true, email: true } },
+  payouts: { orderBy: { createdAt: 'desc' }, take: 1 },
 } satisfies Prisma.DisputeInclude;
 
 type DisputeWithDetails = Prisma.DisputeGetPayload<{ include: typeof DISPUTE_INCLUDE }>;
@@ -52,7 +53,7 @@ const isBlocking = (status: DisputeStatus) => BLOCKING_DISPUTE_STATUSES.includes
 /**
  * Litiges : demandes de remboursement des acheteurs, selon la politique publiée. L'acheteur retrouve sa
  * commande (numéro + e-mail) et décrit le problème ; le vendeur a 5 jours pour répondre ou corriger son
- * produit ; l'administrateur rembourse (l'argent est renvoyé à la main par Mobile Money) ou refuse.
+ * produit ; l'administrateur rembourse (l'argent est renvoyé par SasPay, ou à la main par Mobile Money) ou refuse.
  * Pendant le litige, le montant de la vente est bloqué dans le solde du vendeur (voir WalletService).
  */
 @Injectable()
@@ -381,6 +382,10 @@ export class DisputesService {
       if (!dto.reference || dto.reference.length < 3) {
         throw new BadRequestException('Indiquez la référence de l’envoi Mobile Money (dans le SMS de confirmation).');
       }
+      const live = dispute.payouts.find((p) => p.status === 'sending' || p.status === 'pending');
+      if (live) {
+        throw new ConflictException('Un remboursement SasPay est en cours pour ce litige : attendez sa confirmation avant de renvoyer l’argent à la main.');
+      }
       const changed = await this.prisma.dispute.updateMany({
         where: { id, status: 'accepted' },
         data: { status: 'refunded', refundReference: dto.reference, refundedAt: new Date() },
@@ -416,6 +421,10 @@ export class DisputesService {
         accountName: d.refundAccountName,
         reference: d.refundReference,
         refundedAt: d.refundedAt,
+        /** Dernier envoi SasPay de ce remboursement (en cours, réussi ou échoué). */
+        saspay: d.payouts[0]
+          ? { id: d.payouts[0].id, status: d.payouts[0].status, error: d.payouts[0].error, fee: d.payouts[0].fee, createdAt: d.payouts[0].createdAt }
+          : null,
       },
       orderStatus: order.status,
       product: { name: d.orderItem.product.name, slug: d.orderItem.product.slug },

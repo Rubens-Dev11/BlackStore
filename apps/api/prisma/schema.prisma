@@ -351,6 +351,8 @@ model Seller {
   pinSetAt          DateTime?                          @map("pin_set_at")
   pinFailedAttempts Int       @default(0)              @map("pin_failed_attempts") // erreurs d'affilée
   pinLockedUntil    DateTime?                          @map("pin_locked_until")    // bloqué après 5 erreurs
+  // Après un changement de mot de passe ou de code PIN : pas d'envoi automatique de retrait avant cette date.
+  payoutsHeldUntil  DateTime?                          @map("payouts_held_until")
   tokens          SellerToken[]
   store           Store?
   identityChecks  IdentityCheck[]
@@ -409,6 +411,13 @@ model MarketplaceSettings {
   tiktokPixelId      String? @db.VarChar(30)             @map("tiktok_pixel_id")
   googleAnalyticsId  String? @db.VarChar(20)             @map("google_analytics_id")
   googleTagManagerId String? @db.VarChar(20)             @map("google_tag_manager_id")
+  // Envoi automatique des retraits par SasPay, avec ses plafonds sur 24 heures glissantes (FCFA).
+  autoPayouts             Boolean   @default(false)    @map("auto_payouts")
+  autoPayoutSellerDaily   Int       @default(250000)   @map("auto_payout_seller_daily")
+  autoPayoutDailyTotal    Int       @default(1000000)  @map("auto_payout_daily_total")
+  // Pause automatique après une anomalie (refus de SasPay, échecs répétés) : l'admin réactive.
+  autoPayoutsPausedAt     DateTime?                    @map("auto_payouts_paused_at")
+  autoPayoutsPausedReason String?   @db.VarChar(300)   @map("auto_payouts_paused_reason")
   updatedAt      DateTime @updatedAt                     @map("updated_at")
 
   @@map("marketplace_settings")
@@ -519,7 +528,15 @@ model Withdrawal {
   transferReference String?             @db.VarChar(100)      @map("transfer_reference") // référence de l'envoi Mobile Money
   adminNote         String?             @db.VarChar(500)      @map("admin_note")         // motif d'un refus
   processedAt       DateTime?                                 @map("processed_at")
+  // Envoi automatique par SasPay : possible à partir de sendAfter (absent : l'admin décide) ;
+  // waitReason explique au vendeur et à l'admin pourquoi le retrait attend.
+  sendAfter         DateTime?                                 @map("send_after")
+  waitReason        String?             @db.VarChar(300)      @map("wait_reason")
+  paidVia           String?             @db.VarChar(10)       @map("paid_via")     // saspay | manual
+  fee               Int?                // frais d'envoi SasPay déduits (FCFA)
+  netAmount         Int?                                      @map("net_amount")   // reçu par le vendeur
   entries           WalletEntry[]
+  payouts           Payout[]
   createdAt         DateTime            @default(now())       @map("created_at")
 
   @@index([sellerId])
@@ -533,8 +550,9 @@ enum MobileMoneyOperator {
 }
 
 enum WithdrawalStatus {
-  pending   // à payer par l'administrateur
-  paid      // argent envoyé
+  pending    // à envoyer (automatiquement par SasPay, ou par l'administrateur)
+  processing // envoi SasPay en cours : ni annulable ni modifiable
+  paid       // argent envoyé
   rejected  // refusé par l'administrateur
   cancelled // annulé par le vendeur
 }
@@ -590,6 +608,7 @@ model Dispute {
   decidedAt           DateTime?                                  @map("decided_at")
   refundReference     String?             @db.VarChar(100)       @map("refund_reference")    // référence de l'envoi Mobile Money
   refundedAt          DateTime?                                  @map("refunded_at")
+  payouts             Payout[]            // remboursements envoyés par SasPay
   ipHash              String?             @db.VarChar(64)        @map("ip_hash")
   createdAt           DateTime            @default(now())        @map("created_at")
   updatedAt           DateTime            @updatedAt             @map("updated_at")
@@ -963,4 +982,55 @@ model PaymentAttempt {
   @@index([orderId])
   @@index([status, createdAt])
   @@map("payment_attempts")
+}
+
+// ─────────────────────────────────────────────
+// ENVOIS D'ARGENT PAR SASPAY (retraits des vendeurs, remboursements)
+// ─────────────────────────────────────────────
+
+/// Un envoi vers un numéro Mobile Money. Son id sert de clé d'idempotence auprès de SasPay : renvoyer
+/// la même demande après une coupure ne crée jamais un second envoi.
+model Payout {
+  id            String              @id @default(uuid())
+  kind          PayoutKind
+  withdrawalId  String?                                  @map("withdrawal_id")
+  withdrawal    Withdrawal?         @relation(fields: [withdrawalId], references: [id])
+  disputeId     String?                                  @map("dispute_id")
+  dispute       Dispute?            @relation(fields: [disputeId], references: [id])
+  amount        Int                 // FCFA demandés
+  operator      MobileMoneyOperator
+  phone         String              @db.VarChar(20)      // +2376XXXXXXXX
+  feeMode       String              @db.VarChar(10)      @map("fee_mode")      // DEDUCTED (vendeur) | ADD_ON (BlackStore)
+  trigger       String              @db.VarChar(10)      // auto | admin
+  status        PayoutStatus        @default(sending)
+  saspayId      String?             @unique @db.VarChar(64) @map("saspay_id")
+  reference     String?             @db.VarChar(100)
+  fee           Int?
+  netAmount     Int?                                     @map("net_amount")     // reçu par le bénéficiaire
+  debitedAmount Int?                                     @map("debited_amount") // retiré du solde SasPay
+  error         String?             @db.VarChar(300)
+  sendAttempts  Int                 @default(0)          @map("send_attempts")
+  checks        Int                 @default(0)
+  lastCheckedAt DateTime?                                @map("last_checked_at")
+  alertedAt     DateTime?                                @map("alerted_at")     // admin prévenu d'un envoi bloqué
+  createdAt     DateTime            @default(now())      @map("created_at")
+  updatedAt     DateTime            @updatedAt           @map("updated_at")
+
+  @@index([status])
+  @@index([withdrawalId])
+  @@index([disputeId])
+  @@index([kind, createdAt])
+  @@map("payouts")
+}
+
+enum PayoutKind {
+  withdrawal // retrait d'un vendeur
+  refund     // remboursement d'un client (litige accordé)
+}
+
+enum PayoutStatus {
+  sending // demande en cours d'envoi à SasPay (issue inconnue tant qu'il n'a pas répondu)
+  pending // acceptée par SasPay, en attente de l'opérateur
+  success // bénéficiaire crédité (vérifié auprès de SasPay)
+  failed  // refusée ou échouée : rien n'est parti
 }

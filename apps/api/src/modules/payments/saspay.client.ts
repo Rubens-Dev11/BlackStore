@@ -42,8 +42,50 @@ export interface VerifiedTransaction {
   network?: string | null;
 }
 
+/** Envoi vers un numéro Mobile Money (payout), tel que relu par /payouts/{id}/verify/. */
+export interface VerifiedPayout {
+  id: string;
+  reference?: string;
+  status?: string;
+  flow_direction?: string;
+  transaction_type?: string;
+  requested_amount?: string;
+  client_fee?: string;
+  debited_amount?: string;
+  net_amount?: string;
+  fee_charge_mode?: string;
+  currency?: string;
+}
+
+/** Palier de frais SasPay (pourcentage + fixe, avec plancher et plafond). */
+export interface FeeTier {
+  min_amount?: string;
+  max_amount?: string | null;
+  percent?: string;
+  fixed?: string;
+  floor_amount?: string | null;
+  cap_amount?: string | null;
+  fee_charge_mode?: string;
+}
+
+export interface NetworkRate {
+  network_code: string;
+  currency?: string;
+  payin?: { available?: boolean; tiers?: FeeTier[] } | null;
+  payout?: { available?: boolean; tiers?: FeeTier[] } | null;
+}
+
+export interface MerchantBalance {
+  country?: string;
+  currency?: string;
+  available_amount?: string;
+  pending_amount?: string;
+  is_frozen?: boolean;
+}
+
 const TIMEOUT_MS = 20_000;
 const NETWORKS_TTL_MS = 6 * 3600_000;
+const RATES_TTL_MS = 3600_000;
 
 /**
  * Appels à l'API SasPay, uniquement depuis le serveur. La clé ne sort jamais d'ici :
@@ -54,6 +96,7 @@ export class SaspayClient {
   private readonly logger = new Logger('SasPay');
   private readonly config: SaspayConfig;
   private networks: { at: number; codes: Map<string, string> } | null = null;
+  private rates: { at: number; list: NetworkRate[] } | null = null;
 
   constructor(configService: ConfigService) {
     this.config = resolveSaspayConfig({
@@ -89,7 +132,7 @@ export class SaspayClient {
     return mode === 'live' ? 'argent réel' : mode === 'sandbox' ? "bac à sable d'essai" : 'faux SasPay local';
   }
 
-  private async request<T>(method: 'GET' | 'POST', path: string, body?: unknown, retry = false): Promise<T> {
+  private async request<T>(method: 'GET' | 'POST', path: string, body?: unknown, retry = false, extraHeaders: Record<string, string> = {}): Promise<T> {
     if (!this.config.ok) throw new SaspayError(0, 'not_configured', this.config.reason);
     const { baseUrl, apiKey } = this.config;
     for (let attempt = 1; ; attempt++) {
@@ -99,7 +142,7 @@ export class SaspayClient {
           method,
           url: `${baseUrl}${path}`,
           data: body,
-          headers: { Authorization: `Bearer ${apiKey}`, Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+          headers: { Authorization: `Bearer ${apiKey}`, Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}), ...extraHeaders },
           timeout: TIMEOUT_MS,
           maxRedirects: 0,
           // Toutes les réponses sont lues ici : aucune exception axios (qui contiendrait l'en-tête de la clé).
@@ -150,6 +193,48 @@ export class SaspayClient {
   /** Seul SUCCESS ici autorise la livraison. */
   verifyPayment(paymentId: string): Promise<VerifiedTransaction> {
     return this.request<VerifiedTransaction>('GET', `/payments/${encodeURIComponent(paymentId)}/verify/`, undefined, true);
+  }
+
+  /**
+   * Envoi vers un numéro Mobile Money depuis le solde SasPay de BlackStore. La clé d'idempotence est
+   * celle de l'envoi enregistré chez nous : la renvoyer après une coupure redonne la première réponse
+   * au lieu d'envoyer l'argent une seconde fois. Jamais de nouvel essai automatique ici.
+   */
+  initializePayout(
+    input: {
+      amount: string;
+      currency: string;
+      country: string;
+      description: string;
+      customer: { phone: string; email?: string; first_name?: string; last_name?: string };
+      method: string;
+      recipient: { msisdn: string };
+      fee_charge_mode: 'ADD_ON' | 'DEDUCTED';
+      metadata: Record<string, string>;
+    },
+    idempotencyKey: string,
+  ): Promise<{ id?: string; message?: string }> {
+    return this.request('POST', '/payouts/initialize/', input, false, { 'Idempotency-Key': idempotencyKey });
+  }
+
+  /** État réel d'un envoi : SasPay revérifie auprès de l'opérateur tant qu'il est en attente. */
+  verifyPayout(payoutId: string): Promise<VerifiedPayout> {
+    return this.request<VerifiedPayout>('GET', `/payouts/${encodeURIComponent(payoutId)}/verify/`, undefined, true);
+  }
+
+  /** Soldes du compte marchand (un par pays). */
+  async balances(): Promise<MerchantBalance[]> {
+    const page = await this.request<{ results?: MerchantBalance[] } | MerchantBalance[]>('GET', '/merchant-balances/?page_size=100', undefined, true);
+    return Array.isArray(page) ? page : page.results ?? [];
+  }
+
+  /** Tarifs et disponibilité par réseau (gardés 1 heure). */
+  async myRates(): Promise<NetworkRate[]> {
+    if (this.rates && Date.now() - this.rates.at < RATES_TTL_MS) return this.rates.list;
+    const list = await this.request<NetworkRate[] | { results?: NetworkRate[] }>('GET', '/pricing/my-rates/', undefined, true);
+    const rates = Array.isArray(list) ? list : list.results ?? [];
+    this.rates = { at: Date.now(), list: rates };
+    return rates;
   }
 
   /** Vérifie que SasPay accepte la clé (lecture seule). */

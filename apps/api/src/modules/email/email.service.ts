@@ -450,14 +450,28 @@ export class EmailService {
     );
   }
 
-  /** Reçu d'un retrait payé. */
+  /** Reçu d'un retrait payé (avec les frais d'envoi quand il est parti par SasPay). */
   async sendSellerWithdrawalPaid(
     to: string,
     firstName: string,
-    withdrawal: { id: string; amount: number; operator: string; phone: string; accountName: string; transferReference: string | null; processedAt: Date | null },
+    withdrawal: {
+      id: string;
+      amount: number;
+      operator: string;
+      phone: string;
+      accountName: string;
+      transferReference: string | null;
+      processedAt: Date | null;
+      fee?: number | null;
+      netAmount?: number | null;
+    },
   ): Promise<void> {
     const operator = withdrawal.operator === 'orange' ? 'Orange Money' : 'MTN Mobile Money';
     const date = (withdrawal.processedAt ?? new Date()).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Africa/Douala' });
+    const fees =
+      withdrawal.fee != null && withdrawal.netAmount != null
+        ? `Frais d'envoi (SasPay) : ${EmailService.fcfa(withdrawal.fee)}<br>Montant reçu : <strong>${EmailService.fcfa(withdrawal.netAmount)}</strong><br>`
+        : '';
     await this.sendSellerMail(
       to,
       `Retrait de ${EmailService.fcfa(withdrawal.amount)} envoyé — BlackStore`,
@@ -466,6 +480,7 @@ export class EmailService {
           `Bonjour ${EmailService.escapeHtml(firstName)},`,
           `Votre retrait de <strong>${EmailService.fcfa(withdrawal.amount)}</strong> a été envoyé sur votre compte ${operator}.`,
           `Numéro : ${EmailService.escapeHtml(withdrawal.phone)} (${EmailService.escapeHtml(withdrawal.accountName)})<br>` +
+            fees +
             `Référence de la transaction : ${EmailService.escapeHtml(withdrawal.transferReference ?? '')}<br>` +
             `Date : ${date}<br>Reçu n° ${withdrawal.id.slice(0, 8).toUpperCase()}`,
           'Gardez cet e-mail comme reçu. Vous pouvez aussi l’imprimer depuis votre espace vendeur.',
@@ -473,6 +488,75 @@ export class EmailService {
         button: { label: 'Voir le reçu', url: `${this.sellerAppUrl()}/vendeur/gains/recus/${withdrawal.id}` },
       }),
     );
+  }
+
+  /**
+   * Demande de retrait enregistrée : quand l'argent part, et quoi faire si ce n'est pas le vendeur qui
+   * l'a demandée (une demande frauduleuse se voit ainsi tout de suite).
+   */
+  async sendSellerWithdrawalRequested(
+    to: string,
+    firstName: string,
+    withdrawal: { amount: number; operator: string; phone: string; sendAfter: Date | null; waitReason: string | null; automatic: boolean },
+  ): Promise<void> {
+    const operator = withdrawal.operator === 'orange' ? 'Orange Money' : 'MTN Mobile Money';
+    const when = !withdrawal.automatic
+      ? "L'équipe BlackStore vous envoie l'argent sous 72 heures et vous écrit avec la référence de l'envoi."
+      : withdrawal.sendAfter === null
+        ? `${EmailService.escapeHtml(withdrawal.waitReason ?? "L'équipe BlackStore valide l'envoi.")} Vous recevrez un e-mail dès l'envoi.`
+        : withdrawal.sendAfter.getTime() <= Date.now() + 60_000
+          ? "L'argent part tout de suite par notre prestataire de paiement SasPay : vous recevez en général un SMS de votre opérateur dans les minutes qui suivent, puis votre reçu par e-mail."
+          : `${EmailService.escapeHtml(withdrawal.waitReason ?? '')} Envoi prévu le ${EmailService.frenchDateTime(withdrawal.sendAfter)} ; vous pouvez l'annuler d'ici là depuis « Mes gains ».`;
+    await this.sendSellerMail(
+      to,
+      `Demande de retrait de ${EmailService.fcfa(withdrawal.amount)} reçue — BlackStore`,
+      EmailService.sellerLayout({
+        lines: [
+          `Bonjour ${EmailService.escapeHtml(firstName)},`,
+          `Nous avons bien reçu votre demande de retrait de <strong>${EmailService.fcfa(withdrawal.amount)}</strong> vers ${operator} (${EmailService.escapeHtml(withdrawal.phone)}).`,
+          when,
+          "<strong>Ce n'est pas vous ?</strong> Annulez cette demande tout de suite depuis « Mes gains », puis changez votre mot de passe et votre code PIN, et écrivez-nous depuis la page Contact.",
+        ],
+        button: { label: 'Voir mes gains', url: `${this.sellerAppUrl()}/vendeur/gains` },
+      }),
+    );
+  }
+
+  /** Envoi SasPay échoué : rien n'est parti, le retrait attend l'équipe ou une annulation du vendeur. */
+  async sendSellerWithdrawalSendFailed(to: string, firstName: string, withdrawal: { amount: number; operator: string; phone: string; reason: string }): Promise<void> {
+    const operator = withdrawal.operator === 'orange' ? 'Orange Money' : 'MTN Mobile Money';
+    await this.sendSellerMail(
+      to,
+      "Votre retrait n'a pas pu être envoyé — BlackStore",
+      EmailService.sellerLayout({
+        lines: [
+          `Bonjour ${EmailService.escapeHtml(firstName)},`,
+          `L'envoi de votre retrait de <strong>${EmailService.fcfa(withdrawal.amount)}</strong> vers ${operator} (${EmailService.escapeHtml(withdrawal.phone)}) n'a pas abouti : ${EmailService.escapeHtml(withdrawal.reason)}. Aucun argent n'est parti.`,
+          "L'équipe BlackStore a été prévenue et va s'en occuper. Si le numéro est faux, annulez la demande depuis « Mes gains » (le montant revient dans votre solde) et refaites-la avec le bon numéro.",
+        ],
+        button: { label: 'Voir mes gains', url: `${this.sellerAppUrl()}/vendeur/gains` },
+      }),
+    );
+  }
+
+  /** Alerte de l'équipe BlackStore sur un envoi d'argent (échec, pause, envoi bloqué). Renvoie false si l'e-mail n'est pas parti. */
+  async sendAdminPayoutAlert(to: string, subject: string, lines: string[], page: '/retraits' | '/litiges' | '/paiement-en-ligne'): Promise<boolean> {
+    try {
+      await this.transporter.sendMail({
+        from: this.fromAddress,
+        to,
+        subject: `${subject} — BlackStore Admin`,
+        html: EmailService.sellerLayout({
+          lines: ['Bonjour,', ...lines.map((line) => EmailService.escapeHtml(line))],
+          button: { label: "Ouvrir l'admin", url: `${this.sellerAppUrl()}${page}` },
+        }),
+      });
+      this.logger.log(`E-mail admin « ${subject} » envoyé à ${to}`);
+      return true;
+    } catch (error: unknown) {
+      this.logger.error(`Échec envoi de l'alerte admin à ${to}: ${error instanceof Error ? error.message : String(error)}`);
+      return false;
+    }
   }
 
   /** Retrait refusé : l'argent est revenu dans le solde. */
@@ -683,6 +767,10 @@ export class EmailService {
 
   private static multiline(value: string): string {
     return EmailService.escapeHtml(value).replace(/\n/g, '<br>');
+  }
+
+  private static frenchDateTime(date: Date): string {
+    return date.toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Africa/Douala' });
   }
 
   private static frenchDate(date: Date): string {

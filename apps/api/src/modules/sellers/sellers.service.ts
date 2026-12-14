@@ -16,6 +16,7 @@ import { PrismaService } from '@/prisma';
 import { EmailService } from '../email/email.service';
 import { passwordStamp } from '../auth/password-stamp';
 import { LEGAL_VERSION } from '../legal/legal-version';
+import { securityHoldUntil } from '../payouts/payout-rules';
 import {
   LoginSellerDto,
   RegisterSellerDto,
@@ -174,6 +175,8 @@ export class SellersService {
         passwordHash: await this.hashPassword(dto.newPassword),
         // Le lien est arrivé dans sa boîte mail : l'adresse est prouvée.
         emailVerifiedAt: seller.emailVerifiedAt ?? new Date(),
+        // Par sécurité, les retraits automatiques attendent 24 heures après un nouveau mot de passe.
+        payoutsHeldUntil: securityHoldUntil(),
       },
     });
     this.logger.log(`Mot de passe vendeur réinitialisé : ${seller.email}`);
@@ -217,7 +220,7 @@ export class SellersService {
     }
     await this.prisma.seller.update({
       where: { id: sellerId },
-      data: { passwordHash: await this.hashPassword(dto.newPassword) },
+      data: { passwordHash: await this.hashPassword(dto.newPassword), payoutsHeldUntil: securityHoldUntil() },
     });
     this.logger.log(`Mot de passe vendeur modifié : ${seller.email}`);
   }

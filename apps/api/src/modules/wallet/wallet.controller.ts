@@ -1,4 +1,4 @@
-import { Body, Controller, DefaultValuePipe, Get, Param, ParseEnumPipe, ParseIntPipe, ParseUUIDPipe, Patch, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, DefaultValuePipe, Get, Param, ParseIntPipe, ParseUUIDPipe, Patch, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { WithdrawalStatus } from '@prisma/client';
 import { Request } from 'express';
@@ -69,10 +69,14 @@ export class AdminWalletController {
   }
 
   @Get('withdrawals')
-  @ApiOperation({ summary: 'Retraits par statut (à payer par défaut)' })
-  @ApiQuery({ name: 'status', required: false, enum: WithdrawalStatus })
-  withdrawals(@Query('status', new ParseEnumPipe(WithdrawalStatus, { optional: true })) status?: WithdrawalStatus) {
-    return this.walletService.listWithdrawals(status ?? 'pending');
+  @ApiOperation({ summary: 'Retraits par statut (en cours par défaut ; « todo » : ceux qui attendent une décision)' })
+  @ApiQuery({ name: 'status', required: false, enum: [...Object.values(WithdrawalStatus), 'todo'] })
+  withdrawals(@Query('status') status?: string) {
+    const wanted = status ?? 'pending';
+    if (wanted !== 'todo' && !(Object.values(WithdrawalStatus) as string[]).includes(wanted)) {
+      throw new BadRequestException('Statut de retrait inconnu');
+    }
+    return this.walletService.listWithdrawals(wanted as WithdrawalStatus | 'todo');
   }
 
   @Patch('withdrawals/:id')

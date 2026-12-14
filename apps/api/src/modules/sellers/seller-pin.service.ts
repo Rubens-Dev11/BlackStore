@@ -5,6 +5,7 @@ import { createHash, createHmac } from 'crypto';
 import { PrismaService } from '@/prisma';
 import { EmailService } from '../email/email.service';
 import { SellersService } from './sellers.service';
+import { securityHoldUntil } from '../payouts/payout-rules';
 
 /** Nombre d'erreurs d'affilée avant le blocage, et durée du blocage. */
 export const PIN_MAX_ATTEMPTS = 5;
@@ -114,7 +115,8 @@ export class SellerPinService {
     }
     const seller = await this.prisma.seller.update({
       where: { id: sellerId },
-      data: { pinHash: await this.hash(newPin), pinSetAt: new Date(), pinFailedAttempts: 0, pinLockedUntil: null },
+      // Par sécurité, les retraits automatiques attendent 24 heures après un changement de code.
+      data: { pinHash: await this.hash(newPin), pinSetAt: new Date(), pinFailedAttempts: 0, pinLockedUntil: null, payoutsHeldUntil: securityHoldUntil() },
     });
     this.logger.log(`Code PIN changé : ${seller.email}`);
     this.notify(seller.email, seller.firstName, 'changed');
@@ -142,7 +144,7 @@ export class SellerPinService {
     });
     await this.prisma.seller.update({
       where: { id: seller.id },
-      data: { pinHash: await this.hash(pin), pinSetAt: new Date(), pinFailedAttempts: 0, pinLockedUntil: null },
+      data: { pinHash: await this.hash(pin), pinSetAt: new Date(), pinFailedAttempts: 0, pinLockedUntil: null, payoutsHeldUntil: securityHoldUntil() },
     });
     this.logger.log(`Code PIN remplacé après un oubli : ${seller.email}`);
     this.notify(seller.email, seller.firstName, 'reset');
