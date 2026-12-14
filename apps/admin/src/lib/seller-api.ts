@@ -200,7 +200,7 @@ export const TONE_CLASSES: Record<'gray' | 'yellow' | 'green' | 'red' | 'blue', 
 // ── Portefeuille ────────────────────────────────────────────────────────
 
 export type MobileMoneyOperator = 'orange' | 'mtn';
-export type WithdrawalStatus = 'pending' | 'paid' | 'rejected' | 'cancelled';
+export type WithdrawalStatus = 'pending' | 'processing' | 'paid' | 'rejected' | 'cancelled';
 
 export const OPERATOR_LABELS: Record<MobileMoneyOperator, string> = {
   orange: 'Orange Money',
@@ -208,7 +208,8 @@ export const OPERATOR_LABELS: Record<MobileMoneyOperator, string> = {
 };
 
 export const WITHDRAWAL_STATUS_LABELS: Record<WithdrawalStatus, { label: string; tone: 'gray' | 'yellow' | 'green' | 'red' }> = {
-  pending: { label: 'En cours de paiement', tone: 'yellow' },
+  pending: { label: 'En attente d’envoi', tone: 'yellow' },
+  processing: { label: 'Envoi en cours', tone: 'yellow' },
   paid: { label: 'Payé', tone: 'green' },
   rejected: { label: 'Refusé', tone: 'red' },
   cancelled: { label: 'Annulé', tone: 'gray' },
@@ -225,7 +226,78 @@ export interface Withdrawal {
   adminNote: string | null;
   processedAt: string | null;
   createdAt: string;
+  /** Envoi automatique par SasPay possible à partir de cette date (absent : l'équipe décide). */
+  sendAfter: string | null;
+  /** Pourquoi le retrait attend (délai de sécurité, plafond, échec d'un envoi…). */
+  waitReason: string | null;
+  paidVia: 'saspay' | 'manual' | null;
+  /** Frais d'envoi SasPay déduits, et montant reçu par le vendeur. */
+  fee: number | null;
+  netAmount: number | null;
 }
+
+/** Palier de frais d'envoi SasPay (pourcentage + fixe, plancher et plafond). */
+export interface PayoutFeeTier {
+  min_amount?: string;
+  max_amount?: string | null;
+  percent?: string;
+  fixed?: string;
+  floor_amount?: string | null;
+  cap_amount?: string | null;
+}
+
+export interface PayoutInfo {
+  automatic: boolean;
+  delayHours: number;
+  fees: Record<MobileMoneyOperator, PayoutFeeTier[] | null>;
+}
+
+/** Délai de sécurité des retraits en toutes lettres (24 heures en production, quelques secondes en essai). */
+export function formatDelay(hours: number): string {
+  if (hours >= 1) {
+    const rounded = Math.round(hours);
+    return `${rounded} heure${rounded > 1 ? 's' : ''}`;
+  }
+  const minutes = Math.round(hours * 60);
+  if (minutes >= 1) return `${minutes} minute${minutes > 1 ? 's' : ''}`;
+  return 'quelques secondes';
+}
+
+/** Frais estimés d'un envoi SasPay (même calcul que l'API ; null : inconnus). */
+export function estimatePayoutFee(amount: number, tiers: PayoutFeeTier[] | null | undefined): number | null {
+  if (!tiers || tiers.length === 0 || !Number.isFinite(amount) || amount <= 0) return null;
+  const tier = tiers.find((t) => amount >= Number(t.min_amount ?? 0) && (t.max_amount == null || amount <= Number(t.max_amount)));
+  if (!tier) return null;
+  let fee = (amount * Number(tier.percent ?? 0)) / 100 + Number(tier.fixed ?? 0);
+  if (tier.floor_amount != null) fee = Math.max(fee, Number(tier.floor_amount));
+  if (tier.cap_amount != null) fee = Math.min(fee, Number(tier.cap_amount));
+  return Number.isFinite(fee) ? Math.ceil(fee) : null;
+}
+
+/** Envoi d'argent par SasPay (retrait ou remboursement), tel que l'admin le voit. */
+export interface PayoutView {
+  id: string;
+  kind: 'withdrawal' | 'refund';
+  amount: number;
+  operator: MobileMoneyOperator;
+  phone: string;
+  trigger: 'auto' | 'admin';
+  status: 'sending' | 'pending' | 'success' | 'failed';
+  saspayId: string | null;
+  reference: string | null;
+  fee: number | null;
+  netAmount: number | null;
+  error: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export const PAYOUT_STATUS_LABELS: Record<PayoutView['status'], { label: string; tone: 'gray' | 'yellow' | 'green' | 'red' }> = {
+  sending: { label: 'Demande sans réponse', tone: 'yellow' },
+  pending: { label: 'Chez l’opérateur', tone: 'yellow' },
+  success: { label: 'Envoyé', tone: 'green' },
+  failed: { label: 'Échoué', tone: 'red' },
+};
 
 export interface MarketplaceSettings {
   commissionRate: number;

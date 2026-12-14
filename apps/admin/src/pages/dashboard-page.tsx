@@ -62,7 +62,7 @@ export function DashboardPage() {
   const todos = [
     { label: 'Produits à valider', count: badges.pendingProducts, to: '/produits-a-valider', icon: PackageCheck },
     { label: "Identités à vérifier", count: badges.pendingIdentities, to: '/identites', icon: BadgeCheck },
-    { label: 'Retraits à payer', count: badges.pendingWithdrawals, to: '/retraits', icon: Banknote },
+    { label: 'Retraits à décider', count: badges.pendingWithdrawals, to: '/retraits', icon: Banknote },
     { label: 'Litiges à traiter', count: badges.todoDisputes, to: '/litiges', icon: LifeBuoy },
     { label: 'Signalements ouverts', count: badges.openReports, to: '/signalements', icon: Flag },
     { label: 'Messages sans réponse', count: badges.openMessages, to: '/messages', icon: MessageSquare },

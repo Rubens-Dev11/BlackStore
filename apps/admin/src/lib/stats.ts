@@ -111,7 +111,7 @@ export function trend(current: number, previous: number): { text: string; tone: 
   return { text: `${change > 0 ? '+' : '−'}${Math.abs(change)} %`, tone: change > 0 ? 'up' : 'down' };
 }
 
-const WITHDRAWAL_LABELS: Record<WithdrawalStatus, string> = { pending: 'En cours', paid: 'Payé', rejected: 'Refusé', cancelled: 'Annulé' };
+const WITHDRAWAL_LABELS: Record<WithdrawalStatus, string> = { pending: 'En cours', processing: 'Envoi en cours', paid: 'Payé', rejected: 'Refusé', cancelled: 'Annulé' };
 
 /** Relevé au format CSV (séparateur « ; », lisible par Excel en français et par Google Sheets). */
 export function reportCsv(report: MonthlyReport): string {

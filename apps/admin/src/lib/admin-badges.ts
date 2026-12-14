@@ -22,7 +22,7 @@ export function useAdminBadges(): AdminBadges {
   const pendingProducts = useCount(['admin-product-review', 'pending'], '/admin/products/review?status=pending');
   const openReports = useCount(['admin-reports', 'open'], '/admin/reports?status=open');
   const pendingIdentities = useCount(['admin-identity-checks', 'pending'], '/admin/identity-checks?status=pending');
-  const pendingWithdrawals = useCount(['admin-withdrawals', 'pending'], '/admin/wallet/withdrawals?status=pending');
+  const pendingWithdrawals = useCount(['admin-withdrawals', 'todo'], '/admin/wallet/withdrawals?status=todo');
   const todoDisputes = useCount(['admin-disputes', 'todo'], '/admin/disputes?filter=todo');
   const openMessages = useCount(['admin-messages', 'open'], '/admin/messages?status=open');
   const { data: backupHealth } = useQuery({

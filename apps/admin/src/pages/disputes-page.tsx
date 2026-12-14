@@ -3,9 +3,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { formatFcfa } from '@/lib/format';
 import { notify } from '@/lib/toast';
-import { DISPUTE_STATUS_LABELS, TONE_CLASSES, type MobileMoneyOperator, type SellerDispute } from '@/lib/seller-api';
+import { DISPUTE_STATUS_LABELS, PAYOUT_STATUS_LABELS, TONE_CLASSES, type MobileMoneyOperator, type PayoutView, type SellerDispute } from '@/lib/seller-api';
 import { useAuthStore } from '@/stores/use-auth-store';
 import { apiErrorMessage } from '@/components/form-field';
+import { PayoutActions } from '@/components/payout-actions';
 
 interface AdminDispute extends SellerDispute {
   buyer: { name: string; email: string; phone: string | null };
@@ -16,6 +17,8 @@ interface AdminDispute extends SellerDispute {
     accountName: string;
     reference: string | null;
     refundedAt: string | null;
+    /** Dernier envoi du remboursement par SasPay (absent : jamais envoyé par SasPay). */
+    saspay: { id: string; status: PayoutView['status']; error: string | null; fee: number | null; createdAt: string } | null;
   };
   orderStatus: string;
   product: { name: string; slug: string };
@@ -84,13 +87,27 @@ export function DisputesPage() {
       setText('');
       notify.success(
         action === 'accept'
-          ? `Remboursement accordé : envoyez ${formatFcfa(updated.amount)} par ${updated.refund.operatorLabel}, puis notez la référence.`
+          ? `Remboursement accordé : envoyez ${formatFcfa(updated.amount)} par SasPay en un clic, ou à la main par ${updated.refund.operatorLabel} puis notez la référence.`
           : action === 'reject'
             ? 'Demande refusée : le client et le vendeur ont été prévenus par e-mail.'
             : 'Remboursement noté comme envoyé : le client a reçu la référence par e-mail.',
       );
     },
     onError: (err) => notify.error(apiErrorMessage(err)),
+  });
+
+  // Remboursement envoyé par SasPay : les frais d'envoi sont payés par BlackStore, le client reçoit tout le prix.
+  const refundSaspay = useMutation({
+    mutationFn: (id: string) => api.post<{ ok: boolean }>(`/admin/disputes/${id}/saspay-refund`, {}, accessToken),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-disputes'] });
+      notify.success('Remboursement demandé à SasPay : le litige passe à « Remboursé » dès que l’opérateur confirme, et le client reçoit la référence.');
+      setTimeout(() => queryClient.invalidateQueries({ queryKey: ['admin-disputes'] }), 4000);
+    },
+    onError: (err) => {
+      queryClient.invalidateQueries({ queryKey: ['admin-disputes'] });
+      notify.error(apiErrorMessage(err));
+    },
   });
 
   const copy = (value: string) => {
@@ -211,9 +228,25 @@ export function DisputesPage() {
                 — titulaire : <strong>{d.refund.accountName}</strong>
               </p>
               {d.decisionNote && <p className="text-sm">Message envoyé au client : {d.decisionNote}</p>}
+              {d.refund.saspay && d.status === 'accepted' && (
+                <p className="flex flex-wrap items-center gap-2 text-sm">
+                  Envoi SasPay :
+                  <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${TONE_CLASSES[PAYOUT_STATUS_LABELS[d.refund.saspay.status].tone]}`}>
+                    {PAYOUT_STATUS_LABELS[d.refund.saspay.status].label}
+                  </span>
+                  {d.refund.saspay.error && <span className="text-muted-foreground">{d.refund.saspay.error}</span>}
+                  <PayoutActions payout={d.refund.saspay} />
+                </p>
+              )}
               {d.refund.reference && (
                 <p className="text-sm">
                   Référence de l'envoi : <strong>{d.refund.reference}</strong>
+                  {d.refund.saspay?.status === 'success' && (
+                    <span className="text-muted-foreground">
+                      {' '}
+                      — par SasPay{d.refund.saspay.fee !== null && <>, frais de {formatFcfa(d.refund.saspay.fee)} payés par BlackStore</>}
+                    </span>
+                  )}
                 </p>
               )}
 
@@ -229,11 +262,30 @@ export function DisputesPage() {
                       </button>
                     </>
                   )}
-                  {d.status === 'accepted' && (
-                    <button type="button" onClick={() => start(d.id, 'refunded')} className={`${BUTTON} text-green-700 dark:text-green-400`}>
-                      J'ai envoyé l'argent
-                    </button>
-                  )}
+                  {d.status === 'accepted' && (() => {
+                    const sending = d.refund.saspay?.status === 'sending' || d.refund.saspay?.status === 'pending';
+                    return (
+                      <>
+                        <button
+                          type="button"
+                          disabled={sending || refundSaspay.isPending}
+                          onClick={() => {
+                            if (window.confirm(`Rembourser ${formatFcfa(d.amount)} par SasPay vers ${d.refund.operatorLabel} ${d.refund.phone} (${d.refund.accountName}) ? L'argent part tout de suite ; les frais d'envoi sont payés par BlackStore.`)) {
+                              refundSaspay.mutate(d.id);
+                            }
+                          }}
+                          className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                        >
+                          {sending ? 'Envoi SasPay en cours…' : 'Rembourser par SasPay'}
+                        </button>
+                        {!sending && (
+                          <button type="button" onClick={() => start(d.id, 'refunded')} className={`${BUTTON} text-green-700 dark:text-green-400`}>
+                            J'ai remboursé à la main
+                          </button>
+                        )}
+                      </>
+                    );
+                  })()}
                 </div>
               )}
 
@@ -241,7 +293,7 @@ export function DisputesPage() {
                 <div className="space-y-2 rounded-md border p-3">
                   {action === 'accept' && (
                     <p className="text-sm text-red-700 dark:text-red-400">
-                      Les liens de téléchargement de ce produit seront coupés et la vente retirée du solde du vendeur. Il vous restera à envoyer{' '}
+                      Les liens de téléchargement de ce produit seront coupés et la vente retirée du solde du vendeur. Il vous restera à envoyer (par SasPay en un clic, ou à la main){' '}
                       {formatFcfa(d.amount)} au {d.refund.phone} ({d.refund.operatorLabel}).
                     </p>
                   )}

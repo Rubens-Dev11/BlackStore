@@ -3,9 +3,19 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { formatFcfa } from '@/lib/format';
 import { notify } from '@/lib/toast';
-import { OPERATOR_LABELS, TONE_CLASSES, WITHDRAWAL_STATUS_LABELS, type SellerStatus, type Withdrawal, type WithdrawalStatus } from '@/lib/seller-api';
+import {
+  OPERATOR_LABELS,
+  PAYOUT_STATUS_LABELS,
+  TONE_CLASSES,
+  WITHDRAWAL_STATUS_LABELS,
+  type PayoutView,
+  type SellerStatus,
+  type Withdrawal,
+  type WithdrawalStatus,
+} from '@/lib/seller-api';
 import { useAuthStore } from '@/stores/use-auth-store';
 import { apiErrorMessage } from '@/components/form-field';
+import { PayoutActions } from '@/components/payout-actions';
 
 interface AdminWithdrawal extends Withdrawal {
   seller: {
@@ -20,6 +30,8 @@ interface AdminWithdrawal extends Withdrawal {
     verifiedName: string | null;
   };
   sellerBalance: { available: number; pending: number; total: number };
+  /** Derniers envois SasPay de ce retrait (le plus récent d'abord). */
+  payouts: PayoutView[];
 }
 
 interface WalletSummary {
@@ -30,8 +42,11 @@ interface WalletSummary {
   paidOut: number;
 }
 
-const TABS: { value: WithdrawalStatus; label: string }[] = [
-  { value: 'pending', label: 'À payer' },
+/** « À décider » : retraits qui attendent l'admin (l'envoi automatique ne les prendra pas). */
+type Tab = WithdrawalStatus | 'todo';
+const TABS: { value: Tab; label: string }[] = [
+  { value: 'todo', label: 'À décider' },
+  { value: 'pending', label: 'Tous en cours' },
   { value: 'paid', label: 'Payés' },
   { value: 'rejected', label: 'Refusés' },
   { value: 'cancelled', label: 'Annulés' },
@@ -61,7 +76,7 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
 export function WithdrawalsPage() {
   const { accessToken } = useAuthStore();
   const queryClient = useQueryClient();
-  const [tab, setTab] = useState<WithdrawalStatus>('pending');
+  const [tab, setTab] = useState<Tab>('todo');
   const [deciding, setDeciding] = useState<{ id: string; action: 'paid' | 'reject' } | null>(null);
   const [text, setText] = useState('');
 
@@ -72,6 +87,25 @@ export function WithdrawalsPage() {
   const { data: withdrawals = [], isLoading, isError } = useQuery({
     queryKey: ['admin-withdrawals', tab],
     queryFn: () => api.get<AdminWithdrawal[]>(`/admin/wallet/withdrawals?status=${tab}`, accessToken),
+  });
+
+  const refresh = () => {
+    queryClient.invalidateQueries({ queryKey: ['admin-withdrawals'] });
+    queryClient.invalidateQueries({ queryKey: ['admin-wallet-summary'] });
+  };
+
+  // Envoi par SasPay décidé par l'admin : la confirmation arrive en général en quelques secondes.
+  const sendSaspay = useMutation({
+    mutationFn: (id: string) => api.post<{ ok: boolean }>(`/admin/wallet/withdrawals/${id}/saspay`, {}, accessToken),
+    onSuccess: () => {
+      refresh();
+      notify.success('Envoi demandé à SasPay : le retrait passe à « Payé » dès que l’opérateur confirme, et le vendeur reçoit son reçu.');
+      setTimeout(refresh, 4000);
+    },
+    onError: (err) => {
+      refresh();
+      notify.error(apiErrorMessage(err));
+    },
   });
 
   const handle = useMutation({
@@ -101,8 +135,9 @@ export function WithdrawalsPage() {
       <div>
         <h1 className="text-2xl font-bold">Retraits des vendeurs</h1>
         <p className="text-sm text-muted-foreground">
-          Envoyez l'argent depuis votre compte Orange Money ou MTN MoMo vers le numéro indiqué, puis marquez le retrait comme payé avec la
-          référence de la transaction. À traiter sous 72 heures.
+          Les retraits partent par SasPay vers le Mobile Money du vendeur : tout seuls quand l'envoi automatique est activé (page « Paiement en
+          ligne »), ou en un clic ici. Vous pouvez aussi payer à la main puis saisir la référence. Ce qui attend votre décision est à traiter sous
+          72 heures.
         </p>
       </div>
 
@@ -112,7 +147,7 @@ export function WithdrawalsPage() {
           <Stat label="Commissions BlackStore" value={formatFcfa(summary.commissions)} />
           <Stat label="Soldes des vendeurs" value={formatFcfa(summary.sellerBalances)} hint="argent dû, hors retraits en cours" />
           <Stat
-            label="Retraits à payer"
+            label="Retraits en cours"
             value={formatFcfa(summary.pendingWithdrawals.amount)}
             hint={`${summary.pendingWithdrawals.count} demande${summary.pendingWithdrawals.count > 1 ? 's' : ''} ; déjà versé : ${formatFcfa(summary.paidOut)}`}
           />
@@ -135,7 +170,7 @@ export function WithdrawalsPage() {
       {isError && <p className="text-sm text-red-600">Impossible de charger les retraits. Rechargez la page.</p>}
       {!isLoading && !isError && withdrawals.length === 0 && (
         <p className="rounded-lg border border-dashed bg-background p-8 text-center text-sm text-muted-foreground">
-          {tab === 'pending' ? 'Aucun retrait à payer.' : 'Aucun retrait dans cette liste.'}
+          {tab === 'todo' ? 'Aucun retrait n’attend votre décision.' : tab === 'pending' ? 'Aucun retrait en cours.' : 'Aucun retrait dans cette liste.'}
         </p>
       )}
 
@@ -145,6 +180,9 @@ export function WithdrawalsPage() {
           const isDeciding = deciding?.id === w.id;
           const nameOk = w.seller.verifiedName ? sameName(w.accountName, w.seller.verifiedName) : false;
           const waited = hoursSince(w.createdAt);
+          const lastPayout = w.payouts[0] ?? null;
+          const scheduled = w.status === 'pending' && w.sendAfter !== null;
+          const needsAdmin = w.status === 'pending' && w.sendAfter === null;
           return (
             <li key={w.id} className="space-y-3 rounded-lg border bg-background p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
@@ -172,19 +210,58 @@ export function WithdrawalsPage() {
                 <div className="space-y-1 text-right text-xs text-muted-foreground">
                   <span className={`inline-block rounded-full px-2 py-0.5 font-medium ${TONE_CLASSES[status.tone]}`}>{status.label}</span>
                   <p>Demandé le {formatDate(w.createdAt)}</p>
-                  {w.status === 'pending' && <p className={waited >= 48 ? 'font-medium text-red-600' : ''}>il y a {waited} h</p>}
+                  {needsAdmin && <p className={waited >= 48 ? 'font-medium text-red-600' : ''}>il y a {waited} h</p>}
+                  {scheduled && (
+                    <p>{new Date(w.sendAfter!).getTime() > Date.now() ? `Envoi automatique le ${formatDate(w.sendAfter)}` : 'Envoi automatique imminent'}</p>
+                  )}
                   {w.processedAt && <p>Traité le {formatDate(w.processedAt)}</p>}
                   <p>Solde du vendeur : {formatFcfa(w.sellerBalance.available)} (+ {formatFcfa(w.sellerBalance.pending)} en attente)</p>
                 </div>
               </div>
 
-              {w.transferReference && <p className="text-sm">Référence de l'envoi : <strong>{w.transferReference}</strong></p>}
+              {w.waitReason && w.status === 'pending' && (
+                <p className={`rounded-md px-3 py-2 text-sm ${TONE_CLASSES.yellow}`}>{w.waitReason}</p>
+              )}
+              {lastPayout && w.status !== 'paid' && (
+                <p className="flex flex-wrap items-center gap-2 text-sm">
+                  Dernier envoi SasPay :
+                  <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${TONE_CLASSES[PAYOUT_STATUS_LABELS[lastPayout.status].tone]}`}>
+                    {PAYOUT_STATUS_LABELS[lastPayout.status].label}
+                  </span>
+                  {lastPayout.error && <span className="text-muted-foreground">{lastPayout.error}</span>}
+                  <PayoutActions payout={lastPayout} />
+                </p>
+              )}
+              {w.transferReference && (
+                <p className="text-sm">
+                  Référence de l'envoi : <strong>{w.transferReference}</strong>
+                  {w.paidVia === 'saspay' && (
+                    <span className="text-muted-foreground">
+                      {' '}
+                      — par SasPay{w.fee !== null && w.netAmount !== null && <> : frais {formatFcfa(w.fee)}, reçu par le vendeur {formatFcfa(w.netAmount)}</>}
+                    </span>
+                  )}
+                  {w.paidVia === 'manual' && <span className="text-muted-foreground"> — payé à la main</span>}
+                </p>
+              )}
               {w.adminNote && <p className="text-sm text-red-700 dark:text-red-400">Motif du refus : {w.adminNote}</p>}
 
               {w.status === 'pending' && !isDeciding && (
                 <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    disabled={sendSaspay.isPending}
+                    onClick={() => {
+                      if (window.confirm(`Envoyer ${formatFcfa(w.amount)} par SasPay vers ${OPERATOR_LABELS[w.operator]} ${w.phone} (${w.accountName}) ? L'argent part tout de suite.`)) {
+                        sendSaspay.mutate(w.id);
+                      }
+                    }}
+                    className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                  >
+                    Envoyer par SasPay
+                  </button>
                   <button type="button" onClick={() => { setDeciding({ id: w.id, action: 'paid' }); setText(''); }} className={`${BUTTON} text-green-700 dark:text-green-400`}>
-                    J'ai envoyé l'argent
+                    J'ai payé à la main
                   </button>
                   <button type="button" onClick={() => { setDeciding({ id: w.id, action: 'reject' }); setText(''); }} className={`${BUTTON} text-red-700 dark:text-red-400`}>
                     Refuser

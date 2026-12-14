@@ -4,6 +4,7 @@ import { api } from '@/lib/api';
 import { notify } from '@/lib/toast';
 import { useAuthStore } from '@/stores/use-auth-store';
 import { BUTTON_CLASS } from '@/components/form-field';
+import { AutoPayoutsSection } from '@/components/auto-payouts-section';
 
 interface PaymentStatus {
   provider: string;
@@ -180,6 +181,8 @@ export function PaymentsPage() {
           </>
         )}
       </section>
+
+      <AutoPayoutsSection />
     </div>
   );
 }

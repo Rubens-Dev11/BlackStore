@@ -27,8 +27,15 @@ export function SellerReceiptPage() {
   const rows: [string, string][] = [
     ['Bénéficiaire', `${receipt.seller.firstName} ${receipt.seller.lastName}${receipt.seller.store ? ` — boutique ${receipt.seller.store.name}` : ''}`],
     ['Montant', formatFcfa(receipt.amount)],
+    ...(receipt.fee !== null && receipt.netAmount !== null
+      ? ([
+          ['Frais d’envoi (SasPay)', formatFcfa(receipt.fee)],
+          ['Montant reçu', formatFcfa(receipt.netAmount)],
+        ] as [string, string][])
+      : []),
     ['Envoyé sur', `${OPERATOR_LABELS[receipt.operator]}, ${receipt.phone} (${receipt.accountName})`],
     ['Référence de la transaction', receipt.transferReference ?? '—'],
+    ...(receipt.paidVia ? ([['Envoyé par', receipt.paidVia === 'saspay' ? 'SasPay (envoi Mobile Money)' : 'L’équipe BlackStore']] as [string, string][]) : []),
     ['Demandé le', formatDateTime(receipt.createdAt)],
     ['Payé le', formatDateTime(receipt.processedAt)],
     ['Statut', WITHDRAWAL_STATUS_LABELS[receipt.status].label],

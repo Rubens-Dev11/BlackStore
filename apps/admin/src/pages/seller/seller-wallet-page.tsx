@@ -8,7 +8,10 @@ import {
   OPERATOR_LABELS,
   TONE_CLASSES,
   WITHDRAWAL_STATUS_LABELS,
+  estimatePayoutFee,
+  formatDelay,
   type MobileMoneyOperator,
+  type PayoutInfo,
   type WalletEntry,
   type WalletSummary,
   type Withdrawal,
@@ -19,6 +22,16 @@ import { PinField } from '@/components/pin-field';
 import { pinLockedUntil } from '@/lib/pin';
 
 const formatDate = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
+const formatDateTime = (iso: string) =>
+  new Date(iso).toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+/** Où en est un retrait en cours, en une phrase. */
+function withdrawalProgress(w: Withdrawal): string {
+  if (w.status === 'processing') return 'envoi en cours par SasPay : l’argent arrive en général en quelques minutes.';
+  if (w.sendAfter === null) return w.waitReason ?? 'l’équipe BlackStore vérifie la demande et vous paie sous 72 heures.';
+  if (new Date(w.sendAfter).getTime() > Date.now()) return `envoi automatique par SasPay le ${formatDateTime(w.sendAfter)}.${w.waitReason ? ` ${w.waitReason}` : ''}`;
+  return 'envoi automatique par SasPay dans quelques instants.';
+}
 
 function Card({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
@@ -61,6 +74,21 @@ export function SellerWalletPage() {
     queryFn: () => api.get<Withdrawal[]>('/seller/wallet/withdrawals', accessToken),
   });
 
+  const { data: payoutInfo } = useQuery({
+    queryKey: ['seller-payout-info'],
+    queryFn: () => api.get<PayoutInfo>('/seller/wallet/payout-info', accessToken),
+  });
+  // Un retrait en cours se met à jour tout seul (envoi automatique, confirmation de SasPay).
+  const openWithdrawal = wallet?.pendingWithdrawal ?? null;
+  useEffect(() => {
+    if (!openWithdrawal || (openWithdrawal.status === 'pending' && openWithdrawal.sendAfter === null)) return;
+    const timer = setInterval(() => {
+      queryClient.invalidateQueries({ queryKey: ['seller-wallet'] });
+      queryClient.invalidateQueries({ queryKey: ['seller-withdrawals'] });
+    }, 15_000);
+    return () => clearInterval(timer);
+  }, [openWithdrawal, queryClient]);
+
   const [form, setForm] = useState({ amount: '', operator: 'orange' as MobileMoneyOperator, phone: '', accountName: '', pin: '' });
   const [sending, setSending] = useState(false);
 
@@ -89,8 +117,8 @@ export function SellerWalletPage() {
     if (form.pin.length !== 6) return notify.error('Saisissez votre code PIN (6 chiffres)');
     setSending(true);
     try {
-      await api.post<Withdrawal>('/seller/wallet/withdrawals', { ...form, amount }, accessToken);
-      notify.success('Demande de retrait envoyée : l’équipe BlackStore vous paie sous 72 heures');
+      const created = await api.post<Withdrawal>('/seller/wallet/withdrawals', { ...form, amount }, accessToken);
+      notify.success(`Demande de retrait envoyée : ${withdrawalProgress(created)}`);
       setForm((prev) => ({ ...prev, amount: '', pin: '' }));
       refresh();
     } catch (err) {
@@ -160,11 +188,13 @@ export function SellerWalletPage() {
           <div className={`flex flex-wrap items-center justify-between gap-3 rounded-md border px-4 py-3 text-sm ${TONE_CLASSES.yellow}`}>
             <span>
               Retrait de <strong>{formatFcfa(wallet.pendingWithdrawal.amount)}</strong> vers {OPERATOR_LABELS[wallet.pendingWithdrawal.operator]}{' '}
-              ({wallet.pendingWithdrawal.phone}), demandé le {formatDate(wallet.pendingWithdrawal.createdAt)} : en cours de paiement, sous 72 heures.
+              ({wallet.pendingWithdrawal.phone}), demandé le {formatDate(wallet.pendingWithdrawal.createdAt)} : {withdrawalProgress(wallet.pendingWithdrawal)}
             </span>
-            <button type="button" onClick={() => cancel(wallet.pendingWithdrawal!.id)} className="rounded-md border border-current px-3 py-1 text-xs">
-              Annuler
-            </button>
+            {wallet.pendingWithdrawal.status === 'pending' && (
+              <button type="button" onClick={() => cancel(wallet.pendingWithdrawal!.id)} className="rounded-md border border-current px-3 py-1 text-xs">
+                Annuler
+              </button>
+            )}
           </div>
         ) : wallet.identity.status !== 'approved' ? (
           <p className="text-sm">
@@ -209,9 +239,32 @@ export function SellerWalletPage() {
                 <input id="accountName" value={form.accountName} onChange={(e) => setForm({ ...form, accountName: e.target.value })} className={INPUT_CLASS} />
               </div>
             </div>
-            <p className="text-xs text-muted-foreground">
-              Le compte Mobile Money doit être à votre nom, celui de votre pièce d'identité. L'équipe BlackStore envoie l'argent sous 72 heures.
-            </p>
+            {(() => {
+              const amount = Number(form.amount.replace(/\s/g, ''));
+              const fee = estimatePayoutFee(amount, payoutInfo?.fees[form.operator]);
+              return (
+                <div className="space-y-1 text-xs text-muted-foreground">
+                  <p>
+                    Le compte Mobile Money doit être à votre nom, celui de votre pièce d'identité.{' '}
+                    {payoutInfo?.automatic
+                      ? 'L’argent part automatiquement par SasPay, en général en quelques minutes.'
+                      : 'L’équipe BlackStore vérifie la demande et envoie l’argent sous 72 heures.'}
+                  </p>
+                  {fee !== null && amount > fee && (
+                    <p>
+                      Frais d'envoi SasPay ({OPERATOR_LABELS[form.operator]}), déduits du montant : environ {formatFcfa(fee)}. Vous recevrez environ{' '}
+                      <strong className="text-foreground">{formatFcfa(amount - fee)}</strong>.
+                    </p>
+                  )}
+                  {payoutInfo?.automatic && (
+                    <p>
+                      Par sécurité, le premier retrait vers un nouveau numéro, et tout retrait qui suit un changement de mot de passe ou de code PIN,
+                      part {formatDelay(payoutInfo.delayHours)} après la demande. Vous êtes prévenu par e-mail et pouvez l'annuler d'ici là.
+                    </p>
+                  )}
+                </div>
+              );
+            })()}
             <PinField
               id="withdrawalPin"
               label="Code PIN"
@@ -237,6 +290,14 @@ export function SellerWalletPage() {
                   <span>
                     {formatDate(w.createdAt)} — <strong>{formatFcfa(w.amount)}</strong> vers {OPERATOR_LABELS[w.operator]} ({w.phone})
                     {w.status === 'rejected' && w.adminNote && <span className="block text-xs text-red-700 dark:text-red-400">Motif : {w.adminNote}</span>}
+                    {(w.status === 'pending' || w.status === 'processing') && (
+                      <span className="block text-xs text-muted-foreground">{withdrawalProgress(w)}</span>
+                    )}
+                    {w.status === 'paid' && w.fee !== null && w.netAmount !== null && (
+                      <span className="block text-xs text-muted-foreground">
+                        Frais SasPay {formatFcfa(w.fee)} : {formatFcfa(w.netAmount)} reçus
+                      </span>
+                    )}
                   </span>
                   <span className="flex items-center gap-2">
                     <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${TONE_CLASSES[status.tone]}`}>{status.label}</span>
