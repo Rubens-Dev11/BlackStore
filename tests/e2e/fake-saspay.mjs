@@ -7,6 +7,9 @@
 //   POST /_webhook  { event, data, timestamp?, secret?, badSignature? }  → envoie une notification signée à l'API
 //   POST /_expire   { session_id }      POST /_fail { match, method?, status, code, message?, times }      POST /_tamper { amount }
 //   GET  /_requests                     GET /_sessions?order_number=…                    POST /_reset
+//   Envois (payouts) : POST /_payouts/mode { outcome: success|failed|pending, after?: n }  (issue donnée à la n-ième vérification, 1 par défaut)
+//                      POST /_payout { id, outcome, notify? }   GET /_payouts   POST /_drop { match, times } (requête traitée, réponse perdue)
+//                      POST /_balance { amount }  (solde XAF du compte marchand)
 // Page de paiement factice (navigateur) : GET /checkout/<slug>, boutons « payer » ou « refusé ».
 import { createServer } from 'http';
 import { createHmac, randomUUID } from 'crypto';
@@ -27,6 +30,42 @@ let failures = [];
 let tamperAmount = null;
 const requests = [];
 let txCounter = 0;
+// Envois d'argent (payouts) : par clé d'idempotence et par id.
+const payoutsByKey = new Map();
+const payouts = new Map();
+let payoutMode = { outcome: 'success', after: 1 };
+let drops = [];
+let balance = 1_000_000;
+const PAYOUT_TIER = { min_amount: '0.00', max_amount: null, currency: 'XAF', percent: '1.500', fixed: '0.00', floor_amount: '50.00', cap_amount: '5000.00', fee_charge_mode: 'DEDUCTED' };
+const payoutFee = (amount) => Math.min(5000, Math.max(50, Math.ceil(amount * 0.015)));
+
+function payoutWebhookData(p) {
+  return {
+    id: p.id,
+    reference: p.reference,
+    type: 'RETRAIT',
+    status: p.status,
+    amount: p.requested_amount,
+    fee: p.client_fee,
+    charged: p.debited_amount,
+    net_amount: p.net_amount,
+    fee_charge_mode: p.fee_charge_mode,
+    currency: p.currency,
+    country: 'CM',
+    network: p.method,
+    msisdn: p.msisdn,
+  };
+}
+
+/** Issue d'un envoi : crédité (le solde baisse) ou refusé. */
+async function settlePayout(p, outcome, notify) {
+  if (p.status !== 'PENDING') return null;
+  p.status = outcome === 'success' ? 'SUCCESS' : 'FAILED';
+  p.updated_at = new Date().toISOString();
+  if (p.status === 'SUCCESS') balance -= Number(p.debited_amount);
+  if (notify) return sendWebhook({ event: p.status === 'SUCCESS' ? 'transaction.success' : 'transaction.failed', data: payoutWebhookData(p) });
+  return null;
+}
 
 const envelope = (data, code = 200) => ({ success: true, data, code });
 const failure = (code, message, status) => ({ success: false, error: { message, code }, code: status });
@@ -112,6 +151,16 @@ ${s.status === 'PENDING' ? form : `<p>Session : ${escapeHtml(s.status)}</p>`}
 }
 
 createServer((req, res) => {
+  const answerPayout = (response) => {
+    const drop = drops.find((d) => d.times > 0 && req.url.includes(d.match));
+    if (drop) {
+      drop.times--;
+      req.socket.destroy();
+      return;
+    }
+    res.writeHead(response.status, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(response.json));
+  };
   let raw = '';
   req.on('data', (c) => (raw += c));
   req.on('end', async () => {
@@ -159,7 +208,28 @@ createServer((req, res) => {
         failures = [];
         tamperAmount = null;
         requests.length = 0;
+        drops = [];
+        payoutMode = { outcome: 'success', after: 1 };
         return send(200, { ok: true });
+      }
+      if (path === '/_payouts/mode') {
+        payoutMode = { outcome: body.outcome ?? 'success', after: body.after ?? 1 };
+        return send(200, { ok: true, payoutMode });
+      }
+      if (path === '/_payouts') return send(200, { payouts: [...payouts.values()], balance });
+      if (path === '/_payout') {
+        const p = payouts.get(body.id);
+        if (!p) return send(404, { error: 'envoi inconnu' });
+        const webhook = await settlePayout(p, body.outcome ?? 'success', body.notify);
+        return send(200, { payout: p, webhook });
+      }
+      if (path === '/_drop') {
+        drops.push({ match: body.match ?? '', times: body.times ?? 1 });
+        return send(200, { ok: true });
+      }
+      if (path === '/_balance') {
+        balance = Number(body.amount ?? balance);
+        return send(200, { balance });
       }
       if (path === '/_sessions') {
         const wanted = url.searchParams.get('order_number');
@@ -260,7 +330,76 @@ createServer((req, res) => {
     if (req.method === 'GET' && path === '/networks/') {
       return send(200, envelope({ count: NETWORKS.length, next: null, previous: null, results: NETWORKS.map((n) => ({ ...n, country: 'cm', is_active: true })) }));
     }
-    if (req.method === 'GET' && path === '/pricing/my-rates/') return send(200, envelope([]));
+    if (req.method === 'POST' && path === '/payouts/initialize/') {
+      const key = req.headers['idempotency-key'] ?? null;
+      const fingerprint = JSON.stringify(body);
+      if (key && payoutsByKey.has(key)) {
+        const known = payoutsByKey.get(key);
+        if (known.fingerprint !== fingerprint) return send(409, failure('idempotency_conflict', 'Idempotency-Key déjà utilisée avec un autre contenu.', 409));
+        return answerPayout(known.response);
+      }
+      const missing = ['amount', 'currency', 'country', 'customer', 'method', 'recipient'].filter((f) => !body[f]);
+      if (missing.length) return send(400, Object.fromEntries(missing.map((f) => [f, ['Ce champ est obligatoire.']])));
+      if (typeof body.amount !== 'string' || !/^\d+\.\d{2}$/.test(body.amount)) return send(400, { amount: ['Un nombre décimal en chaîne est requis.'] });
+      if (body.currency !== 'XAF' || body.country !== 'CM') return send(422, failure('currency_country_mismatch', `La devise ${body.currency} ne correspond pas au pays ${body.country}.`, 422));
+      if (!['mtn_cm', 'orange_cm'].includes(body.method)) return send(422, failure('invalid_method', 'Réseau inconnu ou inactif.', 422));
+      if (!/^6\d{8}$/.test(String(body.recipient?.msisdn ?? ''))) return send(400, { recipient: ['Numéro du bénéficiaire invalide.'] });
+      const amount = Number(body.amount);
+      const fee = payoutFee(amount);
+      const mode = body.fee_charge_mode === 'ADD_ON' ? 'ADD_ON' : 'DEDUCTED';
+      const debited = mode === 'ADD_ON' ? amount + fee : amount;
+      if (debited > balance) return send(422, failure('insufficient_balance', 'Solde insuffisant pour ce retrait.', 422));
+      const p = {
+        id: randomUUID(),
+        reference: `TXN-RETRAIT-${String(++txCounter).padStart(6, '0')}`,
+        transaction_type: 'RETRAIT',
+        flow_direction: 'OUTBOUND',
+        description: body.description ?? '',
+        requested_amount: amount.toFixed(2),
+        fee_charge_mode: mode,
+        client_fee: fee.toFixed(2),
+        debited_amount: debited.toFixed(2),
+        net_amount: (mode === 'ADD_ON' ? amount : amount - fee).toFixed(2),
+        currency: 'XAF',
+        status: 'PENDING',
+        method: body.method,
+        msisdn: `237${body.recipient.msisdn}`,
+        metadata: body.metadata ?? {},
+        idempotency_key: key,
+        verifications: 0,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      };
+      payouts.set(p.id, p);
+      const response = { status: 201, json: envelope({ message: 'Payout transaction initialized successfully', id: p.id }, 201) };
+      if (key) payoutsByKey.set(key, { fingerprint, response });
+      return answerPayout(response);
+    }
+    if (req.method === 'GET' && (m = path.match(/^\/payouts\/([^/]+)\/verify\/$/))) {
+      const p = payouts.get(decodeURIComponent(m[1]));
+      if (!p) return send(404, failure('not_found', 'Transaction introuvable.', 404));
+      p.verifications++;
+      if (p.status === 'PENDING' && payoutMode.outcome !== 'pending' && p.verifications >= payoutMode.after) await settlePayout(p, payoutMode.outcome, false);
+      const { verifications, idempotency_key, msisdn, metadata, method, ...visible } = p;
+      return send(200, envelope({ message: 'Payout transaction fetched successfully', ...visible }));
+    }
+    if (req.method === 'GET' && path === '/merchant-balances/') {
+      return send(200, envelope({ count: 1, next: null, previous: null, results: [{ id: 'b1', country: 'CM', currency: 'XAF', available_amount: balance.toFixed(2), pending_amount: '0.00', is_frozen: false }] }));
+    }
+    if (req.method === 'GET' && path === '/pricing/my-rates/') {
+      return send(
+        200,
+        envelope(
+          ['orange_cm', 'mtn_cm'].map((code) => ({
+            country_code: 'CM',
+            currency: 'XAF',
+            network_code: code,
+            payin: { available: true, tiers: [] },
+            payout: { available: true, is_custom: false, tiers: [PAYOUT_TIER] },
+          })),
+        ),
+      );
+    }
     return send(404, failure('not_found', 'Route inconnue du faux SasPay.', 404));
   });
 }).listen(port, '127.0.0.1', () => console.log(`faux SasPay sur 127.0.0.1:${port}`));

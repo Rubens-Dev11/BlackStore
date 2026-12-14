@@ -49,6 +49,31 @@ la clé choisit l'adresse (sk_live_ → réel, sk_test_ → bac à sable, refus�
 La carte bancaire (Stripe, en dollars) n'est pas encore activée sur le compte marchand : la boutique n'annonce que Orange Money et MTN MoMo (11/12/2026).
 Montant minimal : 200 FCFA (`SASPAY_MIN_AMOUNT` dans `saspay-rules.ts`, refus de SasPay en dessous constaté le 11/12/2026, absent de sa documentation) ; repris par les prix des produits (vendeurs et admin), les codes promo et la page de commande (`MIN_ONLINE_PAYMENT`). Si SasPay le relève, l'acheteur reçoit un message avec le nouveau montant et le journal demande de mettre à jour la constante.
 
+### Envois d'argent par SasPay (retraits des vendeurs, remboursements)
+Depuis le 14/12/2026 (`apps/api/src/modules/payouts`) : l'encaissement ne change pas (BlackStore encaisse pour le compte des
+vendeurs) ; les retraits partent par l'API « payouts » de SasPay (`POST /payouts/initialize/`, `GET /payouts/{id}/verify/`)
+vers Orange Money (`orange_cm`) ou MTN MoMo (`mtn_cm`), frais déduits du montant (`DEDUCTED`, à la charge du vendeur).
+Les remboursements des litiges acceptés partent de la même façon, frais en plus (`ADD_ON`, payés par BlackStore : le client
+récupère tout le prix), en un clic de l'admin (« Rembourser par SasPay », page Litiges).
+- Table `payouts` : un envoi = une ligne ; son id sert de clé d'idempotence (`Idempotency-Key`), donc une demande refaite après une
+  coupure ne part jamais deux fois. Index uniques partiels (`payouts_one_live_per_withdrawal`, `payouts_one_live_per_dispute`, écrits
+  à la main dans la migration `20261214090000_saspay_payouts`) : un seul envoi vivant par retrait ou litige. Si Prisma génère un jour
+  un « DROP INDEX » pour eux dans une migration, le retirer.
+- Un retrait n'est « payé » qu'après `verify` SUCCESS (montant, devise XAF et sens OUTBOUND contrôlés ; sinon pause et alerte).
+  Notifications `transaction.success` / `transaction.failed` reçues sur le même webhook, puis revérifiées ; suivi automatique en
+  secours (file BullMQ `payouts`, toutes les 30 s, puis plus espacé après 15 min et 2 h ; alerte après 24 h sans réponse).
+- Envoi automatique (Paramètres → Paiement en ligne, arrêté par défaut) : un retrait part seul si le vendeur est validé, que le
+  titulaire correspond à la pièce d'identité vérifiée (mots comparés sans accents ni ordre) et que les plafonds sur 24 h (par vendeur,
+  toute la marketplace) ne sont pas dépassés ; sinon il attend l'admin (`sendAfter` vide, raison dans `waitReason`, filtre
+  `?status=todo`). Délai de sécurité de 24 h (`PAYOUT_SECURITY_DELAY_MS`) pour un numéro jamais payé et après un changement de mot de
+  passe ou de code PIN (`payoutsHeldUntil`) ; e-mail au vendeur à chaque demande (« Ce n'est pas vous ? », annulation possible tant
+  que rien n'est parti). Statut `processing` pendant l'envoi : ni annulation ni paiement à la main.
+- Pause automatique (e-mail aux admins) : clé ou IP refusées (403 `ip_not_whitelisted`, `payout_not_enabled`), solde insuffisant ou
+  gelé, réglage pays/devise, ou 3 échecs automatiques d'affilée. Un échec remet le retrait « à décider » et prévient le vendeur.
+- À régler chez SasPay avant d'activer : envois (payouts) activés sur le compte marchand, clé avec le droit PAYOUT ou BOTH, adresse IP
+  du serveur dans la liste blanche des envois.
+- Essais : `tests/e2e/e2e-payouts.mjs` (le faux SasPay simule envois, refus, coupures et solde).
+
 ### Code PIN des vendeurs
 Depuis le 11/12/2026 (`apps/api/src/modules/sellers/seller-pin.service.ts`) : 6 chiffres, demandés pour chaque retrait et pour
 créer une clé d'API (champ `pin`). Création avec le mot de passe (`POST /seller/me/pin`), changement avec l'ancien code

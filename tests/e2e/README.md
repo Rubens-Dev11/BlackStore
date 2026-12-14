@@ -56,4 +56,8 @@ dure environ 40 minutes : des pauses de 65 secondes respectent la limite d'inscr
   commande payée. L'API d'essai l'appelle avec des valeurs factices (`SASPAY_API_URL`, `SASPAY_API_KEY`,
   `SASPAY_WEBHOOK_SECRET` dans `api.env`) et vérifie les paiements en attente chaque seconde
   (`SASPAY_SWEEP_MS`, `SASPAY_CHECK_MS`) au lieu de 30 secondes.
+- `e2e-payouts.mjs` essaie les envois d'argent par SasPay (retraits automatiques, envoi en un clic, remboursements) :
+  le faux SasPay simule les envois (`/_payouts/mode` : réussite, échec ou attente), une réponse perdue (`/_drop`), un refus
+  (`/_fail`) et le solde (`/_balance`). L'API d'essai suit les envois chaque seconde (`PAYOUT_SWEEP_MS`, `PAYOUT_CHECK_MS`) et
+  le délai de sécurité dure 4 secondes au lieu de 24 heures (`PAYOUT_SECURITY_DELAY_MS=4000`), dans `api.env`.
 - `e2e-saspay.mjs` passe en dernier : il simule un 429 de SasPay, qui met le suivi automatique en pause une minute.

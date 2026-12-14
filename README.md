@@ -21,7 +21,7 @@ Boutique en ligne de produits numériques (applications Android, logiciels, fich
 
 ### Espace vendeur
 - Compte, boutique, produits, statistiques, codes promo, popups et bannières, e-mails automatiques, intégrations et API.
-- Gains et retraits vers Orange Money ou MTN Mobile Money après vérification d'identité. Chaque retrait, comme chaque création de clé d'API, se confirme avec un code PIN à 6 chiffres : 5 erreurs le bloquent 30 minutes, et un code oublié se remplace avec un lien reçu par e-mail et le mot de passe.
+- Gains et retraits vers Orange Money ou MTN Mobile Money après vérification d'identité, envoyés par SasPay : automatiquement quand l'admin l'active (délai de sécurité de 24 heures pour un nouveau numéro ou après un changement de mot de passe ou de code PIN, plafonds sur 24 heures, pause automatique en cas d'anomalie), sinon en un clic par l'admin ; les remboursements des litiges partent aussi par SasPay. Chaque retrait, comme chaque création de clé d'API, se confirme avec un code PIN à 6 chiffres : 5 erreurs le bloquent 30 minutes, et un code oublié se remplace avec un lien reçu par e-mail et le mot de passe.
 
 ## Architecture
 
@@ -78,5 +78,5 @@ docker compose -p blackstore --env-file .env.production -f docker-compose.prod.y
 
 ## Feuille de route
 
-- Paiement SasPay : clé réelle installée le 10/12/2026, notifications signées en place depuis le 11/12/2026 ; reste l'activation de la carte bancaire par SasPay.
+- Paiement SasPay : clé réelle installée le 10/12/2026, notifications signées en place depuis le 11/12/2026 ; envois des retraits et remboursements par SasPay depuis le 14/12/2026 (à activer chez SasPay : envois, droit de la clé, IP du serveur) ; reste l'activation de la carte bancaire par SasPay.
 - Marketplace en ligne (vendeurs, commission de 10 %) ; suite de la V2 : plusieurs boutiques par compte, thèmes, domaine personnalisé, formations, licences, bundles.
