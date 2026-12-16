@@ -74,6 +74,12 @@ export default async function SellerTermsPage() {
             automatique retiré par BlackStore ne peut plus être réactivé.
           </li>
           <li>
+            Vous pouvez ajouter à chaque produit une page de remerciement : un message et un bouton (groupe WhatsApp ou Telegram, prise de
+            rendez-vous…) que l'acheteur voit seulement après son paiement, sur la page de confirmation, dans « Mes achats » et dans l'e-mail de
+            ses liens. Mêmes règles que pour vos annonces : le lien doit mener à ce qui est annoncé, jamais à une demande de paiement en dehors
+            de BlackStore ni à un contenu interdit. BlackStore peut retirer un message ou un lien abusif.
+          </li>
+          <li>
             Vous pouvez relier votre boutique à vos outils (Zapier, Make, n8n, Brevo, Mailchimp, ou l'API de BlackStore). Ils reçoivent vos ventes ;
             le nom et l'e-mail d'un client n'y figurent que s'il a coché la case de partage à la commande. Vous devenez alors responsable de ces
             données : utilisez-les seulement pour lui écrire au sujet de votre boutique, respectez sa désinscription, ne les revendez pas et gardez
@@ -107,7 +113,7 @@ export default async function SellerTermsPage() {
       </LegalSection>
 
       <LegalSection title="5. Prix">
-        <p>Vous fixez vos prix : 0 FCFA (gratuit) ou de 100 à 1 000 000 FCFA, par multiples de 5. Un prix barré doit être supérieur au prix de vente.</p>
+        <p>Vous fixez vos prix : 0 FCFA (gratuit) ou de 200 à 1 000 000 FCFA, par multiples de 5. Un prix barré doit être supérieur au prix de vente.</p>
       </LegalSection>
 
       <LegalSection title="6. Commission de BlackStore">

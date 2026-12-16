@@ -1,5 +1,6 @@
 import { getApiUrl } from '@/lib/env';
 import { apiFetch, responseError } from './errors';
+import type { ThankYou } from '@/components/orders/thank-you-card';
 
 /** Espace client : connexion par lien e-mail, session gardée 30 jours dans ce navigateur. */
 
@@ -32,6 +33,8 @@ export interface ClientPurchases {
       download: { token: string; etat: DownloadState; expiresAt: string; remaining: number; max: number } | null;
       dispute: { reference: string; status: DisputeStatus } | null;
       refundUntil: string | null;
+      /** Message et bouton de la boutique pour ce produit (achat payé, non remboursé). */
+      thankYou: ThankYou | null;
     }>;
   }>;
 }

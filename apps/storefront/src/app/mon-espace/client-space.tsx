@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, Download, Loader2, LogOut, Mail, PackageOpen, RotateCw } from 'lucide-react';
 import { formatFcfa } from '@/lib/format';
+import { ThankYouCard } from '@/components/orders/thank-you-card';
 import {
   SessionExpiredError,
   clearSession,
@@ -254,6 +255,7 @@ export function ClientSpace() {
                   </span>
                 </p>
                 <ItemActions item={item} orderNumber={order.orderNumber} />
+                {item.thankYou && <ThankYouCard thankYou={item.thankYou} compact />}
               </li>
             ))}
           </ul>

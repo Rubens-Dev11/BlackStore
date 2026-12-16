@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { formatFcfa } from '@/lib/format';
 import { TrackingPage, useTrack } from '@/components/tracking/tracking-page';
 import { markPurchaseTracked, purchaseAlreadyTracked } from '@/lib/tracking/purchases';
+import { ThankYouCard, type ThankYou } from '@/components/orders/thank-you-card';
 
 interface DownloadToken {
   token: string;
@@ -21,9 +22,10 @@ interface OrderItem {
     id: string;
     name: string;
     slug: string;
-    filePath?: string;
   };
   downloadTokens: DownloadToken[];
+  /** Message et bouton de la boutique pour ce produit (commande payée seulement). */
+  thankYou: ThankYou | null;
 }
 
 interface Order {
@@ -75,7 +77,7 @@ export function OrderSuccessClient() {
       const fetchOrder = async () => {
         try {
           const response = await fetch(
-            `${process.env.NEXT_PUBLIC_API_URL}/orders/by-number/${orderNumber}?email=${buyerEmail}`,
+            `${process.env.NEXT_PUBLIC_API_URL}/orders/by-number/${encodeURIComponent(orderNumber)}?email=${encodeURIComponent(buyerEmail)}`,
             { credentials: 'omit' }
           );
 
@@ -142,7 +144,8 @@ export function OrderSuccessClient() {
     <main className="min-h-screen p-8 text-white">
       <TrackingPage productIds={order.items.map((item) => item.product.id)} />
       <div className="container mx-auto py-8">
-        <h1 className="text-3xl font-bold mb-8">Commande #{order.orderNumber}</h1>
+        <h1 className="text-3xl font-bold">Merci pour votre achat, {order.buyerName.split(' ')[0]} !</h1>
+        <p className="mt-2 mb-8 text-gray-300">Commande #{order.orderNumber} · vos liens de téléchargement vous sont aussi envoyés par e-mail.</p>
         <div className="bg-gray-800 rounded-lg p-6 mb-6">
           <p className="text-lg mb-2">
             <span className="font-semibold">Acheteur :</span> {order.buyerName}
@@ -160,12 +163,12 @@ export function OrderSuccessClient() {
           {order.items.map((item, index) => (
             <div key={index} className="bg-gray-800 rounded-lg p-6">
               <h3 className="text-xl font-semibold mb-4">{item.product.name}</h3>
+              {item.thankYou && <ThankYouCard thankYou={item.thankYou} />}
               <div className="space-y-4">
                 {item.downloadTokens.map((token, tokenIndex) => (
                   <div key={tokenIndex} className="border border-gray-600 rounded p-4">
                     <a
                       href={`${process.env.NEXT_PUBLIC_API_URL}/downloads/${token.token}`}
-                      download={(item.product.filePath ?? '').split('/').pop() || 'download'}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded mb-2"
