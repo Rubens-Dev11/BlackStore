@@ -147,6 +147,10 @@ export interface SellerProduct {
   demoVideoUrl: string | null;
   pdfWatermark: boolean;
   pdfPassword: boolean;
+  /** Page de remerciement : message et bouton montrés à l'acheteur après le paiement. */
+  thankYouMessage: string | null;
+  thankYouButtonLabel: string | null;
+  thankYouButtonUrl: string | null;
   coverUrl: string | null;
   screenshotUrls: string[];
   file: { name: string; sizeMb: number | null } | null;

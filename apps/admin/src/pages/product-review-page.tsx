@@ -28,6 +28,9 @@ interface ReviewProduct {
   version: string | null;
   tags: string[];
   demoVideoUrl: string | null;
+  thankYouMessage: string | null;
+  thankYouButtonLabel: string | null;
+  thankYouButtonUrl: string | null;
   coverUrl: string | null;
   screenshotUrls: string[];
   file: { name: string; sizeMb: number | null; sha256: string | null } | null;
@@ -195,6 +198,21 @@ export function ProductReviewPage() {
                   <img src={youTubeThumbnail(youTubeId(p.demoVideoUrl)!)} alt="" className="h-16 w-28 rounded-md border object-cover" />
                   Vidéo de présentation : à regarder sur YouTube avant de valider
                 </a>
+              )}
+              {(p.thankYouMessage || p.thankYouButtonUrl) && (
+                <details className="text-sm" data-testid="review-thank-you">
+                  <summary className="cursor-pointer text-muted-foreground">Page de remerciement (vue par l'acheteur après le paiement)</summary>
+                  {p.thankYouMessage && <p className="mt-2 whitespace-pre-line">{p.thankYouMessage}</p>}
+                  {p.thankYouButtonUrl && (
+                    <p className="mt-2">
+                      Bouton « {p.thankYouButtonLabel} » vers{' '}
+                      <a href={p.thankYouButtonUrl} target="_blank" rel="noopener noreferrer nofollow" className="break-all text-primary hover:underline">
+                        {p.thankYouButtonUrl}
+                      </a>{' '}
+                      : vérifiez où mène le lien.
+                    </p>
+                  )}
+                </details>
               )}
               {p.screenshotUrls.length > 0 && (
                 <div className="flex flex-wrap gap-2">

@@ -13,6 +13,7 @@ import {
   TONE_CLASSES,
   type ProductPlatform,
   type SellerProduct,
+  type SellerStore,
   type WalletSummary,
 } from '@/lib/seller-api';
 import { YOUTUBE_URL_MESSAGE, youTubeId, youTubeThumbnail, youTubeWatchUrl } from '@/lib/youtube';
@@ -20,6 +21,7 @@ import { sellerProductSchema } from '@/lib/validations';
 import { useAuthStore } from '@/stores/use-auth-store';
 import { apiErrorMessage, BUTTON_CLASS, FormField, INPUT_CLASS } from '@/components/form-field';
 import { PdfProtectionFields } from '@/components/pdf-protection-fields';
+import { ThankYouFields } from '@/components/thank-you-fields';
 import { EmbedWidget } from '@/components/embed-widget';
 
 const SECTION_CLASS = 'space-y-4 rounded-lg border bg-background p-4';
@@ -39,6 +41,9 @@ const EMPTY_FORM = {
   demoVideoUrl: '',
   pdfWatermark: true,
   pdfPassword: false,
+  thankYouMessage: '',
+  thankYouButtonLabel: '',
+  thankYouButtonUrl: '',
 };
 type ProductForm = typeof EMPTY_FORM;
 
@@ -56,6 +61,9 @@ const toForm = (p: SellerProduct): ProductForm => ({
   demoVideoUrl: p.demoVideoUrl ?? '',
   pdfWatermark: p.pdfWatermark ?? true,
   pdfPassword: p.pdfPassword ?? false,
+  thankYouMessage: p.thankYouMessage ?? '',
+  thankYouButtonLabel: p.thankYouButtonLabel ?? '',
+  thankYouButtonUrl: p.thankYouButtonUrl ?? '',
 });
 
 /** Formulaire → données envoyées à l'API (validées comme côté serveur). */
@@ -77,6 +85,10 @@ function toPayload(form: ProductForm) {
     demoVideoUrl: form.demoVideoUrl,
     pdfWatermark: form.pdfWatermark,
     pdfPassword: form.pdfPassword,
+    // Chaîne vide : champ effacé (l'API l'enregistre comme vide).
+    thankYouMessage: form.thankYouMessage.trim(),
+    thankYouButtonLabel: form.thankYouButtonLabel.trim(),
+    thankYouButtonUrl: form.thankYouButtonUrl.trim(),
   });
 }
 
@@ -115,6 +127,11 @@ export function SellerProductFormPage() {
   const { data: wallet } = useQuery({
     queryKey: ['seller-wallet'],
     queryFn: () => api.get<WalletSummary>('/seller/wallet', accessToken),
+  });
+  // Nom de la boutique, pour l'aperçu de la page de remerciement.
+  const { data: storeData } = useQuery({
+    queryKey: ['seller-store'],
+    queryFn: () => api.get<{ store: SellerStore | null }>('/seller/store', accessToken),
   });
 
   const [form, setForm] = useState<ProductForm>(EMPTY_FORM);
@@ -359,6 +376,11 @@ export function SellerProductFormPage() {
           password={form.pdfPassword}
           filePath={product?.file?.name}
           onChange={(e) => setForm((prev) => ({ ...prev, [e.target.name]: e.target.checked }))}
+        />
+        <ThankYouFields
+          values={form}
+          from={storeData?.store?.name ?? 'votre boutique'}
+          onChange={(field, value) => setForm((prev) => ({ ...prev, [field]: value }))}
         />
         <button type="submit" disabled={saving} className={BUTTON_CLASS}>
           {saving ? 'Enregistrement...' : isNew ? 'Créer le brouillon' : 'Enregistrer'}

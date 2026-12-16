@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { YOUTUBE_URL_MESSAGE, youTubeId } from './youtube';
 import { normalizeTrackingId, optionalTrackingId } from './tracking';
+import { thankYouError } from '@/components/thank-you-fields';
 
 /** Montant minimal d'un paiement en ligne (SasPay refuse moins) : même valeur que l'API. */
 export const MIN_PAYABLE_PRICE = 200;
@@ -155,10 +156,17 @@ export const sellerProductSchema = z
     demoVideoUrl: z.string().trim().refine((v) => v === '' || youTubeId(v) !== null, YOUTUBE_URL_MESSAGE),
     pdfWatermark: z.boolean(),
     pdfPassword: z.boolean(),
+    thankYouMessage: z.string(),
+    thankYouButtonLabel: z.string(),
+    thankYouButtonUrl: z.string(),
   })
   .refine((v) => v.originalPrice === null || v.originalPrice > v.price, {
     message: 'Le prix barré doit être supérieur au prix de vente',
     path: ['originalPrice'],
+  })
+  .superRefine((v, ctx) => {
+    const error = thankYouError(v);
+    if (error) ctx.addIssue({ code: 'custom', message: error, path: ['thankYouButtonUrl'] });
   });
 
 export const changePasswordSchema = z.object({

@@ -37,6 +37,9 @@ interface Product {
   filePath: string | null;
   pdfWatermark: boolean;
   pdfPassword: boolean;
+  thankYouMessage: string | null;
+  thankYouButtonLabel: string | null;
+  thankYouButtonUrl: string | null;
 }
 
 interface ProductFormData {
@@ -64,6 +67,9 @@ interface ProductFormData {
   isFree: boolean;
   pdfWatermark: boolean;
   pdfPassword: boolean;
+  thankYouMessage: string;
+  thankYouButtonLabel: string;
+  thankYouButtonUrl: string;
 }
 
 const EMPTY_FORM: ProductFormData = {
@@ -91,6 +97,9 @@ const EMPTY_FORM: ProductFormData = {
   isFree: false,
   pdfWatermark: true,
   pdfPassword: false,
+  thankYouMessage: '',
+  thankYouButtonLabel: '',
+  thankYouButtonUrl: '',
 };
 
 function productToForm(p: Product): ProductFormData {
@@ -119,6 +128,9 @@ function productToForm(p: Product): ProductFormData {
     isFree: p.price === 0,
     pdfWatermark: p.pdfWatermark ?? true,
     pdfPassword: p.pdfPassword ?? false,
+    thankYouMessage: p.thankYouMessage ?? '',
+    thankYouButtonLabel: p.thankYouButtonLabel ?? '',
+    thankYouButtonUrl: p.thankYouButtonUrl ?? '',
   };
 }
 
@@ -166,6 +178,9 @@ function detailFields(f: ProductFormData, empty: undefined | null) {
     installVideoUrl: text(f.installVideoUrl),
     seoTitle: text(f.seoTitle),
     seoDescription: text(f.seoDescription),
+    thankYouMessage: text(f.thankYouMessage),
+    thankYouButtonLabel: text(f.thankYouButtonLabel),
+    thankYouButtonUrl: text(f.thankYouButtonUrl),
   };
 }
 
@@ -205,6 +220,7 @@ import { apiErrorMessage } from '@/components/form-field';
 import { YOUTUBE_URL_MESSAGE, youTubeId, youTubeThumbnail } from '@/lib/youtube';
 import { ProductAnnouncement } from '@/components/product-announcement';
 import { PdfProtectionFields } from '@/components/pdf-protection-fields';
+import { ThankYouFields, thankYouError } from '@/components/thank-you-fields';
 import { EmbedWidget } from '@/components/embed-widget';
 
 function slugify(text: string) {
@@ -441,6 +457,11 @@ export function ProductFormPage() {
     }
     if ([form.demoVideoUrl, form.installVideoUrl].some((url) => url.trim() !== '' && !youTubeId(url))) {
       setErrorMsg(YOUTUBE_URL_MESSAGE);
+      return;
+    }
+    const thankYouProblem = thankYouError(form);
+    if (thankYouProblem) {
+      setErrorMsg(thankYouProblem);
       return;
     }
 
@@ -733,6 +754,17 @@ export function ProductFormPage() {
             password={form.pdfPassword}
             filePath={uploadedFilePath ?? form.filePath}
             onChange={handleChange}
+          />
+        </fieldset>
+
+        {/* ── Section Page de remerciement ── */}
+        <fieldset className="rounded-lg border p-4">
+          <legend className="mb-3 px-2 text-sm font-semibold">Page de remerciement</legend>
+          <ThankYouFields
+            values={form}
+            from="BlackStore"
+            title={false}
+            onChange={(field, value) => setForm((prev) => ({ ...prev, [field]: value }))}
           />
         </fieldset>
 
