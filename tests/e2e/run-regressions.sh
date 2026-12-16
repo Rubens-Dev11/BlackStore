@@ -58,6 +58,8 @@ run e2e-announcements
 sleep 65
 run e2e-pdf
 sleep 65
+run e2e-thankyou
+sleep 65
 run e2e-pixels
 sleep 65
 run e2e-widget

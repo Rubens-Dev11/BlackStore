@@ -83,6 +83,19 @@ créer une clé d'API (champ `pin`). Création avec le mot de passe (`POST /sell
 Empreinte bcrypt d'un HMAC-SHA256 du code (clé tirée de `JWT_SECRET`) : changer `JWT_SECRET` oblige les vendeurs à refaire leur code
 (« Code PIN oublié »). Refus : 403 `PIN_NOT_SET` / `PIN_LOCKED`, 400 `PIN_REQUIRED` / `PIN_INCORRECT`.
 
+### Page de remerciement par produit
+Depuis le 15/12/2026 (`apps/api/src/modules/products/thank-you.ts`, migration `20261215090000_thank_you_page`) : colonnes
+`thank_you_message` (2 000 caractères, texte brut), `thank_you_button_label` (40) et `thank_you_button_url` (500, https://
+seulement, sans identifiants), réglées par le vendeur (`/seller/products`) et par l'admin pour les produits de BlackStore
+(`/products`). Le bouton va par paire : texte et lien ensemble, ou aucun (400). L'acheteur reçoit `thankYou` = `{ from, message,
+button }` (`from` = nom de la boutique, « BlackStore » pour ses produits) seulement pour un achat payé et non remboursé
+(`thankYouVisible` : commande `paid`, litige ni `accepted` ni `refunded`) : `GET /orders/by-number/:n` (page
+`/commande/succes`), `GET /client/achats` (« Mes achats ») et l'e-mail des liens (message échappé, retours à la ligne en
+`<br>`). Le lien peut mener à un contenu réservé aux acheteurs : `POST /orders` ne renvoie plus que `{ id, name, slug }` de
+chaque produit (avant, le produit entier, fichier compris), et les fiches publiques ne l'exposent pas. L'admin voit message et
+lien dans « Produits à valider ». Conditions vendeurs (version 2026-12-17) : mêmes règles que les annonces, aucune demande de
+paiement hors BlackStore.
+
 ### Deux connexions distinctes
 L'admin (`/login`, table `admins`, mot de passe oublié par code à 6 chiffres) et les vendeurs (`/vendeur/connexion`, table `sellers`,
 mot de passe oublié par lien) ne partagent ni comptes ni formulaires : une adresse admin tapée côté vendeur est refusée et ne reçoit

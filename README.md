@@ -12,6 +12,7 @@ Boutique en ligne de produits numériques (applications Android, logiciels, fich
 - Panier et commande sans création de compte (nom, e-mail, téléphone).
 - Produits gratuits : commande validée immédiatement. Produits payants : paiement en ligne via SasPay (page de paiement sécurisée : Orange Money, MTN Mobile Money) ; la commande n'est livrée qu'après confirmation du paiement par SasPay (notification signée, sinon vérification automatique).
 - Livraison sécurisée : chaque achat donne un lien de téléchargement personnel, limité dans le temps (72 h par défaut) et en nombre de téléchargements (3 par défaut), sur la page de confirmation et par e-mail.
+- Page de remerciement par produit : après le paiement, le message et le bouton choisis par la boutique (groupe WhatsApp, rendez-vous…) s'affichent sur la page de confirmation, dans « Mes achats » et dans l'e-mail des liens ; rien n'est visible avant le paiement ni après un remboursement.
 
 ### Administration
 - Tableau de bord et statistiques : ventes, visites, provenance des visiteurs.
@@ -20,7 +21,7 @@ Boutique en ligne de produits numériques (applications Android, logiciels, fich
 - Mon compte : changement du mot de passe administrateur.
 
 ### Espace vendeur
-- Compte, boutique, produits, statistiques, codes promo, popups et bannières, e-mails automatiques, intégrations et API.
+- Compte, boutique, produits (avec leur page de remerciement), statistiques, codes promo, popups et bannières, e-mails automatiques, intégrations et API.
 - Gains et retraits vers Orange Money ou MTN Mobile Money après vérification d'identité, envoyés par SasPay : automatiquement quand l'admin l'active (délai de sécurité de 24 heures pour un nouveau numéro ou après un changement de mot de passe ou de code PIN, plafonds sur 24 heures, pause automatique en cas d'anomalie), sinon en un clic par l'admin ; les remboursements des litiges partent aussi par SasPay. Chaque retrait, comme chaque création de clé d'API, se confirme avec un code PIN à 6 chiffres : 5 erreurs le bloquent 30 minutes, et un code oublié se remplace avec un lien reçu par e-mail et le mot de passe.
 
 ## Architecture

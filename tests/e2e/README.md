@@ -60,4 +60,7 @@ dure environ 40 minutes : des pauses de 65 secondes respectent la limite d'inscr
   le faux SasPay simule les envois (`/_payouts/mode` : réussite, échec ou attente), une réponse perdue (`/_drop`), un refus
   (`/_fail`) et le solde (`/_balance`). L'API d'essai suit les envois chaque seconde (`PAYOUT_SWEEP_MS`, `PAYOUT_CHECK_MS`) et
   le délai de sécurité dure 4 secondes au lieu de 24 heures (`PAYOUT_SECURITY_DELAY_MS=4000`), dans `api.env`.
+- `e2e-thankyou.mjs` essaie la page de remerciement par produit : règles du message et du bouton (vendeur et admin),
+  rien de visible avant le paiement (réponse de la commande, fiche produit), message et bouton après le paiement (page de
+  confirmation, « Mes achats », e-mail des liens), plus rien après un remboursement ou un litige accordé.
 - `e2e-saspay.mjs` passe en dernier : il simule un 429 de SasPay, qui met le suivi automatique en pause une minute.
