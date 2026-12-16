@@ -15,6 +15,7 @@ import {
 } from 'class-validator';
 import { EmptyToNull, StrictBoolean } from '../../sellers/dto/seller-fields';
 import { YouTubeVideoUrl } from '../youtube';
+import { ThankYouButtonLabel, ThankYouButtonUrl, ThankYouMessage } from '../thank-you';
 
 export class CreateProductDto {
   @IsString()
@@ -114,4 +115,13 @@ export class CreateProductDto {
   @StrictBoolean()
   @IsBoolean({ message: 'Choix du mot de passe invalide' })
   pdfPassword?: boolean;
+
+  @ThankYouMessage()
+  thankYouMessage?: string | null;
+
+  @ThankYouButtonLabel()
+  thankYouButtonLabel?: string | null;
+
+  @ThankYouButtonUrl()
+  thankYouButtonUrl?: string | null;
 }

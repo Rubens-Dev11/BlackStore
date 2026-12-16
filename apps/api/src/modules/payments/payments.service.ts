@@ -19,6 +19,7 @@ import { IntegrationsService } from '../integrations/integrations.service';
 import { WalletService } from '../wallet/wallet.service';
 import { PayoutsService } from '../payouts/payouts.service';
 import { pdfPasswordFor } from '../downloads/pdf-protection';
+import { thankYouOf } from '../products/thank-you';
 import { SaspayClient, SaspayError, VerifiedTransaction } from './saspay.client';
 import { checkWebhookSignature, decimalOrNull, networkToMethod, sameAmount, SASPAY_MIN_AMOUNT, toSaspayAmount } from './saspay-rules';
 
@@ -368,7 +369,7 @@ export class PaymentsService implements OnApplicationBootstrap {
 
     const downloadTokens = await this.prisma.downloadToken.findMany({
       where: { orderItem: { orderId: order.id } },
-      include: { orderItem: { include: { product: true } } },
+      include: { orderItem: { include: { product: { include: { store: { select: { name: true } } } } } } },
     });
     try {
       await this.emailService.sendDownloadEmail(
@@ -380,6 +381,7 @@ export class PaymentsService implements OnApplicationBootstrap {
           expiresAt: t.expiresAt,
           maxDownloads: t.maxDownloads,
           pdfPassword: pdfPasswordFor(t.orderItem.product, order.orderNumber),
+          thankYou: thankYouOf(t.orderItem.product),
         })),
       );
       await this.emailService.sendOrderConfirmation({

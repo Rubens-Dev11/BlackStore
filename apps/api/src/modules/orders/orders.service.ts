@@ -8,6 +8,7 @@ import { PUBLIC_PRODUCT_WHERE } from '../products/product-visibility';
 import { WalletService } from '../wallet/wallet.service';
 import { LEGAL_VERSION } from '../legal/legal-version';
 import { pdfPasswordFor } from '../downloads/pdf-protection';
+import { thankYouOf, thankYouVisible } from '../products/thank-you';
 import { IntegrationsService } from '../integrations/integrations.service';
 import { PromoCodesService, PromoUnit } from '../promo-codes/promo-codes.service';
 
@@ -110,7 +111,10 @@ export class OrdersService {
       this.sendPurchaseEmails(order.id).catch((err) => this.logger.error(`sendPurchaseEmails a échoué pour la commande ${order.id}`, err));
       void this.integrationsService.saleCompleted(order.id);
     }
-    return this.findOne(order.id);
+    return this.prisma.order.findUniqueOrThrow({
+      where: { id: order.id },
+      include: { items: { include: { product: { select: { id: true, name: true, slug: true } } } } },
+    });
   }
 
   /**
@@ -183,7 +187,7 @@ export class OrdersService {
 
     const downloadTokens = await this.prisma.downloadToken.findMany({
       where: { orderItem: { orderId: order.id } },
-      include: { orderItem: { include: { product: true } } },
+      include: { orderItem: { include: { product: { include: { store: { select: { name: true } } } } } } },
     });
 
     if (downloadTokens.length === 0) {
@@ -202,6 +206,7 @@ export class OrdersService {
           expiresAt: t.expiresAt,
           maxDownloads: t.maxDownloads,
           pdfPassword: pdfPasswordFor(t.orderItem.product, order.orderNumber),
+          thankYou: thankYouOf(t.orderItem.product),
         })),
       );
     } catch (error) {
@@ -319,7 +324,7 @@ export class OrdersService {
     // Les liens d'un article remboursé (litige accordé) restent coupés.
     const downloadTokens = await this.prisma.downloadToken.findMany({
       where: { orderItem: { orderId: id }, isActive: true },
-      include: { orderItem: { include: { product: true } } },
+      include: { orderItem: { include: { product: { include: { store: { select: { name: true } } } } } } },
     });
 
     if (downloadTokens.length === 0) {
@@ -350,6 +355,7 @@ export class OrdersService {
         expiresAt: t.expiresAt,
         maxDownloads: t.maxDownloads,
         pdfPassword: pdfPasswordFor(downloadTokens[i].orderItem.product, order.orderNumber),
+        thankYou: thankYouOf(downloadTokens[i].orderItem.product),
       })),
     );
 
@@ -367,8 +373,18 @@ export class OrdersService {
         items: {
           include: {
             product: {
-              select: { id: true, name: true, slug: true, coverImageUrl: true },
+              select: {
+                id: true,
+                name: true,
+                slug: true,
+                coverImageUrl: true,
+                thankYouMessage: true,
+                thankYouButtonLabel: true,
+                thankYouButtonUrl: true,
+                store: { select: { name: true } },
+              },
             },
+            dispute: { select: { status: true } },
             downloadTokens: {
               where: { isActive: true },
               select: {
@@ -390,7 +406,14 @@ export class OrdersService {
       );
     }
 
-    return order;
+    return {
+      ...order,
+      items: order.items.map(({ product, dispute, ...item }) => ({
+        ...item,
+        product: { id: product.id, name: product.name, slug: product.slug, coverImageUrl: product.coverImageUrl },
+        thankYou: thankYouVisible(order.status, dispute?.status) ? thankYouOf(product) : null,
+      })),
+    };
   }
 
   async exportCsv(): Promise<string> {

@@ -5,6 +5,7 @@ import { PrismaService } from '@/prisma';
 import { EmailService } from '../email/email.service';
 import { downloadState } from '../downloads/downloads.service';
 import { pdfProtectionOf } from '../downloads/pdf-protection';
+import { thankYouOf, thankYouVisible } from '../products/thank-you';
 import { requestDeadline } from '../disputes/dispute-rules';
 
 const LOGIN_LINK_MINUTES = 30;
@@ -120,6 +121,9 @@ export class CustomersService {
                 scanStatus: true,
                 pdfWatermark: true,
                 pdfPassword: true,
+                thankYouMessage: true,
+                thankYouButtonLabel: true,
+                thankYouButtonUrl: true,
                 store: { select: { name: true, slug: true } },
               },
             },
@@ -152,6 +156,8 @@ export class CustomersService {
               // PDF protégé : e-mail en filigrane, mot de passe à l'ouverture = numéro de commande.
               pdf: protection.watermark || protection.password ? protection : null,
               price: item.priceAtPurchase,
+              // Message et bouton du vendeur après l'achat ; plus rien une fois l'achat remboursé.
+              thankYou: thankYouVisible(order.status, item.dispute?.status) ? thankYouOf(item.product) : null,
               download: token
                 ? {
                     token: token.token,

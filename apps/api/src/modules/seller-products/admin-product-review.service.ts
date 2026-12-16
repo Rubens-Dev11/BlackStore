@@ -150,6 +150,9 @@ export class AdminProductReviewService {
       version: product.version,
       tags: product.tags,
       demoVideoUrl: product.demoVideoUrl,
+      thankYouMessage: product.thankYouMessage,
+      thankYouButtonLabel: product.thankYouButtonLabel,
+      thankYouButtonUrl: product.thankYouButtonUrl,
       coverUrl: product.coverImageUrl ? await this.sign(product.coverImageUrl) : null,
       screenshotUrls: await Promise.all(product.screenshots.map((key) => this.sign(key))),
       file: product.filePath

@@ -17,6 +17,7 @@ import {
 } from 'class-validator';
 import { EmptyToNull, StrictBoolean, Trim } from '../../sellers/dto/seller-fields';
 import { YouTubeVideoUrl } from '../../products/youtube';
+import { ThankYouButtonLabel, ThankYouButtonUrl, ThankYouMessage } from '../../products/thank-you';
 
 export const SELLER_PRICE_MAX = 1_000_000;
 
@@ -99,6 +100,15 @@ export class CreateSellerProductDto {
   @StrictBoolean()
   @IsBoolean({ message: 'Choix du mot de passe invalide' })
   pdfPassword?: boolean;
+
+  @ThankYouMessage()
+  thankYouMessage?: string | null;
+
+  @ThankYouButtonLabel()
+  thankYouButtonLabel?: string | null;
+
+  @ThankYouButtonUrl()
+  thankYouButtonUrl?: string | null;
 }
 
 export class UpdateSellerProductDto extends PartialType(CreateSellerProductDto) {}

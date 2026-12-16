@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import * as nodemailer from 'nodemailer';
 import { ConfigService } from '@nestjs/config';
+import type { ThankYouView } from '../products/thank-you';
 
 @Injectable()
 export class EmailService {
@@ -60,6 +61,20 @@ export class EmailService {
     });
   }
 
+  /** Page de remerciement du produit (message et bouton de la boutique), sous le lien du produit. */
+  private static thankYouBlock(thankYou?: ThankYouView | null): string {
+    if (!thankYou) return '';
+    const message = thankYou.message
+      ? `<p style="margin:4px 0;">${EmailService.escapeHtml(thankYou.message).replace(/\r?\n/g, '<br>')}</p>`
+      : '';
+    const button = thankYou.button
+      ? `<p style="margin:8px 0 0;"><a href="${EmailService.escapeHtml(thankYou.button.url)}" style="display:inline-block;padding:8px 14px;background:#f97316;color:#ffffff;border-radius:6px;text-decoration:none;font-weight:bold;">${EmailService.escapeHtml(thankYou.button.label)}</a></p>`
+      : '';
+    return `<div style="margin:8px 0 4px;padding:8px 12px;border-left:3px solid #f97316;">
+                <span style="color:#999;">Message de ${EmailService.escapeHtml(thankYou.from)} :</span>${message}${button}
+              </div>`;
+  }
+
   /** Rappel du mot de passe d'un PDF protégé (le numéro de commande), sous le lien du produit. */
   private static pdfPasswordLine(password?: string | null): string {
     return password
@@ -70,7 +85,7 @@ export class EmailService {
   async sendDownloadEmail(
     to: string,
     customerName: string,
-    items: Array<{ name: string; token: string; expiresAt: Date; maxDownloads: number; pdfPassword?: string | null }>,
+    items: Array<{ name: string; token: string; expiresAt: Date; maxDownloads: number; pdfPassword?: string | null; thankYou?: ThankYouView | null }>,
   ): Promise<void> {
     try {
       const productList = items
@@ -81,6 +96,7 @@ export class EmailService {
               <a href="${this.downloadUrl(item.token)}">Télécharger</a>
               (${item.maxDownloads} téléchargements, jusqu'au ${EmailService.formatExpiry(item.expiresAt)})
               ${EmailService.pdfPasswordLine(item.pdfPassword)}
+              ${EmailService.thankYouBlock(item.thankYou)}
             </li>
           `,
         )

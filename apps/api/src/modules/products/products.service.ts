@@ -7,6 +7,7 @@ import { ProductQueryDto } from './dto/product-query.dto';
 import { Platform, Prisma } from '@prisma/client';
 import 'multer';
 import { PUBLIC_PRODUCT_WHERE, plainTextToHtml } from './product-visibility';
+import { assertThankYouButton } from './thank-you';
 import { MIN_PAYABLE_AMOUNT } from '../promo-codes/promo-rules';
 
 /** Un produit payant doit pouvoir être payé en ligne : SasPay refuse les montants sous son minimum. */
@@ -291,6 +292,7 @@ export class ProductsService {
 
   async create(createProductDto: CreateProductDto) {
     assertPayablePrice(createProductDto.price);
+    assertThankYouButton(createProductDto.thankYouButtonLabel, createProductDto.thankYouButtonUrl);
     const slug = await this.generateUniqueSlug(createProductDto.name);
 
     return await this.prisma.product.create({
@@ -315,6 +317,9 @@ export class ProductsService {
         seoDescription: createProductDto.seoDescription ?? null,
         pdfWatermark: createProductDto.pdfWatermark ?? true,
         pdfPassword: createProductDto.pdfPassword ?? false,
+        thankYouMessage: createProductDto.thankYouMessage ?? null,
+        thankYouButtonLabel: createProductDto.thankYouButtonLabel ?? null,
+        thankYouButtonUrl: createProductDto.thankYouButtonUrl ?? null,
       },
     });
   }
@@ -323,6 +328,10 @@ export class ProductsService {
     const product = await this.findById(id);
     // Seulement si le prix change : un ancien produit à moins de 200 FCFA reste modifiable sur ses autres champs.
     if (updateProductDto.price !== undefined && updateProductDto.price !== product.price) assertPayablePrice(updateProductDto.price);
+    assertThankYouButton(
+      updateProductDto.thankYouButtonLabel !== undefined ? updateProductDto.thankYouButtonLabel : product.thankYouButtonLabel,
+      updateProductDto.thankYouButtonUrl !== undefined ? updateProductDto.thankYouButtonUrl : product.thankYouButtonUrl,
+    );
 
     let slug = product.slug;
     if (updateProductDto.name && updateProductDto.name !== product.name) {
@@ -354,6 +363,9 @@ export class ProductsService {
         seoDescription: updateProductDto.seoDescription,
         pdfWatermark: updateProductDto.pdfWatermark,
         pdfPassword: updateProductDto.pdfPassword,
+        thankYouMessage: updateProductDto.thankYouMessage,
+        thankYouButtonLabel: updateProductDto.thankYouButtonLabel,
+        thankYouButtonUrl: updateProductDto.thankYouButtonUrl,
       },
     });
   }

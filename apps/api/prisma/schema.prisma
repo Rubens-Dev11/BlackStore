@@ -66,6 +66,11 @@ model Product {
   // (par défaut) et, au choix, mot de passe à l'ouverture = numéro de commande. Sans effet sur les autres fichiers.
   pdfWatermark        Boolean     @default(true)     @map("pdf_watermark")
   pdfPassword         Boolean     @default(false)    @map("pdf_password")
+  // Page de remerciement du produit (après l'achat, dans « Mes achats » et dans l'e-mail des liens),
+  // montrée seulement une fois la commande payée : message en texte brut et bouton facultatif.
+  thankYouMessage     String?     @db.VarChar(2000)  @map("thank_you_message")
+  thankYouButtonLabel String?     @db.VarChar(40)    @map("thank_you_button_label")
+  thankYouButtonUrl   String?     @db.VarChar(500)   @map("thank_you_button_url")
   downloadCount       Int         @default(0)        @map("download_count") // Inutilisé : le nombre affiché est calculé depuis les commandes payées (ProductsService)
   viewCount           Int         @default(0)        @map("view_count")
   ratingAvg           Decimal     @default(0) @db.Decimal(3, 2) @map("rating_avg")

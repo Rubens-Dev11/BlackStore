@@ -6,6 +6,7 @@ import { PrismaService } from '@/prisma';
 import { FileStorageService } from '../file-storage/file-storage.service';
 import { detectImageType } from '../file-storage/image-type';
 import { ProductsService } from '../products/products.service';
+import { assertThankYouButton } from '../products/thank-you';
 import { MIN_PAYABLE_AMOUNT } from '../promo-codes/promo-rules';
 import { AntivirusService } from '../antivirus/antivirus.service';
 import { CreateSellerProductDto, UpdateSellerProductDto } from './dto/seller-product.dto';
@@ -67,6 +68,7 @@ export class SellerProductsService {
     }
     await this.assertCategory(dto.categoryId);
     SellerProductsService.assertPrices(dto.price, dto.originalPrice ?? null);
+    assertThankYouButton(dto.thankYouButtonLabel, dto.thankYouButtonUrl);
 
     const product = await this.withUniqueSlug(dto.name, (slug) =>
       this.prisma.product.create({
@@ -84,6 +86,9 @@ export class SellerProductsService {
           demoVideoUrl: dto.demoVideoUrl ?? null,
           pdfWatermark: dto.pdfWatermark ?? true,
           pdfPassword: dto.pdfPassword ?? false,
+          thankYouMessage: dto.thankYouMessage ?? null,
+          thankYouButtonLabel: dto.thankYouButtonLabel ?? null,
+          thankYouButtonUrl: dto.thankYouButtonUrl ?? null,
           storeId: store.id,
           reviewStatus: 'draft',
           isActive: false,
@@ -104,6 +109,10 @@ export class SellerProductsService {
       dto.price ?? product.price,
       dto.originalPrice !== undefined ? dto.originalPrice : product.originalPrice,
     );
+    assertThankYouButton(
+      dto.thankYouButtonLabel !== undefined ? dto.thankYouButtonLabel : product.thankYouButtonLabel,
+      dto.thankYouButtonUrl !== undefined ? dto.thankYouButtonUrl : product.thankYouButtonUrl,
+    );
 
     const data: Prisma.ProductUpdateInput = {
       name: dto.name,
@@ -118,6 +127,9 @@ export class SellerProductsService {
       demoVideoUrl: dto.demoVideoUrl,
       pdfWatermark: dto.pdfWatermark,
       pdfPassword: dto.pdfPassword,
+      thankYouMessage: dto.thankYouMessage,
+      thankYouButtonLabel: dto.thankYouButtonLabel,
+      thankYouButtonUrl: dto.thankYouButtonUrl,
     };
 
     // L'adresse suit le nom tant que le produit n'a jamais été publié ; ensuite elle ne bouge plus
@@ -392,6 +404,9 @@ export class SellerProductsService {
       demoVideoUrl: product.demoVideoUrl,
       pdfWatermark: product.pdfWatermark,
       pdfPassword: product.pdfPassword,
+      thankYouMessage: product.thankYouMessage,
+      thankYouButtonLabel: product.thankYouButtonLabel,
+      thankYouButtonUrl: product.thankYouButtonUrl,
       coverUrl: product.coverImageUrl ? await this.sign(product.coverImageUrl) : null,
       screenshotUrls: await Promise.all(product.screenshots.map((key) => this.sign(key))),
       file: product.filePath
