@@ -351,6 +351,8 @@ export class ProductsService {
         downloadExpiryHours: updateProductDto.downloadExpiryHours,
         isFeatured: updateProductDto.isFeatured,
         isActive: updateProductDto.isActive,
+        // Mis en vente depuis l'espace admin : les agents ne peuvent plus y toucher.
+        ...(updateProductDto.isActive === true && { agentDraft: false }),
         ...(updateProductDto.platform !== undefined && { platform: updateProductDto.platform }),
         // undefined : inchangé ; null : effacé.
         shortDescription: updateProductDto.shortDescription,
@@ -375,7 +377,7 @@ export class ProductsService {
 
     return await this.prisma.product.update({
       where: { id },
-      data: { isActive: false },
+      data: { isActive: false, agentDraft: false },
     });
   }
 

@@ -26,6 +26,7 @@ import { SellerRequestUser } from '../sellers/strategies/seller-jwt.strategy';
 import { SellerPinService } from '../sellers/seller-pin.service';
 import { IntegrationsService, Owner } from './integrations.service';
 import {
+  CreateAdminApiKeyDto,
   CreateApiKeyDto,
   CreateIntegrationDto,
   ModerateIntegrationDto,
@@ -166,8 +167,8 @@ export class AdminIntegrationsController {
   }
 
   @Post('cles-api')
-  createKey(@Body() dto: CreateApiKeyDto) {
-    return this.integrations.createKey(null, dto.name);
+  createKey(@Body() dto: CreateAdminApiKeyDto) {
+    return this.integrations.createKey(null, dto.name, dto.scope);
   }
 
   @Delete('cles-api/:id')

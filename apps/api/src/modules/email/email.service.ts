@@ -347,6 +347,37 @@ export class EmailService {
     );
   }
 
+  /** Accompagnement d'un vendeur validé qui n'a pas encore de produit en vente (agent « Mentor »), une seule fois par étape. */
+  async sendSellerStep(to: string, firstName: string, step: 'sans_boutique' | 'sans_produit' | 'produit_a_finir'): Promise<void> {
+    const appUrl = this.configService.get<string>('SELLER_APP_URL', 'http://localhost:3002').replace(/\/+$/, '');
+    const content = {
+      sans_boutique: {
+        subject: 'Il ne manque que votre boutique — BlackStore',
+        line: 'Votre compte vendeur est validé, mais votre boutique n’est pas encore créée. Il suffit d’un nom et d’une courte description ; le logo peut attendre.',
+        button: { label: 'Créer ma boutique', url: `${appUrl}/vendeur/boutique` },
+      },
+      sans_produit: {
+        subject: 'Votre boutique attend son premier produit — BlackStore',
+        line: 'Votre boutique est prête, il lui manque un produit. Commencez par un seul : un fichier que vous avez créé vous-même, une image de couverture, un prix et quelques phrases sur ce qu’il apporte.',
+        button: { label: 'Ajouter un produit', url: `${appUrl}/vendeur/produits` },
+      },
+      produit_a_finir: {
+        subject: 'Votre produit n’est pas encore en vente — BlackStore',
+        line: 'Vous avez un produit commencé ou à corriger, qui n’a pas encore été envoyé pour validation. Ouvrez-le : ce qu’il reste à compléter y est indiqué.',
+        button: { label: 'Terminer mon produit', url: `${appUrl}/vendeur/produits` },
+      },
+    }[step];
+    await this.sendSellerMail(
+      to,
+      content.subject,
+      EmailService.sellerLayout({
+        lines: [`Bonjour ${EmailService.escapeHtml(firstName)},`, content.line, 'Une question ? Écrivez-nous depuis la page Contact de BlackStore : nous répondons.'],
+        button: content.button,
+        note: 'Vous recevez ce message une seule fois, parce que vous avez un compte vendeur sur BlackStore.',
+      }),
+    );
+  }
+
   /** Décision de l'administrateur sur un produit soumis par un vendeur. */
   async sendSellerProductReview(
     to: string,

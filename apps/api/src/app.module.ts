@@ -34,6 +34,7 @@ import { AutomationsModule } from './modules/automations/automations.module';
 import { IntegrationsModule } from './modules/integrations/integrations.module';
 import { StatsModule } from './modules/stats/stats.module';
 import { AnnouncementsModule } from './modules/announcements/announcements.module';
+import { AgentsModule } from './modules/agents/agents.module';
 
 @Module({
   imports: [
@@ -129,6 +130,7 @@ import { AnnouncementsModule } from './modules/announcements/announcements.modul
     IntegrationsModule,
     StatsModule,
     AnnouncementsModule,
+    AgentsModule,
   ],
 })
 export class AppModule {}

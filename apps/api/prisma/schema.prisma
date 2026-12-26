@@ -99,6 +99,8 @@ model Product {
   scanStatus          FileScanStatus?                @map("scan_status")
   scanResult          String?     @db.VarChar(200)   @map("scan_result") // nom de la menace détectée
   scannedAt           DateTime?                      @map("scanned_at")
+  // Brouillon déposé par l'agent « Forge » (API des agents), pas encore mis en vente : lui seul reste modifiable par les agents.
+  agentDraft          Boolean     @default(false)    @map("agent_draft")
   createdAt           DateTime    @default(now())    @map("created_at")
   updatedAt           DateTime    @updatedAt         @map("updated_at")
 
@@ -364,6 +366,7 @@ model Seller {
   walletEntries   WalletEntry[]
   withdrawals     Withdrawal[]
   disputes        Dispute[]
+  agentNotices    AgentNotice[]
   createdAt       DateTime      @default(now())        @map("created_at")
   updatedAt       DateTime      @updatedAt             @map("updated_at")
 
@@ -941,11 +944,25 @@ model ApiKey {
   name       String    @db.VarChar(60)
   prefix     String    @db.VarChar(16)        // début de la clé, pour la reconnaître
   keyHash    String    @unique @db.VarChar(64) @map("key_hash")
+  // store : ventes et produits du propriétaire (public/v1) ; agents : agents de BlackStore (agents/v1), créée par l'admin.
+  scope      String    @default("store") @db.VarChar(10)
   lastUsedAt DateTime?                        @map("last_used_at")
   createdAt  DateTime  @default(now())        @map("created_at")
 
   @@index([storeId])
   @@map("api_keys")
+}
+
+/// E-mail d'accompagnement envoyé à un vendeur à la demande de l'agent « Mentor » : une seule fois par sujet.
+model AgentNotice {
+  id        String   @id @default(uuid())
+  sellerId  String                       @map("seller_id")
+  seller    Seller   @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  kind      String   @db.VarChar(30) // sans_boutique | sans_produit | produit_a_finir
+  createdAt DateTime @default(now())     @map("created_at")
+
+  @@unique([sellerId, kind])
+  @@map("agent_notices")
 }
 
 enum PaymentAttemptStatus {

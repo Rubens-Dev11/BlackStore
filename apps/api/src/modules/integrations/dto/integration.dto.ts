@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import { ArrayMaxSize, IsArray, IsBoolean, IsDateString, IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
-import { WEBHOOK_EVENTS } from '../integration-rules';
+import { API_KEY_SCOPES, ApiKeyScope, WEBHOOK_EVENTS } from '../integration-rules';
 
 // Seul un vrai booléen compte (la conversion automatique ferait de « false » un vrai).
 const strictBoolean = (key: string) => ({ obj }: { obj: Record<string, unknown> }) =>
@@ -80,6 +80,14 @@ export class CreateApiKeyDto {
   @IsString()
   @MaxLength(12)
   pin?: string;
+}
+
+/** Clé créée par l'administrateur : pour les ventes de BlackStore, ou pour ses agents. */
+export class CreateAdminApiKeyDto extends CreateApiKeyDto {
+  @ApiPropertyOptional({ enum: API_KEY_SCOPES, description: 'store : ventes et produits de BlackStore ; agents : agents de BlackStore' })
+  @IsOptional()
+  @IsIn(API_KEY_SCOPES, { message: 'Type de clé inconnu.' })
+  scope?: ApiKeyScope;
 }
 
 /** API publique : abonnement d'un webhook par un outil (Make, n8n, Zapier…). */

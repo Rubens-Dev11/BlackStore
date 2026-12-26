@@ -8,6 +8,7 @@ import { PrismaService } from '@/prisma';
 import { EmailService } from '../email/email.service';
 import { PUBLIC_PRODUCT_WHERE } from '../products/product-visibility';
 import {
+  ApiKeyScope,
   DELIVERY_ATTEMPTS,
   DELIVERY_BACKOFF_MS,
   MAX_API_KEYS_PER_OWNER,
@@ -135,8 +136,8 @@ export class IntegrationsService {
     return map;
   }
 
-  private keyView(key: { id: string; name: string; prefix: string; lastUsedAt: Date | null; createdAt: Date }) {
-    return { id: key.id, name: key.name, hint: `${key.prefix}…`, lastUsedAt: key.lastUsedAt, createdAt: key.createdAt };
+  private keyView(key: { id: string; name: string; prefix: string; scope: string; lastUsedAt: Date | null; createdAt: Date }) {
+    return { id: key.id, name: key.name, hint: `${key.prefix}…`, scope: key.scope, lastUsedAt: key.lastUsedAt, createdAt: key.createdAt };
   }
 
   async list(owner: Owner) {
@@ -361,11 +362,13 @@ export class IntegrationsService {
   // Clés d'API
   // ─────────────────────────────────────────────
 
-  async createKey(owner: Owner, name: string) {
+  async createKey(owner: Owner, name: string, scope: ApiKeyScope = 'store') {
+    // Une clé des agents voit toute la place de marché : jamais pour une boutique.
+    if (scope === 'agents' && owner !== null) throw new BadRequestException('Seul l’administrateur peut créer une clé pour les agents.');
     const count = await this.prisma.apiKey.count({ where: { storeId: owner } });
     if (count >= MAX_API_KEYS_PER_OWNER) throw new ConflictException(`${MAX_API_KEYS_PER_OWNER} clés au plus : supprimez-en une avant d’en créer une autre.`);
     const { key, prefix, hash } = newApiKey();
-    const created = await this.prisma.apiKey.create({ data: { storeId: owner, name: name.trim(), prefix, keyHash: hash } });
+    const created = await this.prisma.apiKey.create({ data: { storeId: owner, name: name.trim(), prefix, keyHash: hash, scope } });
     return { ...this.keyView(created), key };
   }
 
@@ -376,13 +379,15 @@ export class IntegrationsService {
   }
 
   /** Clé de l'API publique → propriétaire. Une boutique dont le vendeur n'est pas validé n'a pas accès. */
-  async authenticate(key: string): Promise<{ keyId: string; storeId: Owner } | null> {
+  async authenticate(key: string, scope: ApiKeyScope = 'store'): Promise<{ keyId: string; storeId: Owner } | null> {
     if (!key.startsWith('bs_') || key.length > 80) return null;
     const found = await this.prisma.apiKey.findUnique({
       where: { keyHash: hashApiKey(key) },
-      select: { id: true, storeId: true, lastUsedAt: true, store: { select: { seller: { select: { status: true } } } } },
+      select: { id: true, storeId: true, scope: true, lastUsedAt: true, store: { select: { seller: { select: { status: true } } } } },
     });
-    if (!found) return null;
+    // Une clé ne sert que là où elle a été prévue : boutique (public/v1) ou agents (agents/v1).
+    if (!found || found.scope !== scope) return null;
+    if (scope === 'agents' && found.storeId) return null;
     if (found.storeId && found.store?.seller.status !== 'approved') return null;
     const now = Date.now();
     const calls = (this.apiCalls.get(found.id) ?? []).filter((t) => now - t < 60_000);
