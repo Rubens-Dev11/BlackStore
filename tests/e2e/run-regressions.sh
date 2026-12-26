@@ -70,6 +70,8 @@ run e2e-automations
 sleep 65
 run e2e-integrations
 sleep 65
+run e2e-agents
+sleep 65
 # En dernier : l'essai provoque un 429 de SasPay, qui met le suivi des paiements en pause une minute.
 run e2e-saspay
 

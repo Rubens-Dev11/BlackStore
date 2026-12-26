@@ -63,4 +63,7 @@ dure environ 40 minutes : des pauses de 65 secondes respectent la limite d'inscr
 - `e2e-thankyou.mjs` essaie la page de remerciement par produit : règles du message et du bouton (vendeur et admin),
   rien de visible avant le paiement (réponse de la commande, fiche produit), message et bouton après le paiement (page de
   confirmation, « Mes achats », e-mail des liens), plus rien après un remboursement ou un litige accordé.
+- `e2e-agents.mjs` essaie l'accès réservé aux agents n8n (`agents/v1`) : clés séparées de celles des boutiques, aucune donnée de
+  contact dans l'état lu, signes à vérifier sur un produit, validations transmises par l'administrateur, e-mails d'accompagnement
+  envoyés une seule fois, brouillons de produits invisibles jusqu'à leur mise en vente.
 - `e2e-saspay.mjs` passe en dernier : il simule un 429 de SasPay, qui met le suivi automatique en pause une minute.
