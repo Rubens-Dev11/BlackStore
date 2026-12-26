@@ -129,6 +129,7 @@ export function IntegrationsPage() {
     <div className="space-y-10">
       <IntegrationsManager
         basePath="/admin/integrations"
+        allowAgentsKey
         intro={
           <p>
             Celles de BlackStore reçoivent les ventes des produits vendus par BlackStore (les vendeurs ont les leurs) : tableur, alerte, liste

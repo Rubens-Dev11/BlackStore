@@ -34,6 +34,7 @@ export interface IntegrationView {
 }
 
 export interface ApiKeyView {
+  scope?: string; // agents : clé des agents de BlackStore (espace admin seulement)
   id: string;
   name: string;
   hint: string;
@@ -227,7 +228,7 @@ export function IntegrationItem({ integration: i, actions, owner, children }: { 
 }
 
 /** Intégrations d'une boutique (ou de BlackStore) : webhooks, Brevo, Mailchimp et clés de l'API publique. */
-export function IntegrationsManager({ basePath, intro }: { basePath: string; intro: ReactNode }) {
+export function IntegrationsManager({ basePath, intro, allowAgentsKey = false }: { basePath: string; intro: ReactNode; allowAgentsKey?: boolean }) {
   const { accessToken } = useAuthStore();
   const queryClient = useQueryClient();
   const storefront = useStorefrontUrl();
@@ -241,6 +242,7 @@ export function IntegrationsManager({ basePath, intro }: { basePath: string; int
   const [shownSecret, setShownSecret] = useState<{ title: string; value: string; hint: string } | null>(null);
   const [openLog, setOpenLog] = useState<string | null>(null);
   const [keyName, setKeyName] = useState('');
+  const [agentsKey, setAgentsKey] = useState(false);
   // Espace vendeur : une clé d'API se crée avec le code PIN (elle donne accès aux ventes sans mot de passe).
   const needsPin = basePath.startsWith('/seller');
   const [keyPin, setKeyPin] = useState('');
@@ -326,11 +328,12 @@ export function IntegrationsManager({ basePath, intro }: { basePath: string; int
 
   const createKey = useMutation({
     mutationFn: () =>
-      api.post<ApiKeyView & { key: string }>(`${basePath}/cles-api`, needsPin ? { name: keyName.trim(), pin: keyPin } : { name: keyName.trim() }, accessToken),
+      api.post<ApiKeyView & { key: string }>(`${basePath}/cles-api`, needsPin ? { name: keyName.trim(), pin: keyPin } : { name: keyName.trim(), ...(agentsKey ? { scope: 'agents' } : {}) }, accessToken),
     onSuccess: (created) => {
       refresh();
       setKeyName('');
       setKeyPin('');
+      setAgentsKey(false);
       setNewKey(created.key);
     },
     onError: (err) => {
@@ -634,6 +637,17 @@ export function IntegrationsManager({ basePath, intro }: { basePath: string; int
                 <label htmlFor="api-key-name" className="mb-1 block text-sm font-medium">Nom de la nouvelle clé</label>
                 <input id="api-key-name" maxLength={60} placeholder="Make, Mon site…" value={keyName} onChange={(e) => setKeyName(e.target.value)} className={INPUT_CLASS} />
               </div>
+              {allowAgentsKey && (
+                <label className="flex basis-full items-start gap-2 text-sm">
+                  <input type="checkbox" checked={agentsKey} onChange={(e) => setAgentsKey(e.target.checked)} className="mt-0.5 h-4 w-4" />
+                  <span>
+                    Clé pour vos agents (n8n)
+                    <span className="block text-xs text-muted-foreground">
+                      Ils voient l'état de toute la place de marché, sans e-mail, téléphone ni pièce d'identité, et n'ont aucun accès à l'argent.
+                    </span>
+                  </span>
+                </label>
+              )}
               {needsPin && <PinField id="api-key-pin" label="Code PIN" value={keyPin} onChange={setKeyPin} />}
               <button type="submit" disabled={createKey.isPending} className={BUTTON_CLASS}>
                 {createKey.isPending ? 'Création...' : 'Créer une clé'}
@@ -648,6 +662,7 @@ export function IntegrationsManager({ basePath, intro }: { basePath: string; int
               {keys.map((k) => (
                 <li key={k.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
                   <span className="font-medium">{k.name}</span>
+                  {k.scope === 'agents' && <span className="rounded bg-orange-100 px-1.5 py-0.5 text-xs font-medium text-orange-800">Agents</span>}
                   <code className="font-mono text-xs text-muted-foreground">{k.hint}</code>
                   <span className="text-xs text-muted-foreground">
                     créée le {formatDay(k.createdAt)} · {k.lastUsedAt ? `utilisée le ${formatMoment(k.lastUsedAt)}` : 'jamais utilisée'}
