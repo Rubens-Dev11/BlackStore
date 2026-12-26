@@ -1,0 +1,25 @@
+# Contrôle de secours, depuis l'extérieur du serveur : si tout le serveur tombe, les agents n8n tombent avec lui.
+# GitHub envoie alors un e-mail au propriétaire du dépôt (échec d'un travail planifié). Aucun secret ici.
+name: Surveillance du site
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: La boutique, l'espace admin et l'API répondent
+        run: |
+          panne=0
+          for url in https://blackstore.pymail.cm/ https://admin.blackstore.pymail.cm/ 'https://api.blackstore.pymail.cm/products?limit=1'; do
+            # 4 essais espacés d'une minute : une mise à jour du site ne déclenche pas d'alerte.
+            if curl --silent --show-error --fail --output /dev/null --max-time 20 --retry 3 --retry-delay 60 --retry-all-errors "$url"; then
+              echo "OK     $url"
+            else
+              echo "PANNE  $url"; panne=1
+            fi
+          done
+          exit $panne
