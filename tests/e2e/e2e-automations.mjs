@@ -446,8 +446,8 @@ check('visites venues des e-mails regroupées sous « E-mails automatiques »', 
 r = await call('GET', '/legal');
 check('textes légaux en version 2026-12-30', r.json.version === '2026-12-30', r.json.version);
 let p = await page('/confidentialite');
-check('confidentialité : e-mails des boutiques, conservation, version du 11 décembre',
-  p.status === 200 && p.html.includes("Vous écrire de la part d'une boutique") && p.html.includes('des e-mails automatiques des boutiques') && p.html.includes('17 décembre 2026'));
+check('confidentialité : e-mails des boutiques, conservation, version du 30 décembre',
+  p.status === 200 && p.html.includes("Vous écrire de la part d'une boutique") && p.html.includes('des e-mails automatiques des boutiques') && p.html.includes('30 décembre 2026'));
 p = await page('/conditions-vendeurs');
 check('conditions vendeurs : règles des e-mails automatiques', p.status === 200 && p.html.includes('Vous pouvez écrire automatiquement aux clients de vos produits'));
 

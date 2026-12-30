@@ -187,8 +187,8 @@ const page = async (path) => {
   return { status: res.status, text: await res.text() };
 };
 let p = await page('/confidentialite');
-check('confidentialité : outils de mesure, section « cookies » et version du 11 décembre',
-  p.status === 200 && p.text.includes('id="cookies"') && p.text.includes('Outils de mesure publicitaire') && p.text.includes('17 décembre 2026'), p.status);
+check('confidentialité : outils de mesure, section « cookies » et version du 30 décembre',
+  p.status === 200 && p.text.includes('id="cookies"') && p.text.includes('Outils de mesure publicitaire') && p.text.includes('30 décembre 2026'), p.status);
 check('confidentialité : n’annonce plus « aucun cookie publicitaire »', !p.text.includes('aucun cookie publicitaire'));
 check('confidentialité : choix gardé 6 mois, retrait par le lien « Cookies »', p.text.includes('6 mois dans votre navigateur') && p.text.includes('Le lien « Cookies »'));
 p = await page('/conditions-vendeurs');
