@@ -1,5 +1,6 @@
 import type { InputHTMLAttributes } from 'react';
 import { NETWORK_ERROR, SERVER_ERROR, statusMessage } from '@/lib/errors';
+import { PasswordInput } from '@/components/password-input';
 
 // Éléments de formulaire partagés par les pages de l'espace vendeur.
 
@@ -12,7 +13,7 @@ export function FormField({ label, id, ...input }: { label: string; id: string }
   return (
     <div>
       <label htmlFor={id} className="mb-1 block text-sm font-medium">{label}</label>
-      <input id={id} {...input} className={INPUT_CLASS} />
+      {input.type === 'password' ? <PasswordInput id={id} {...input} className={INPUT_CLASS} /> : <input id={id} {...input} className={INPUT_CLASS} />}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react';
+import { PasswordInput } from '@/components/password-input';
 
 /** Titre de l'onglet du navigateur pour les pages vendeur. */
 export function useSellerPageTitle(title: string) {
@@ -38,17 +39,15 @@ export function SellerAuthCard({
   );
 }
 
+const AUTH_INPUT = 'w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-brand-500';
+
 export function AuthField({ label, id, ...input }: { label: string; id: string } & InputHTMLAttributes<HTMLInputElement>) {
   return (
     <div>
       <label htmlFor={id} className="block text-sm font-medium text-gray-300 mb-1">
         {label}
       </label>
-      <input
-        id={id}
-        {...input}
-        className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
-      />
+      {input.type === 'password' ? <PasswordInput dark id={id} {...input} className={AUTH_INPUT} /> : <input id={id} {...input} className={AUTH_INPUT} />}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { useAuthStore } from '../stores/use-auth-store';
 import { notify } from '@/lib/toast';
 import { loginSchema, passwordChangeCodeSchema } from '@/lib/validations';
 import { NETWORK_ERROR, responseMessage } from '@/lib/errors';
+import { PasswordInput } from '@/components/password-input';
 
 interface LoginResponse {
   accessToken: string;
@@ -211,9 +212,9 @@ export function LoginPage() {
               <label htmlFor="newPassword" className="block text-sm font-medium text-gray-300 mb-1">
                 Nouveau mot de passe (12 caractères minimum)
               </label>
-              <input
+              <PasswordInput
+                dark
                 id="newPassword"
-                type="password"
                 required
                 autoComplete="new-password"
                 value={change.newPassword}
@@ -225,9 +226,9 @@ export function LoginPage() {
               <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-300 mb-1">
                 Confirmer le nouveau mot de passe
               </label>
-              <input
+              <PasswordInput
+                dark
                 id="confirmPassword"
-                type="password"
                 required
                 autoComplete="new-password"
                 value={change.confirmPassword}
@@ -307,8 +308,8 @@ export function LoginPage() {
                 <label htmlFor="password" className="block text-sm font-medium text-gray-300 mb-1">
                   Mot de passe
                 </label>
-                <input
-                  type="password"
+                <PasswordInput
+                  dark
                   id="password"
                   required
                   value={form.password}

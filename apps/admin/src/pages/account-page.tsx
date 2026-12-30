@@ -4,6 +4,7 @@ import { api } from '@/lib/api';
 import { notify } from '@/lib/toast';
 import { changePasswordSchema } from '@/lib/validations';
 import { useAuthStore } from '@/stores/use-auth-store';
+import { PasswordInput } from '@/components/password-input';
 
 const EMPTY_FORM = { currentPassword: '', newPassword: '', confirmPassword: '' };
 
@@ -59,9 +60,8 @@ export function AccountPage() {
             <label htmlFor={field.name} className="mb-1 block text-sm font-medium">
               {field.label}
             </label>
-            <input
+            <PasswordInput
               id={field.name}
-              type="password"
               required
               autoComplete={field.autoComplete}
               value={form[field.name]}
