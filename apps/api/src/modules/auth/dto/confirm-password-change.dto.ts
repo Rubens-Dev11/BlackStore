@@ -1,6 +1,6 @@
-import { IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import { IsBoolean, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
 import { Transform } from 'class-transformer';
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 /** Fin du changement obligatoire : code reçu par e-mail + nouveau mot de passe. */
 export class ConfirmPasswordChangeDto {
@@ -21,4 +21,10 @@ export class ConfirmPasswordChangeDto {
   @MinLength(12, { message: 'Le nouveau mot de passe doit faire au moins 12 caractères' })
   @MaxLength(72, { message: 'Le nouveau mot de passe doit faire au plus 72 caractères' })
   newPassword!: string;
+
+  @ApiPropertyOptional({ description: 'Rester connecté 30 jours (sinon, jusqu’à la fermeture du navigateur)' })
+  @IsOptional()
+  @Transform(({ obj }) => obj.remember)
+  @IsBoolean({ message: 'Valeur invalide pour « Rester connecté ».' })
+  remember?: boolean;
 }

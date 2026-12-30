@@ -6,10 +6,9 @@ export type AuthRole = 'admin' | 'seller';
 
 interface AuthState {
   accessToken: string | null;
-  refreshToken: string | null;
   role: AuthRole | null;
   _hasHydrated: boolean;
-  setTokens: (accessToken: string, refreshToken: string, role?: AuthRole) => void;
+  setSession: (accessToken: string, role?: AuthRole) => void;
   clearAuth: () => void;
   setHasHydrated: (state: boolean) => void;
 }
@@ -18,17 +17,18 @@ export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
       accessToken: null,
-      refreshToken: null,
       role: null,
       _hasHydrated: false,
       // Sans rôle précisé (renouvellement de session), le rôle en cours est conservé.
-      setTokens: (accessToken, refreshToken, role) =>
-        set((state) => ({ accessToken, refreshToken, role: role ?? state.role ?? 'admin' })),
-      clearAuth: () => set({ accessToken: null, refreshToken: null, role: null }),
+      setSession: (accessToken, role) =>
+        set((state) => ({ accessToken, role: role ?? state.role ?? 'admin' })),
+      clearAuth: () => set({ accessToken: null, role: null }),
       setHasHydrated: (state: boolean) => set({ _hasHydrated: state }),
     }),
     {
       name: 'blackstore-admin-auth',
+      // Le jeton de renouvellement n'est jamais gardé ici : il reste dans un cookie que les scripts ne peuvent pas lire.
+      partialize: ({ accessToken, role }) => ({ accessToken, role }),
       onRehydrateStorage: () => (state) => {
         state?.setHasHydrated(true);
       },

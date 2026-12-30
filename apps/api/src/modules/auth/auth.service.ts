@@ -19,6 +19,7 @@ import { LoginDto } from './dto/login.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { ConfirmPasswordChangeDto } from './dto/confirm-password-change.dto';
 import { passwordStamp } from './password-stamp';
+import { REMEMBER_TTL } from './remember-me';
 
 /** Changement obligatoire du mot de passe : code par e-mail. */
 const CODE_MINUTES = 15;
@@ -78,7 +79,7 @@ export class AuthService {
       data: { lastLogin: new Date() },
     });
 
-    const tokens = this.generateTokens(admin.id, admin.passwordHash);
+    const tokens = this.generateTokens(admin.id, admin.passwordHash, loginDto.remember);
     this.logger.log(`Login réussi pour l'admin: ${admin.email}`);
 
     return tokens;
@@ -86,8 +87,9 @@ export class AuthService {
 
   /**
    * Generate access and refresh tokens, bound to the current password (`pwd`).
+   * `remember` (« Rester connecté ») gives a longer session, renewed each time it is used.
    */
-  generateTokens(adminId: string, passwordHash: string) {
+  generateTokens(adminId: string, passwordHash: string, remember = false) {
     const pwd = passwordStamp(passwordHash);
     const accessToken = this.jwtService.sign(
       { sub: adminId, type: 'access', pwd },
@@ -95,10 +97,10 @@ export class AuthService {
     );
 
     const refreshToken = this.jwtService.sign(
-      { sub: adminId, type: 'refresh', pwd },
+      { sub: adminId, type: 'refresh', pwd, ...(remember && { remember }) },
       {
         secret: this.configService.get<string>('JWT_REFRESH_SECRET'),
-        expiresIn: this.configService.get<string>('JWT_REFRESH_EXPIRES_IN', '7d'),
+        expiresIn: remember ? REMEMBER_TTL : this.configService.get<string>('JWT_REFRESH_EXPIRES_IN', '7d'),
       },
     );
 
@@ -106,7 +108,7 @@ export class AuthService {
   }
 
   /**
-   * Refresh access token using refresh token.
+   * Refresh access token using refresh token. A « Rester connecté » session also gets a new refresh token.
    */
   async refresh(refreshToken: string) {
     try {
@@ -123,13 +125,10 @@ export class AuthService {
         throw new UnauthorizedException('Session expirée');
       }
 
-      const newAccessToken = this.jwtService.sign(
-        { sub: payload.sub, type: 'access', pwd: payload.pwd },
-        { expiresIn: '15m' },
-      );
+      const tokens = this.generateTokens(admin.id, admin.passwordHash, payload.remember === true);
 
       this.logger.log(`Token rafraîchi pour l'admin: ${payload.sub}`);
-      return { accessToken: newAccessToken };
+      return { accessToken: tokens.accessToken, renewedToken: payload.remember === true ? tokens.refreshToken : null };
     } catch (error) {
       this.logger.warn('Tentative de rafraîchissement de token échouée');
       throw new UnauthorizedException('Token invalide ou expiré');
@@ -277,6 +276,6 @@ export class AuthService {
       throw new GoneException(expired);
     }
     this.logger.log(`Mot de passe remplacé après confirmation par e-mail pour l'admin: ${admin.email}`);
-    return this.generateTokens(admin.id, admin.passwordHash);
+    return this.generateTokens(admin.id, admin.passwordHash, dto.remember);
   }
 }

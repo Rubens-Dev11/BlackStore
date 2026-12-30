@@ -3,14 +3,16 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuthStore } from '@/stores/use-auth-store';
 import { sellerAuthRequest, SellerApiError, type SellerTokens } from '@/lib/seller-api';
 import { sellerLoginSchema } from '@/lib/validations';
+import { RememberMe, rememberedChoice, saveRememberChoice } from '@/components/remember-me';
 import { AuthButton, AuthField, AuthNotice, SellerAuthCard } from '@/layouts/seller-auth-card';
 
 export function SellerLoginPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const sessionExpired = searchParams.get('session') === 'expiree';
-  const { accessToken, role, setTokens } = useAuthStore();
+  const { accessToken, role, setSession } = useAuthStore();
   const [form, setForm] = useState({ email: '', password: '' });
+  const [remember, setRemember] = useState(rememberedChoice);
   const [error, setError] = useState<SellerApiError | null>(null);
   const [loading, setLoading] = useState(false);
   const [resent, setResent] = useState(false);
@@ -30,8 +32,9 @@ export function SellerLoginPage() {
 
     setLoading(true);
     try {
-      const tokens = await sellerAuthRequest<SellerTokens>('login', result.data);
-      setTokens(tokens.accessToken, tokens.refreshToken, 'seller');
+      const tokens = await sellerAuthRequest<SellerTokens>('login', { ...result.data, remember });
+      saveRememberChoice(remember);
+      setSession(tokens.accessToken, 'seller');
       navigate('/vendeur', { replace: true });
     } catch (err) {
       setError(err instanceof SellerApiError ? err : new SellerApiError(0, 'Erreur. Réessayez.'));
@@ -72,6 +75,7 @@ export function SellerLoginPage() {
         {sessionExpired && !error && <AuthNotice tone="info">Votre session a expiré : reconnectez-vous pour continuer.</AuthNotice>}
         <AuthField label="E-mail" id="email" type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
         <AuthField label="Mot de passe" id="password" type="password" autoComplete="current-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+        <RememberMe checked={remember} onChange={setRemember} />
         {error && (
           <AuthNotice tone="error">
             {error.message}

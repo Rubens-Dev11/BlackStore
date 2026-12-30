@@ -76,7 +76,6 @@ export function slugify(name: string): string {
 
 export interface SellerTokens {
   accessToken: string;
-  refreshToken: string;
 }
 
 /** Erreur d'une page publique vendeur : message affichable + code éventuel (ex. EMAIL_NOT_VERIFIED). */

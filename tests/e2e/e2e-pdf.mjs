@@ -209,7 +209,7 @@ await wait(1500);
 const buyerMails = await mails(buyer);
 const lockedMails = buyerMails.filter((m) => m.body.includes(orderLocked.token));
 const guideMails = buyerMails.filter((m) => m.body.includes(orderGuide.token));
-check('e-mails du livre protégé : mot de passe rappelé (2 e-mails)', lockedMails.length === 2 && lockedMails.every((m) => m.body.includes(`mot de passe à l'ouverture <strong style="color:#f97316;">${orderLocked.number}</strong>`)), lockedMails.map((m) => m.subject));
+check('e-mails du livre protégé : mot de passe rappelé (2 e-mails)', lockedMails.length === 2 && lockedMails.every((m) => m.body.includes(`mot de passe à l'ouverture <strong style="color:#A88BFF;">${orderLocked.number}</strong>`)), lockedMails.map((m) => m.subject));
 check('e-mails du guide : pas de mot de passe', guideMails.length === 2 && guideMails.every((m) => !m.body.includes('PDF protégé')), guideMails.map((m) => m.subject));
 const brokenMails = buyerMails.filter((m) => m.body.includes(orderBroken.token));
 check('PDF abîmé avec mot de passe coché : rappel quand même (réglage du produit)', brokenMails.length === 2 && brokenMails.every((m) => m.body.includes('PDF protégé')));

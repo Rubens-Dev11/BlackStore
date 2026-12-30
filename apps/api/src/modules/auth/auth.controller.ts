@@ -11,6 +11,7 @@ import { IpThrottlerGuard } from './guards/ip-throttler.guard';
 import { Throttle } from '@nestjs/throttler';
 import { ConfigService } from '@nestjs/config';
 import { Logger } from '@nestjs/common';
+import { refreshCookieLifetime } from './remember-me';
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -22,12 +23,12 @@ export class AuthController {
     private readonly configService: ConfigService,
   ) {}
 
-  private setRefreshCookie(res: Response, refreshToken: string) {
+  private setRefreshCookie(res: Response, refreshToken: string, remember = false) {
     res.cookie('refresh_token', refreshToken, {
       httpOnly: true,
       secure: this.configService.get('NODE_ENV') === 'production',
       sameSite: 'strict',
-      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+      ...refreshCookieLifetime(remember),
     });
   }
 
@@ -45,7 +46,7 @@ export class AuthController {
       return result;
     }
 
-    this.setRefreshCookie(res, result.refreshToken);
+    this.setRefreshCookie(res, result.refreshToken, loginDto.remember);
     this.logger.log(`Login réussi pour l'email: ${loginDto.email}`);
     return { accessToken: result.accessToken, refreshToken: result.refreshToken };
   }
@@ -71,7 +72,7 @@ export class AuthController {
   @ApiResponse({ status: 410, description: 'Code expiré, déjà utilisé ou essais épuisés' })
   async confirmPasswordChange(@Body() dto: ConfirmPasswordChangeDto, @Res({ passthrough: true }) res: Response) {
     const { accessToken, refreshToken } = await this.authService.confirmPasswordChange(dto);
-    this.setRefreshCookie(res, refreshToken);
+    this.setRefreshCookie(res, refreshToken, dto.remember);
     return { accessToken, refreshToken };
   }
 
@@ -85,7 +86,10 @@ export class AuthController {
       throw new UnauthorizedException('Refresh token manquant');
     }
 
-    const { accessToken } = await this.authService.refresh(refreshToken);
+    const { accessToken, renewedToken } = await this.authService.refresh(refreshToken);
+    if (renewedToken) {
+      this.setRefreshCookie(res, renewedToken, true);
+    }
     this.logger.log('Token rafraîchi avec succès');
     return { accessToken };
   }

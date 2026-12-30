@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { AppShell, type ShellAction, type ShellNavItem } from '@/components/app-shell';
 import { useAdminBadges } from '@/lib/admin-badges';
+import { getApiUrl } from '@/lib/env';
 import { useStorefrontUrl } from '@/lib/legal';
 import { useAuthStore } from '@/stores/use-auth-store';
 
@@ -103,7 +104,9 @@ export function AdminLayout() {
       storeLabel="Voir le site"
       user={{ name: 'Administrateur', accountPath: '/compte' }}
       helpUrl={`${storefront}/contact`}
-      onLogout={() => {
+      onLogout={async () => {
+        // Efface aussi le cookie de session côté API ; la déconnexion locale suffit s'il est injoignable.
+        await fetch(`${getApiUrl()}/auth/logout`, { method: 'POST', credentials: 'include' }).catch(() => undefined);
         clearAuth();
         window.location.href = '/login';
       }}

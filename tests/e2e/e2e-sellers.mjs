@@ -81,12 +81,15 @@ r = await call('POST', '/seller/auth/login', { body: { email, password: 'mauvais
 check('mauvais mot de passe refusé (401)', r.status === 401, `${r.status}`);
 r = await call('POST', '/seller/auth/login', { body: { email: 'inconnu@test.local', password } });
 check('e-mail inconnu : même réponse (401)', r.status === 401 && r.json.message === 'E-mail ou mot de passe incorrect', JSON.stringify(r.json));
-r = await call('POST', '/seller/auth/login', { body: { email: email.toUpperCase(), password } });
+r = await call('POST', '/seller/auth/login', { body: { email: email.toUpperCase(), password, remember: true } });
 check('connexion acceptée, e-mail insensible à la casse (200)', r.status === 200 && !!r.json.accessToken, `${r.status}`);
 let access = r.json.accessToken;
 const refreshCookie = r.setCookie.find((c) => c.startsWith('seller_refresh_token='));
 check('cookie de session vendeur httpOnly posé', !!refreshCookie && /HttpOnly/i.test(refreshCookie));
 const cookie = refreshCookie?.split(';')[0];
+check('« Rester connecté » : cookie de 30 jours', /Max-Age=2592000/.test(refreshCookie ?? ''));
+r = await call('POST', '/seller/auth/refresh', { cookie });
+check('renouvellement : les 30 jours repartent', r.status === 200 && !!r.json.accessToken && !r.json.renewedToken && r.setCookie.some((c) => /^seller_refresh_token=.*Max-Age=2592000/.test(c)), JSON.stringify(r.json).slice(0, 80));
 r = await call('GET', '/seller/me', { token: access });
 check('profil lisible (200), statut en attente', r.status === 200 && r.json.status === 'pending', JSON.stringify(r.json));
 check('téléphone normalisé en +237699000001', r.json.phone === '+237699000001', r.json.phone);

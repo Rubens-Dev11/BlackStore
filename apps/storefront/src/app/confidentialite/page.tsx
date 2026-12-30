@@ -192,7 +192,10 @@ export default async function PrivacyPage() {
             les remontrer avant 7 jours) et le code promo que vous avez copié (pour vous le proposer au moment de payer). Les ouvertures de
             popups et les clics sur leurs boutons sont comptés sans rien retenir de vous.
           </li>
-          <li>L'espace vendeur utilise un cookie de session et garde votre connexion dans votre navigateur.</li>
+          <li>
+            L'espace vendeur utilise un cookie de session, effacé à la fermeture du navigateur. Si vous cochez « Rester connecté », il est gardé
+            30 jours après votre dernière visite ; « Se déconnecter » l'efface.
+          </li>
           <li>L'espace client « Mes achats » garde votre session (30 jours) dans la mémoire de votre navigateur ; « Se déconnecter » l'efface.</li>
           <li>Vous pouvez effacer ces informations à tout moment dans les réglages de votre navigateur.</li>
         </ul>

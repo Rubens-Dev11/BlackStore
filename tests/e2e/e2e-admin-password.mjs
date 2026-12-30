@@ -68,9 +68,22 @@ try {
   section('Connexion normale (mot de passe à jour)');
   let r = await login(process.env.BS_ADMIN_PASSWORD);
   const before = r.json;
+  const sessionCookie = r.setCookie;
   check('connexion admin : jetons, cookie de session', r.status === 200 && !!before.accessToken && r.setCookie.includes('refresh_token='), r.status);
-  r = await call('POST', '/auth/login', { body: { email: '  Admin@BlackStore.CM ', password: process.env.BS_ADMIN_PASSWORD } });
+  r = await call('POST', '/auth/login', { body: { email: '  Admin@BlackStore.CM ', password: process.env.BS_ADMIN_PASSWORD, remember: true } });
   check('adresse avec majuscules et espaces acceptée', r.status === 200 && !!r.json.accessToken, r.json);
+  const remembered = r.json.refreshToken;
+  const days = (token) => { const p = JSON.parse(Buffer.from(token.split('.')[1], 'base64url')); return (p.exp - p.iat) / 86400; };
+  check('« Rester connecté » : cookie protégé de 30 jours', /Max-Age=2592000/.test(r.setCookie) && /HttpOnly/i.test(r.setCookie) && /SameSite=Strict/i.test(r.setCookie) && days(remembered) === 30, r.setCookie.replace(/=[^;]{20,}/, '=…'));
+  check('sans la case : cookie effacé à la fermeture du navigateur, 7 jours au plus', !/Max-Age|Expires/i.test(sessionCookie) && days(before.refreshToken) === 7, sessionCookie.replace(/=[^;]{20,}/, '=…'));
+  r = await call('POST', '/auth/refresh', { cookie: `refresh_token=${remembered}` });
+  check('renouvellement : les 30 jours repartent, jeton long jamais dans la réponse', r.status === 200 && !!r.json.accessToken && !r.json.refreshToken && !r.json.renewedToken && /refresh_token=.*Max-Age=2592000/.test(r.setCookie), r.status);
+  r = await call('POST', '/auth/refresh', { cookie: `refresh_token=${before.refreshToken}` });
+  check('renouvellement sans la case : session non prolongée', r.status === 200 && !!r.json.accessToken && !r.setCookie, r.status);
+  r = await call('POST', '/auth/login', { body: { email: ADMIN, password: process.env.BS_ADMIN_PASSWORD, remember: 'false' } });
+  check('valeur invalide pour « Rester connecté » : 400', r.status === 400 && /Rester connecté/.test(msg(r)), msg(r));
+  r = await call('POST', '/auth/logout');
+  check('déconnexion : cookie effacé', r.status === 200 && /refresh_token=;/.test(r.setCookie), r.setCookie);
   r = await call('GET', '/admin/disputes', { token: before.accessToken });
   check('page admin accessible', r.status === 200, r.status);
 
@@ -90,6 +103,8 @@ try {
   check('jeton ouvert avant : refusé (401)', r.status === 401, r.status);
   r = await call('POST', '/auth/refresh', { cookie: `refresh_token=${before.refreshToken}` });
   check('renouvellement de session refusé (401)', r.status === 401, r.status);
+  r = await call('POST', '/auth/refresh', { cookie: `refresh_token=${remembered}` });
+  check('« Rester connecté » : refusé aussi (401)', r.status === 401 && !r.setCookie, r.status);
 
   section('Connexion : code envoyé par e-mail, pas de session');
   const mailsBefore = (await mails()).length;

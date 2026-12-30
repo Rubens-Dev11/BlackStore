@@ -15,6 +15,7 @@ import { createHash, randomBytes } from 'crypto';
 import { PrismaService } from '@/prisma';
 import { EmailService } from '../email/email.service';
 import { passwordStamp } from '../auth/password-stamp';
+import { REMEMBER_TTL } from '../auth/remember-me';
 import { LEGAL_VERSION } from '../legal/legal-version';
 import { securityHoldUntil } from '../payouts/payout-rules';
 import {
@@ -128,7 +129,7 @@ export class SellersService {
 
     await this.prisma.seller.update({ where: { id: seller.id }, data: { lastLogin: new Date() } });
     this.logger.log(`Connexion vendeur : ${seller.email}`);
-    return this.generateTokens(seller);
+    return this.generateTokens(seller, dto.remember);
   }
 
   async refresh(refreshToken: string) {
@@ -149,7 +150,9 @@ export class SellersService {
       throw new UnauthorizedException('Session expirée');
     }
 
-    return { accessToken: this.signAccessToken(seller.id, payload.pwd) };
+    // « Rester connecté » : les 30 jours repartent à chaque utilisation.
+    const tokens = this.generateTokens(seller, payload.remember === true);
+    return { accessToken: tokens.accessToken, renewedToken: payload.remember === true ? tokens.refreshToken : null };
   }
 
   // ── Mot de passe oublié ─────────────────────────────────────────────
@@ -285,13 +288,13 @@ export class SellersService {
     return this.jwtService.sign({ sub: sellerId, type: 'access', role: 'seller', pwd }, { expiresIn: '15m' });
   }
 
-  private generateTokens(seller: Seller) {
+  private generateTokens(seller: Seller, remember = false) {
     const pwd = passwordStamp(seller.passwordHash);
     const refreshToken = this.jwtService.sign(
-      { sub: seller.id, type: 'refresh', role: 'seller', pwd },
+      { sub: seller.id, type: 'refresh', role: 'seller', pwd, ...(remember && { remember }) },
       {
         secret: this.configService.get<string>('JWT_REFRESH_SECRET'),
-        expiresIn: this.configService.get<string>('JWT_REFRESH_EXPIRES_IN', '7d'),
+        expiresIn: remember ? REMEMBER_TTL : this.configService.get<string>('JWT_REFRESH_EXPIRES_IN', '7d'),
       },
     );
     return { accessToken: this.signAccessToken(seller.id, pwd), refreshToken };

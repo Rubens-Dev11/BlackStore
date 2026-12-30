@@ -49,15 +49,8 @@ async function fetchWithRefresh(input: RequestInfo, init?: RequestInit): Promise
     return await performFetch(token);
   } catch (err: any) {
     if (err.status === 401 && token) {
-      const { refreshToken, role } = useAuthStore.getState();
+      const { role } = useAuthStore.getState();
       const loginPath = loginPathFor(role);
-      if (!refreshToken) {
-        // No refresh token, logout
-        useAuthStore.getState().clearAuth();
-        window.location.href = `${loginPath}?${SESSION_EXPIRED_PARAM}`;
-        throw err;
-      }
-
       if (isRefreshing) {
         // Wait for ongoing refresh
         return new Promise<Response>((resolve, reject) => {
@@ -84,10 +77,9 @@ async function fetchWithRefresh(input: RequestInfo, init?: RequestInit): Promise
 
         const data = await refreshResponse.json();
         const newAccessToken = data.accessToken;
-        const newRefreshToken = data.refreshToken ?? refreshToken;
 
-        // Update store with new tokens
-        useAuthStore.getState().setTokens(newAccessToken, newRefreshToken);
+        // Update store with the new token
+        useAuthStore.getState().setSession(newAccessToken);
 
         // Retry original request with new token
         const result = await fetchWithRefresh(input, {

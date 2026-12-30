@@ -5,10 +5,10 @@ import { notify } from '@/lib/toast';
 import { loginSchema, passwordChangeCodeSchema } from '@/lib/validations';
 import { NETWORK_ERROR, responseMessage } from '@/lib/errors';
 import { PasswordInput } from '@/components/password-input';
+import { RememberMe, rememberedChoice, saveRememberChoice } from '@/components/remember-me';
 
 interface LoginResponse {
   accessToken: string;
-  refreshToken: string;
 }
 
 /** Réponse de /auth/login quand le mot de passe doit être remplacé : un code est parti par e-mail. */
@@ -38,8 +38,9 @@ export function LoginPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const sessionExpired = searchParams.get('session') === 'expiree';
-  const { accessToken, role, setTokens } = useAuthStore();
+  const { accessToken, role, setSession } = useAuthStore();
   const [form, setForm] = useState({ email: '', password: '' });
+  const [remember, setRemember] = useState(rememberedChoice);
   const [loading, setLoading] = useState<boolean>(false);
   const [pending, setPending] = useState<PendingChange | null>(null);
   const [change, setChange] = useState(EMPTY_CHANGE);
@@ -78,7 +79,8 @@ export function LoginPage() {
   };
 
   const openSession = (data: LoginResponse, message: string) => {
-    setTokens(data.accessToken, data.refreshToken, 'admin');
+    saveRememberChoice(remember);
+    setSession(data.accessToken, 'admin');
     navigate('/dashboard');
     notify.success(message);
   };
@@ -97,7 +99,7 @@ export function LoginPage() {
       const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, remember }),
         credentials: 'include',
       });
 
@@ -140,7 +142,7 @@ export function LoginPage() {
       const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/password/confirm`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ challenge: pending.challenge, code: values.code, newPassword: values.newPassword }),
+        body: JSON.stringify({ challenge: pending.challenge, code: values.code, newPassword: values.newPassword, remember }),
         credentials: 'include',
       });
 
@@ -299,6 +301,7 @@ export function LoginPage() {
                   type="email"
                   id="email"
                   required
+                  autoComplete="username"
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
                   className={INPUT_CLASS}
@@ -312,11 +315,13 @@ export function LoginPage() {
                   dark
                   id="password"
                   required
+                  autoComplete="current-password"
                   value={form.password}
                   onChange={(e) => setForm({ ...form, password: e.target.value })}
                   className={INPUT_CLASS}
                 />
               </div>
+              <RememberMe checked={remember} onChange={setRemember} />
               <button type="submit" disabled={loading} className={BUTTON_CLASS}>
                 {loading ? 'Connexion...' : 'Se connecter'}
               </button>

@@ -4,6 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import { Throttle } from '@nestjs/throttler';
 import { Request, Response } from 'express';
 import { IpThrottlerGuard } from '../auth/guards/ip-throttler.guard';
+import { refreshCookieLifetime } from '../auth/remember-me';
 import { SellersService } from './sellers.service';
 import { SellerPinService } from './seller-pin.service';
 import {
@@ -17,7 +18,6 @@ import {
 
 // Distinct du cookie administrateur, pour qu'une session vendeur n'écrase pas l'autre.
 const REFRESH_COOKIE = 'seller_refresh_token';
-const REFRESH_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 @ApiTags('Vendeurs — connexion')
 @Controller('seller/auth')
@@ -71,19 +71,23 @@ export class SellerAuthController {
   @ApiResponse({ status: 403, description: 'E-mail non confirmé ou compte suspendu (champ code)' })
   async login(@Body() dto: LoginSellerDto, @Res({ passthrough: true }) res: Response) {
     const tokens = await this.sellersService.login(dto);
-    res.cookie(REFRESH_COOKIE, tokens.refreshToken, { ...this.cookieOptions(), maxAge: REFRESH_MAX_AGE_MS });
+    res.cookie(REFRESH_COOKIE, tokens.refreshToken, { ...this.cookieOptions(), ...refreshCookieLifetime(dto.remember ?? false) });
     return tokens;
   }
 
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: "Renouvellement du jeton d'accès (cookie de session vendeur)" })
-  refresh(@Req() req: Request) {
+  async refresh(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const refreshToken = req.cookies?.[REFRESH_COOKIE];
     if (!refreshToken) {
       throw new UnauthorizedException('Session expirée');
     }
-    return this.sellersService.refresh(refreshToken);
+    const { accessToken, renewedToken } = await this.sellersService.refresh(refreshToken);
+    if (renewedToken) {
+      res.cookie(REFRESH_COOKIE, renewedToken, { ...this.cookieOptions(), ...refreshCookieLifetime(true) });
+    }
+    return { accessToken };
   }
 
   @Post('logout')

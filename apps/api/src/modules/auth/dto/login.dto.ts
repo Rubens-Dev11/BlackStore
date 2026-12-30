@@ -1,6 +1,6 @@
-import { IsEmail, IsString, MinLength } from 'class-validator';
+import { IsBoolean, IsEmail, IsOptional, IsString, MinLength } from 'class-validator';
 import { Transform } from 'class-transformer';
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class LoginDto {
   @ApiProperty({ example: 'admin@blackstore.cm' })
@@ -12,4 +12,10 @@ export class LoginDto {
   @IsString()
   @MinLength(6, { message: 'Le mot de passe doit faire au moins 6 caractères' })
   password!: string;
+
+  @ApiPropertyOptional({ description: 'Rester connecté 30 jours (sinon, jusqu’à la fermeture du navigateur)' })
+  @IsOptional()
+  @Transform(({ obj }) => obj.remember)
+  @IsBoolean({ message: 'Valeur invalide pour « Rester connecté ».' })
+  remember?: boolean;
 }

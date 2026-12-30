@@ -1,6 +1,6 @@
 import { Transform } from 'class-transformer';
-import { Equals, IsEmail, IsHexadecimal, IsString, Length, Matches, MaxLength, MinLength } from 'class-validator';
-import { ApiProperty } from '@nestjs/swagger';
+import { Equals, IsBoolean, IsEmail, IsHexadecimal, IsOptional, IsString, Length, Matches, MaxLength, MinLength } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   NormalizeEmail,
   SELLER_PASSWORD_MESSAGE,
@@ -61,6 +61,12 @@ export class LoginSellerDto {
   @MinLength(1, { message: 'Mot de passe requis' })
   @MaxLength(72)
   password!: string;
+
+  @ApiPropertyOptional({ description: 'Rester connecté 30 jours (sinon, jusqu’à la fermeture du navigateur)' })
+  @IsOptional()
+  @Transform(({ obj }) => obj.remember)
+  @IsBoolean({ message: 'Valeur invalide pour « Rester connecté ».' })
+  remember?: boolean;
 }
 
 export class SellerEmailDto {
