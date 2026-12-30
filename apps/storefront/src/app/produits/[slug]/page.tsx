@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const description =
       product.seoDescription ||
       product.shortDescription ||
-      `Téléchargez ${product.name} sur BlackStore.`;
+      `Téléchargez ${product.name} sur Kit Studio.`;
 
     return {
       title,

@@ -68,9 +68,9 @@ export class AdminAutomationsController {
   constructor(private readonly automations: AutomationsService) {}
 
   @Get()
-  @ApiOperation({ summary: 'E-mails automatiques de BlackStore (clients des produits vendus par BlackStore)' })
+  @ApiOperation({ summary: 'E-mails automatiques de Kit Studio (clients des produits vendus par Kit Studio)' })
   async list() {
-    return { owner: 'BlackStore', hasStore: true, ...(await this.automations.list(null)) };
+    return { owner: 'Kit Studio', hasStore: true, ...(await this.automations.list(null)) };
   }
 
   @Get('vendeurs')
@@ -86,19 +86,19 @@ export class AdminAutomationsController {
   }
 
   @Post()
-  @ApiOperation({ summary: 'Créer un e-mail automatique de BlackStore' })
+  @ApiOperation({ summary: 'Créer un e-mail automatique de Kit Studio' })
   create(@Body() dto: CreateAutomationDto) {
     return this.automations.create(null, dto);
   }
 
   @Patch(':id')
-  @ApiOperation({ summary: 'Modifier, mettre en pause ou réactiver un e-mail automatique de BlackStore' })
+  @ApiOperation({ summary: 'Modifier, mettre en pause ou réactiver un e-mail automatique de Kit Studio' })
   update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateAutomationDto) {
     return this.automations.update(null, id, dto);
   }
 
   @Delete(':id')
-  @ApiOperation({ summary: 'Supprimer un e-mail automatique de BlackStore' })
+  @ApiOperation({ summary: 'Supprimer un e-mail automatique de Kit Studio' })
   remove(@Param('id', ParseUUIDPipe) id: string) {
     return this.automations.remove(null, id);
   }

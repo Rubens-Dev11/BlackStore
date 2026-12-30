@@ -26,7 +26,7 @@ function StarRating({ rating }: { rating: number }) {
   return (
     <span className="flex gap-0.5">
       {[1, 2, 3, 4, 5].map((n) => (
-        <span key={n} className={n <= rating ? 'text-orange-400' : 'text-gray-300'}>
+        <span key={n} className={n <= rating ? 'text-brand-400' : 'text-gray-300'}>
           ★
         </span>
       ))}
@@ -88,7 +88,7 @@ export function ReviewsPage() {
     <div className="p-6">
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-bold">Modération des avis</h1>
-        <span className="rounded-full bg-orange-100 px-3 py-1 text-sm font-medium text-orange-700 dark:bg-orange-900 dark:text-orange-200">
+        <span className="rounded-full bg-brand-100 px-3 py-1 text-sm font-medium text-brand-700 dark:bg-brand-900 dark:text-brand-200">
           {pending.length} en attente
         </span>
       </div>
@@ -104,7 +104,7 @@ export function ReviewsPage() {
           {/* Avis en attente */}
           {pending.length > 0 && (
             <section>
-              <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-orange-600">
+              <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-brand-600">
                 En attente d'approbation ({pending.length})
               </h2>
               <div className="space-y-3">
@@ -165,7 +165,7 @@ function ReviewCard({ review, onApprove, onDelete, isPendingApprove, isPendingDe
       className={`rounded-lg border p-4 ${
         review.isApproved
           ? 'bg-card'
-          : 'border-orange-200 bg-orange-50 dark:border-orange-800 dark:bg-orange-950/30'
+          : 'border-brand-200 bg-brand-50 dark:border-brand-800 dark:bg-brand-950/30'
       }`}
     >
       <div className="flex items-start justify-between gap-4">

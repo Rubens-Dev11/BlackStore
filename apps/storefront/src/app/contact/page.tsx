@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Contact',
-  description: 'Une question sur une commande, un remboursement ou vos données ? Écrivez à l’équipe BlackStore.',
+  description: 'Une question sur une commande, un remboursement ou vos données ? Écrivez à l’équipe Kit Studio.',
 };
 
 interface Props {
@@ -31,12 +31,12 @@ export default async function ContactPage({ searchParams }: Props) {
       {(info.contact.email || whatsapp) && (
         <div className="flex flex-wrap gap-3">
           {info.contact.email && (
-            <a href={`mailto:${info.contact.email}`} className="inline-flex items-center gap-2 rounded-lg border border-zinc-800 px-3 py-2 text-zinc-300 hover:border-orange-500 hover:text-white">
+            <a href={`mailto:${info.contact.email}`} className="inline-flex items-center gap-2 rounded-lg border border-zinc-800 px-3 py-2 text-zinc-300 hover:border-brand-500 hover:text-white">
               <Mail className="h-4 w-4" /> {info.contact.email}
             </a>
           )}
           {whatsapp && (
-            <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-zinc-800 px-3 py-2 text-zinc-300 hover:border-orange-500 hover:text-white">
+            <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-zinc-800 px-3 py-2 text-zinc-300 hover:border-brand-500 hover:text-white">
               <MessageCircle className="h-4 w-4" /> WhatsApp
             </a>
           )}

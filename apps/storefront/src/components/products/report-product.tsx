@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { REPORT_REASONS, submitReport, type ReportReason } from '@/lib/api/reports';
 
 const FIELD_CLASS =
-  'w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-sm text-white outline-none focus:border-orange-500';
+  'w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-sm text-white outline-none focus:border-brand-500';
 
 /** Lien discret « Signaler ce produit », qui déplie un petit formulaire. */
 export function ReportProduct({ productId }: { productId: string }) {
@@ -20,7 +20,7 @@ export function ReportProduct({ productId }: { productId: string }) {
   if (sent) {
     return (
       <p className="text-sm text-zinc-400">
-        Merci : votre signalement a été transmis à l&apos;équipe BlackStore, qui va examiner ce produit.
+        Merci : votre signalement a été transmis à l&apos;équipe Kit Studio, qui va examiner ce produit.
       </p>
     );
   }
@@ -77,7 +77,7 @@ export function ReportProduct({ productId }: { productId: string }) {
               value={r.value}
               checked={reason === r.value}
               onChange={() => setReason(r.value)}
-              className="mt-0.5 accent-orange-500"
+              className="mt-0.5 accent-brand-500"
             />
             {r.label}
           </label>
@@ -103,7 +103,7 @@ export function ReportProduct({ productId }: { productId: string }) {
         <button
           type="submit"
           disabled={sending}
-          className="rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-orange-600 disabled:opacity-50"
+          className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-600 disabled:opacity-50"
         >
           {sending ? 'Envoi...' : 'Envoyer le signalement'}
         </button>

@@ -62,7 +62,7 @@ const TrackingContext = createContext<TrackingApi>({ setPage: () => {}, clearPag
 export const useTracking = () => useContext(TrackingContext);
 
 /**
- * Pixels publicitaires de BlackStore et des vendeurs. Rien n'est chargé avant l'accord du visiteur ; un pixel
+ * Pixels publicitaires de Kit Studio et des vendeurs. Rien n'est chargé avant l'accord du visiteur ; un pixel
  * de vendeur ne sert que sur sa page boutique, ses fiches produit et ses commandes, et ne reçoit que ses ventes.
  */
 export function TrackingProvider({ children }: { children: React.ReactNode }) {
@@ -120,7 +120,7 @@ export function TrackingProvider({ children }: { children: React.ReactNode }) {
       const platform = loadPixels(config.platform);
       const sellers = config.sellers.map((seller) => {
         const targets = loadPixels(seller);
-        // Un pixel déjà présent pour BlackStore ne reçoit pas l'événement deux fois.
+        // Un pixel déjà présent pour Kit Studio ne reçoit pas l'événement deux fois.
         return {
           productIds: seller.productIds,
           targets: {

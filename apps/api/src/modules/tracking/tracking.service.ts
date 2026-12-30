@@ -27,7 +27,7 @@ const STORE_WITH_PIXELS_WHERE = {
 } satisfies Prisma.StoreWhereInput;
 
 /**
- * Pixels publicitaires : ceux de BlackStore (toutes les pages de la boutique) et ceux des vendeurs (leur
+ * Pixels publicitaires : ceux de Kit Studio (toutes les pages de la boutique) et ceux des vendeurs (leur
  * page boutique, leurs fiches produit et leurs ventes seulement). La boutique les charge après l'accord du
  * visiteur ; ce service dit seulement lesquels concernent la page affichée.
  */
@@ -62,7 +62,7 @@ export class TrackingService {
     const active = Object.entries(TrackingService.platformView(settings))
       .filter(([, value]) => value)
       .map(([key]) => key);
-    this.logger.log(`Pixels de BlackStore mis à jour : ${active.join(', ') || 'aucun'}`);
+    this.logger.log(`Pixels de Kit Studio mis à jour : ${active.join(', ') || 'aucun'}`);
     return TrackingService.platformView(settings);
   }
 

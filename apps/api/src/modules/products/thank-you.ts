@@ -58,7 +58,7 @@ export function assertThankYouButton(label: string | null | undefined, url: stri
 }
 
 export interface ThankYouView {
-  /** Boutique qui parle à l'acheteur (BlackStore pour ses propres produits). */
+  /** Boutique qui parle à l'acheteur (Kit Studio pour ses propres produits). */
   from: string;
   message: string | null;
   button: { label: string; url: string } | null;
@@ -69,7 +69,7 @@ export function thankYouOf(product: ThankYouFields & { store?: { name: string } 
   const button =
     product.thankYouButtonLabel && product.thankYouButtonUrl ? { label: product.thankYouButtonLabel, url: product.thankYouButtonUrl } : null;
   if (!product.thankYouMessage && !button) return null;
-  return { from: product.store?.name ?? 'BlackStore', message: product.thankYouMessage, button };
+  return { from: product.store?.name ?? 'Kit Studio', message: product.thankYouMessage, button };
 }
 
 /** Montrée pour un achat payé, pas pour un achat remboursé (litige accordé ou remboursement envoyé). */

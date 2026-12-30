@@ -2,7 +2,7 @@ import { Prisma } from '@prisma/client';
 
 /**
  * Produits visibles et achetables sur le site : actifs, validés, et vendus soit
- * par BlackStore, soit par un vendeur validé dont le fichier a passé l'antivirus.
+ * par Kit Studio, soit par un vendeur validé dont le fichier a passé l'antivirus.
  * Un vendeur suspendu voit donc tous ses produits disparaître du site.
  */
 export const PUBLIC_PRODUCT_WHERE = {

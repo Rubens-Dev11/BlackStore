@@ -55,7 +55,7 @@ export const STATE_LABELS: Record<PromotionState, { label: string; tone: keyof t
   scheduled: { label: 'Programmée', tone: 'blue' },
   ended: { label: 'Terminée', tone: 'gray' },
   paused: { label: 'En pause', tone: 'gray' },
-  removed: { label: 'Retirée par BlackStore', tone: 'red' },
+  removed: { label: 'Retirée par Kit Studio', tone: 'red' },
 };
 
 const MESSAGE_MAX = 160;
@@ -82,7 +82,7 @@ const EMPTY_FORM: FormState = {
   buttonLabel: '',
   productId: '',
   promoCodeId: '',
-  color: 'orange',
+  color: 'violet',
   delaySeconds: '5',
   startsOn: '',
   endsOn: '',
@@ -133,7 +133,7 @@ function Preview({ form, codeLabel, linkLabel }: { form: FormState; codeLabel: s
         <p className="text-lg font-bold text-white">{form.title.trim() || 'Offre spéciale'}</p>
         <p className="whitespace-pre-line text-sm text-zinc-300">{message}</p>
         {codeLabel && (
-          <span className="inline-flex rounded-lg border border-dashed border-orange-500/60 bg-orange-500/10 px-2.5 py-1 font-mono text-sm font-semibold text-orange-200">
+          <span className="inline-flex rounded-lg border border-dashed border-brand-500/60 bg-brand-500/10 px-2.5 py-1 font-mono text-sm font-semibold text-brand-200">
             {codeLabel}
           </span>
         )}
@@ -149,7 +149,7 @@ function Preview({ form, codeLabel, linkLabel }: { form: FormState; codeLabel: s
 }
 
 /**
- * Bannières et popups, partagées par l'espace vendeur (sa boutique) et l'admin (BlackStore).
+ * Bannières et popups, partagées par l'espace vendeur (sa boutique) et l'admin (Kit Studio).
  * `where` explique où elles s'affichent ; `fallbackLink` dit où mène le bouton sans produit choisi.
  */
 export function PromotionsManager({

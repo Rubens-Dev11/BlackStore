@@ -114,10 +114,10 @@ const other = await makeSeller('autre');
 const p1 = await publish(awa, `Formation vidéo ${run}`, 3000);
 const p2 = await publish(awa, `Modèles Canva ${run}`, 1500);
 const free = await publish(awa, `Guide gratuit ${run}`, 0);
-const bs = (await call('POST', '/products', { token: adminToken, body: { name: `Logiciel BlackStore ${run}`, description: 'Produit vendu par BlackStore.', price: 2000, categoryId } })).json;
+const bs = (await call('POST', '/products', { token: adminToken, body: { name: `Logiciel Kit Studio ${run}`, description: 'Produit vendu par Kit Studio.', price: 2000, categoryId } })).json;
 await call('POST', `/products/${bs.id}/upload`, { token: adminToken, form: fileForm('file', 'setup.zip', 'PK-zip', 'application/zip') });
 await call('PATCH', `/products/${bs.id}`, { token: adminToken, body: { isActive: true } });
-check('vendeurs, produits payants, gratuit et produit BlackStore prêts', !!p1.id && !!p2.id && !!free.id && !!bs.id);
+check('vendeurs, produits payants, gratuit et produit Kit Studio prêts', !!p1.id && !!p2.id && !!free.id && !!bs.id);
 
 const orderA = await buy([{ productId: p1.id, quantity: 1 }]);
 const orderB = await buy([{ productId: p1.id, quantity: 1 }, { productId: p2.id, quantity: 1 }]);
@@ -287,10 +287,10 @@ await wait(1200);
 const resent = (await mails(buyer)).find((m) => m.subject.includes('liens de téléchargement') && m.body.includes(tokenOf(itemB2)));
 check('« Renvoyer les liens » : seulement l’article gardé', (r.status === 200 || r.status === 201) && !!resent && !resent.body.includes(tokenOf(itemB1)), [r.status, !!resent]);
 
-section('Produit vendu par BlackStore');
+section('Produit vendu par Kit Studio');
 r = await ask(orderD.orderNumber, itemD, { ip: '10.71.3.3', reason: 'not_as_described', description: 'Le logiciel est en anglais alors que la fiche le dit en français.' });
 const refD = r.json.reference;
-check('produit BlackStore : le client sait que BlackStore décide seul', r.json.withSeller === false, r.json);
+check('produit Kit Studio : le client sait que Kit Studio décide seul', r.json.withSeller === false, r.json);
 check('pas de vendeur : directement à la décision de l’admin', sql(`select status || '|' || coalesce(seller_deadline::text, 'aucun') from disputes where reference = '${refD}'`) === 'review|aucun');
 r = await call('GET', '/admin/disputes', { token: adminToken });
 check('dans « À traiter », sans vendeur', r.json.find((d) => d.reference === refD)?.seller === null, r.json.find((d) => d.reference === refD));

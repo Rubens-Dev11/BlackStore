@@ -39,7 +39,7 @@ export class AdminStatsController {
   constructor(private readonly stats: SellerStatsService) {}
 
   @Get('sellers')
-  @ApiOperation({ summary: 'Classement des boutiques (vues, ventes, chiffre d’affaires, commission), avec BlackStore' })
+  @ApiOperation({ summary: 'Classement des boutiques (vues, ventes, chiffre d’affaires, commission), avec Kit Studio' })
   @ApiQuery({ name: 'period', required: false, enum: PERIODS })
   ranking(@Query('period') period?: string) {
     return this.stats.ranking(period);

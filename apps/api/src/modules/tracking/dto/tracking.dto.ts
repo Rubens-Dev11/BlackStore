@@ -3,7 +3,7 @@ import { Transform } from 'class-transformer';
 import { ArrayMaxSize, IsArray, IsOptional, IsUUID, Matches } from 'class-validator';
 import { TrackingIdProperty } from '../tracking-ids';
 
-/** Outils de mesure de BlackStore (admin) ; un champ vide retire l'outil, un champ absent le garde. */
+/** Outils de mesure de Kit Studio (admin) ; un champ vide retire l'outil, un champ absent le garde. */
 export class UpdatePlatformTrackingDto {
   @TrackingIdProperty('metaPixelId')
   metaPixelId?: string | null;

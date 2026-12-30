@@ -11,11 +11,11 @@ export function SellerAutomationsPage() {
         <>
           <p>
             Écrivez automatiquement à vos clients : un message un temps après leur achat (remerciements, conseils, une offre), ou un rappel
-            quand une commande de vos produits n'a pas été payée. BlackStore envoie l'e-mail à votre place, au nom de votre boutique.
+            quand une commande de vos produits n'a pas été payée. Kit Studio envoie l'e-mail à votre place, au nom de votre boutique.
           </p>
           <p>
-            Chaque e-mail contient un lien de désinscription. Pas de promesse trompeuse ni de demande de paiement en dehors de BlackStore :
-            BlackStore peut retirer un e-mail contraire aux conditions des vendeurs.
+            Chaque e-mail contient un lien de désinscription. Pas de promesse trompeuse ni de demande de paiement en dehors de Kit Studio :
+            Kit Studio peut retirer un e-mail contraire aux conditions des vendeurs.
           </p>
         </>
       }

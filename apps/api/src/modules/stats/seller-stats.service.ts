@@ -272,7 +272,7 @@ export class SellerStatsService {
   // Classement des vendeurs (admin)
   // ─────────────────────────────────────────────
 
-  /** Une ligne par boutique, plus une ligne pour les produits de BlackStore. */
+  /** Une ligne par boutique, plus une ligne pour les produits de Kit Studio. */
   async ranking(rawPeriod?: string) {
     const period = parsePeriod(rawPeriod);
     const rows = await this.prisma.$queryRaw<
@@ -339,7 +339,7 @@ export class SellerStatsService {
       sellerId: row.seller_id,
       sellerName: row.seller_id ? `${row.first_name} ${row.last_name}` : null,
       sellerStatus: row.status,
-      storeName: row.store_name ?? 'BlackStore',
+      storeName: row.store_name ?? 'Kit Studio',
       storeSlug: row.store_slug,
       products: row.products,
       views: row.views,

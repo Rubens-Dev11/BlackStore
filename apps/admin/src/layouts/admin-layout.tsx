@@ -95,7 +95,7 @@ export function AdminLayout() {
 
   return (
     <AppShell
-      brand={{ name: 'BlackStore', caption: 'Administration' }}
+      brand={{ name: 'Kit Studio', caption: 'Administration', logoUrl: '/logo.svg' }}
       nav={nav}
       homePath="/dashboard"
       createActions={CREATE_ACTIONS}

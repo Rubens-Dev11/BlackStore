@@ -34,8 +34,8 @@ function SellerAutomations() {
       <div>
         <h2 className="text-lg font-semibold">Chez les vendeurs</h2>
         <p className="text-sm text-muted-foreground">
-          Les 200 plus récents. Retirez ceux qui sont trompeurs ou contraires aux conditions des vendeurs (paiement en dehors de BlackStore,
-          contenu interdit) : ils ne partent plus et le vendeur voit « Retiré par BlackStore ».
+          Les 200 plus récents. Retirez ceux qui sont trompeurs ou contraires aux conditions des vendeurs (paiement en dehors de Kit Studio,
+          contenu interdit) : ils ne partent plus et le vendeur voit « Retiré par Kit Studio ».
         </p>
       </div>
       {isLoading && <p className="text-sm text-muted-foreground">Chargement...</p>}
@@ -82,7 +82,7 @@ function SellerAutomations() {
   );
 }
 
-/** E-mails automatiques de BlackStore, et contrôle de ceux des vendeurs. */
+/** E-mails automatiques de Kit Studio, et contrôle de ceux des vendeurs. */
 export function AutomationsPage() {
   return (
     <div className="space-y-10">
@@ -90,7 +90,7 @@ export function AutomationsPage() {
         basePath="/admin/automations"
         intro={
           <p>
-            Ceux de BlackStore partent aux clients des produits vendus par BlackStore (les vendeurs ont les leurs) : un message après un achat,
+            Ceux de Kit Studio partent aux clients des produits vendus par Kit Studio (les vendeurs ont les leurs) : un message après un achat,
             ou un rappel quand une commande n'a pas été payée. Chaque e-mail contient un lien de désinscription.
           </p>
         }

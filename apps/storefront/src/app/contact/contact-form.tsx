@@ -5,7 +5,7 @@ import { CheckCircle2, Loader2, Send } from 'lucide-react';
 import { CONTACT_TOPICS, sendContactMessage, type ContactMessage, type ContactTopic } from '@/lib/api/contact';
 
 const FIELD =
-  'w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2.5 text-white placeholder-zinc-500 outline-none transition-colors focus:border-orange-500';
+  'w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2.5 text-white placeholder-zinc-500 outline-none transition-colors focus:border-brand-500';
 
 interface Props {
   initialTopic: ContactTopic;
@@ -67,11 +67,11 @@ export function ContactForm({ initialTopic, initialOrderNumber }: Props) {
           ))}
         </select>
         {form.topic === 'refund' && (
-          <p className="mt-2 rounded-lg border border-orange-900/60 bg-orange-950/30 px-3 py-2 text-sm text-orange-200">
+          <p className="mt-2 rounded-lg border border-brand-900/60 bg-brand-950/30 px-3 py-2 text-sm text-brand-200">
             Pour demander le remboursement d'un produit acheté, utilisez le{' '}
             <Link
               href={`/remboursements/demande${/^BS-\d{4}-\d{5}$/i.test(form.orderNumber) ? `?commande=${form.orderNumber.toUpperCase()}` : ''}`}
-              className="font-semibold text-orange-400 hover:underline"
+              className="font-semibold text-brand-400 hover:underline"
             >
               formulaire de remboursement
             </Link>{' '}
@@ -109,14 +109,14 @@ export function ContactForm({ initialTopic, initialOrderNumber }: Props) {
       <button
         type="submit"
         disabled={sending}
-        className="flex w-full items-center justify-center gap-2 rounded-lg bg-orange-500 px-6 py-3 font-semibold text-white transition-colors hover:bg-orange-600 disabled:opacity-60 sm:w-auto"
+        className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand-500 px-6 py-3 font-semibold text-white transition-colors hover:bg-brand-600 disabled:opacity-60 sm:w-auto"
       >
         {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
         {sending ? 'Envoi…' : 'Envoyer'}
       </button>
       <p className="text-xs text-zinc-500">
         Vos informations servent seulement à répondre à votre demande (voir la{' '}
-        <Link href="/confidentialite" className="text-orange-400 hover:underline">politique de confidentialité</Link>).
+        <Link href="/confidentialite" className="text-brand-400 hover:underline">politique de confidentialité</Link>).
       </p>
     </form>
   );

@@ -32,7 +32,7 @@ import { CreateIntegrationDto, UpdateIntegrationDto } from './dto/integration.dt
 
 export const INTEGRATIONS_QUEUE = 'integrations';
 
-/** Propriétaire : une boutique (son id) ou BlackStore (null). */
+/** Propriétaire : une boutique (son id) ou Kit Studio (null). */
 export type Owner = string | null;
 
 /** Commande chargée avec ce qu'il faut pour décrire une vente. */
@@ -270,7 +270,7 @@ export class IntegrationsService {
   async update(owner: Owner, id: string, dto: UpdateIntegrationDto) {
     const integration = await this.owned(owner, id);
     if (dto.isActive === true && integration.disabledByAdmin) {
-      throw new ConflictException('Cette intégration a été retirée par BlackStore : elle ne peut pas être réactivée.');
+      throw new ConflictException('Cette intégration a été retirée par Kit Studio : elle ne peut pas être réactivée.');
     }
     const data: Prisma.IntegrationUpdateInput = {};
     if (dto.name !== undefined) data.name = dto.name.trim() || integration.name;
@@ -456,7 +456,7 @@ export class IntegrationsService {
   private storeInfo(store: { name: string; slug: string } | null) {
     return store
       ? { name: store.name, slug: store.slug, url: `${this.storefrontUrl}/boutique/${store.slug}` }
-      : { name: 'BlackStore', slug: null, url: this.storefrontUrl };
+      : { name: 'Kit Studio', slug: null, url: this.storefrontUrl };
   }
 
   /** La vente vue par un propriétaire : seulement ses articles ; le client seulement s'il a accepté. */
@@ -588,7 +588,7 @@ export class IntegrationsService {
     });
   }
 
-  /** Vente payée : chaque boutique de la commande (et BlackStore) reçoit sa part. Ne lève jamais d'erreur. */
+  /** Vente payée : chaque boutique de la commande (et Kit Studio) reçoit sa part. Ne lève jamais d'erreur. */
   async saleCompleted(orderId: string): Promise<void> {
     try {
       const order = await this.prisma.order.findUnique({ where: { id: orderId }, include: SALE_INCLUDE });

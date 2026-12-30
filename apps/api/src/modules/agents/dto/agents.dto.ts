@@ -5,7 +5,7 @@ import { SELLER_STEPS, SellerStep } from '../agent-rules';
 
 const trimmed = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 
-/** Produit de BlackStore préparé par l'agent « Forge » : textes bruts (jamais de HTML). */
+/** Produit de Kit Studio préparé par l'agent « Forge » : textes bruts (jamais de HTML). */
 export class CreateAgentProductDto {
   @ApiProperty()
   @Transform(trimmed)

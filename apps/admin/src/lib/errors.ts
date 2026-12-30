@@ -4,7 +4,7 @@
  */
 
 export const NETWORK_ERROR = 'Serveur injoignable. Vérifiez votre connexion internet, puis réessayez.';
-export const MAINTENANCE_ERROR = 'BlackStore est en cours de mise à jour. Réessayez dans une minute.';
+export const MAINTENANCE_ERROR = 'Kit Studio est en cours de mise à jour. Réessayez dans une minute.';
 export const SERVER_ERROR = 'Erreur serveur. Réessayez.';
 
 const STATUS_MESSAGES: Record<number, string> = {

@@ -56,14 +56,14 @@ export function ReviewForm({ productId, onSuccess }: Props) {
         {/* Email */}
         <div>
           <label className="mb-1.5 block text-sm font-medium text-zinc-400">
-            Email de commande <span className="text-orange-500">*</span>
+            Email de commande <span className="text-brand-400">*</span>
           </label>
           <input
             type="email"
             value={form.buyerEmail}
             onChange={(e) => setForm({ ...form, buyerEmail: e.target.value })}
             placeholder="votre@email.com"
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-white outline-none transition-focus focus:border-orange-500"
+            className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-white outline-none transition-focus focus:border-brand-500"
           />
           {errors.buyerEmail && (
             <p className="mt-1 text-xs text-red-500">{errors.buyerEmail}</p>
@@ -76,7 +76,7 @@ export function ReviewForm({ productId, onSuccess }: Props) {
         {/* Note */}
         <div>
           <label className="mb-1.5 block text-sm font-medium text-zinc-400">
-            Note <span className="text-orange-500">*</span>
+            Note <span className="text-brand-400">*</span>
           </label>
           <div className="flex gap-1">
             {[1, 2, 3, 4, 5].map((star) => (
@@ -91,7 +91,7 @@ export function ReviewForm({ productId, onSuccess }: Props) {
                 <Star
                   className={`h-6 w-6 ${
                     star <= (hoverRating || form.rating)
-                      ? 'fill-orange-400 text-orange-400'
+                      ? 'fill-brand-400 text-brand-400'
                       : 'text-zinc-600'
                   }`}
                 />
@@ -113,7 +113,7 @@ export function ReviewForm({ productId, onSuccess }: Props) {
             value={form.comment}
             onChange={(e) => setForm({ ...form, comment: e.target.value })}
             placeholder="Partagez votre expérience avec ce produit..."
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-white outline-none transition-focus focus:border-orange-500"
+            className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-white outline-none transition-focus focus:border-brand-500"
           />
           {errors.comment && (
             <p className="mt-1 text-xs text-red-500">{errors.comment}</p>
@@ -123,7 +123,7 @@ export function ReviewForm({ productId, onSuccess }: Props) {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full rounded-lg bg-orange-500 py-3 font-semibold text-white transition-all hover:bg-orange-600 disabled:opacity-50"
+          className="w-full rounded-lg bg-brand-500 py-3 font-semibold text-white transition-all hover:bg-brand-600 disabled:opacity-50"
         >
           {isSubmitting ? 'Envoi...' : 'Publier mon avis'}
         </button>

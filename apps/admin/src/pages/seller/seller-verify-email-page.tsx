@@ -55,7 +55,7 @@ export function SellerVerifyEmailPage() {
           </AuthNotice>
           <Link
             to="/vendeur/connexion"
-            className="block w-full py-2 px-4 bg-orange-600 hover:bg-orange-700 text-white text-center font-semibold rounded-md"
+            className="block w-full py-2 px-4 bg-brand-600 hover:bg-brand-700 text-white text-center font-semibold rounded-md"
           >
             Se connecter
           </Link>
@@ -68,7 +68,7 @@ export function SellerVerifyEmailPage() {
     <SellerAuthCard
       title="Lien invalide ou expiré"
       subtitle="Ce lien a déjà servi ou n'est plus valable. Demandez-en un nouveau :"
-      footer={<Link to="/vendeur/connexion" className="text-orange-400 hover:underline">Aller à la connexion</Link>}
+      footer={<Link to="/vendeur/connexion" className="text-brand-400 hover:underline">Aller à la connexion</Link>}
     >
       <form onSubmit={resend} className="space-y-4" noValidate>
         <AuthField label="Votre e-mail" id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />

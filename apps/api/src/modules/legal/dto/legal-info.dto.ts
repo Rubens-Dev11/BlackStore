@@ -4,7 +4,7 @@ import { EmptyToNull, SELLER_PHONE_PATTERN } from '../../sellers/dto/seller-fiel
 
 /** Identité de l'éditeur et contact ; un champ vide efface la valeur, un champ absent la garde. */
 export class UpdateLegalInfoDto {
-  @ApiPropertyOptional({ example: 'Jean Mbarga', description: 'Nom de la personne ou de la société qui exploite BlackStore' })
+  @ApiPropertyOptional({ example: 'Jean Mbarga', description: 'Nom de la personne ou de la société qui exploite Kit Studio' })
   @IsOptional()
   @EmptyToNull()
   @IsString()

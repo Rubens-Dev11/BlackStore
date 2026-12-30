@@ -18,12 +18,12 @@ import {
 } from '@/lib/api/client';
 
 const FIELD =
-  'w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2.5 text-white placeholder-zinc-500 outline-none transition-colors focus:border-orange-500';
+  'w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2.5 text-white placeholder-zinc-500 outline-none transition-colors focus:border-brand-500';
 const BUTTON =
-  'inline-flex items-center justify-center gap-2 rounded-lg bg-orange-500 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-orange-600 disabled:opacity-60';
+  'inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-600 disabled:opacity-60';
 const SECONDARY =
   'inline-flex items-center justify-center gap-2 rounded-lg border border-zinc-700 px-4 py-2 text-sm font-medium text-zinc-100 transition-colors hover:bg-zinc-800';
-const LINK = 'font-medium text-orange-400 hover:underline';
+const LINK = 'font-medium text-brand-400 hover:underline';
 
 const formatDate = (iso: string) =>
   new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Douala' }).format(new Date(iso));
@@ -60,7 +60,7 @@ function ItemActions({ item, orderNumber }: { item: Item; orderNumber: string })
       )}
       {item.pdf?.password && d?.etat !== 'annule' && (
         <p className="text-xs text-zinc-300">
-          PDF protégé : mot de passe à l&apos;ouverture <strong className="font-mono text-orange-300">{orderNumber}</strong> (votre numéro de commande).
+          PDF protégé : mot de passe à l&apos;ouverture <strong className="font-mono text-brand-300">{orderNumber}</strong> (votre numéro de commande).
         </p>
       )}
       {(d?.etat === 'expire' || d?.etat === 'quota') && (
@@ -191,7 +191,7 @@ export function ClientSpace() {
   };
 
   if (!ready) {
-    return <Loader2 className="h-6 w-6 animate-spin text-orange-500" aria-label="Chargement" />;
+    return <Loader2 className="h-6 w-6 animate-spin text-brand-400" aria-label="Chargement" />;
   }
   if (!session) {
     return <LoginForm notice={notice} />;
@@ -210,7 +210,7 @@ export function ClientSpace() {
         </button>
       </div>
 
-      {loading && !data && <Loader2 className="h-6 w-6 animate-spin text-orange-500" aria-label="Chargement" />}
+      {loading && !data && <Loader2 className="h-6 w-6 animate-spin text-brand-400" aria-label="Chargement" />}
       {error && (
         <div className="space-y-3" role="alert">
           <p className="rounded-lg border border-red-900 bg-red-950/50 px-3 py-2 text-sm text-red-300">{error}</p>
@@ -242,7 +242,7 @@ export function ClientSpace() {
               <li key={item.id} className="py-3">
                 <p className="text-white">
                   {item.productSlug ? (
-                    <Link href={`/produits/${item.productSlug}`} className="font-medium hover:text-orange-400">
+                    <Link href={`/produits/${item.productSlug}`} className="font-medium hover:text-brand-400">
                       {item.productName}
                     </Link>
                   ) : (

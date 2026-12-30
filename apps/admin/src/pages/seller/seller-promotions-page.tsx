@@ -16,7 +16,7 @@ export function SellerPromotionsPage() {
             copient.
           </p>
           <p>
-            Une seule bannière et une seule popup sont affichées à la fois : la plus récente de celles qui sont en cours. BlackStore peut
+            Une seule bannière et une seule popup sont affichées à la fois : la plus récente de celles qui sont en cours. Kit Studio peut
             retirer une annonce trompeuse ou contraire aux conditions des vendeurs.
           </p>
         </>

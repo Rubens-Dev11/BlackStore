@@ -21,9 +21,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!store) {
     return { title: 'Boutique introuvable' };
   }
-  const description = store.description?.slice(0, 160) || `Les produits numériques de ${store.name} sur BlackStore.`;
+  const description = store.description?.slice(0, 160) || `Les produits numériques de ${store.name} sur Kit Studio.`;
   return {
-    // Le modèle du layout ajoute « | BlackStore ».
+    // Le modèle du layout ajoute « | Kit Studio ».
     title: `${store.name} — Boutique`,
     description,
     openGraph: {
@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 const LINK_CLASS =
-  'inline-flex items-center gap-2 rounded-lg border border-zinc-700 px-3 py-1.5 text-sm text-zinc-300 transition-colors hover:border-orange-500 hover:text-white';
+  'inline-flex items-center gap-2 rounded-lg border border-zinc-700 px-3 py-1.5 text-sm text-zinc-300 transition-colors hover:border-brand-500 hover:text-white';
 
 export default async function StorePage({ params }: Props) {
   const [store, promotions] = await Promise.all([fetchStoreBySlug(params.slug), fetchPromotionsServer({ store: params.slug })]);
@@ -69,7 +69,7 @@ export default async function StorePage({ params }: Props) {
             )}
           </div>
           <div className="min-w-0 space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-orange-400">Boutique</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-brand-400">Boutique</p>
             <h1 className="text-2xl font-bold text-white sm:text-3xl">{store.name}</h1>
             {store.description && <p className="max-w-3xl whitespace-pre-line text-zinc-400">{store.description}</p>}
             {(store.facebookUrl || store.instagramUrl || store.tiktokUrl || whatsappUrl) && (

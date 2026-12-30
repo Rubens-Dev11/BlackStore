@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import { ShoppingCart, Menu, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useCartStore } from '@/stores/use-cart-store';
+import { Logo } from './logo';
 
 export function Header() {
   const [mounted, setMounted] = useState(false);
@@ -18,8 +19,8 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 border-b border-zinc-800 bg-zinc-950/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
-        <Link href="/" className="text-2xl font-bold tracking-tight text-white md:text-3xl">
-          Black<span className="text-orange-500">Store</span>
+        <Link href="/" aria-label="Kit Studio, accueil">
+          <Logo className="text-2xl md:text-[1.75rem]" />
         </Link>
 
         {/* Mobile menu button */}
@@ -46,7 +47,7 @@ export function Header() {
           >
             <ShoppingCart className="h-5 w-5" />
             {mounted && itemCount > 0 && (
-              <span className="absolute -right-2 -top-2 flex h-4 w-4 items-center justify-center rounded-full bg-orange-500 text-[10px] font-bold text-white">
+              <span className="absolute -right-2 -top-2 flex h-4 w-4 items-center justify-center rounded-full bg-brand-500 text-[10px] font-bold text-white">
                 {itemCount > 9 ? '9+' : itemCount}
               </span>
             )}
@@ -58,22 +59,22 @@ export function Header() {
       {isMenuOpen && (
         <div className="md:hidden fixed inset-0 z-40 flex items-center justify-center bg-black/80 backdrop-blur-sm">
           <div className="w-full max-w-xs space-y-4">
-            <Link href="/" className="block px-4 py-3 text-left text-base font-medium text-white hover:text-orange-500">
+            <Link href="/" className="block px-4 py-3 text-left text-base font-medium text-white hover:text-brand-400">
               Accueil
             </Link>
-            <Link href="/mon-espace" className="block px-4 py-3 text-left text-base font-medium text-white hover:text-orange-500">
+            <Link href="/mon-espace" className="block px-4 py-3 text-left text-base font-medium text-white hover:text-brand-400">
               Mes achats
             </Link>
             <Link
               href="/panier"
-              className="block px-4 py-3 text-left text-base font-medium text-white hover:text-orange-500 relative"
+              className="block px-4 py-3 text-left text-base font-medium text-white hover:text-brand-400 relative"
             >
               <span className="mr-2">
                 <ShoppingCart className="h-4 w-4" />
               </span>
               Panier
               {itemCount > 0 && (
-                <span className="ml-2 inline-flex h-4 w-4 items-center justify-center rounded-full bg-orange-500 text-xs font-bold text-white">
+                <span className="ml-2 inline-flex h-4 w-4 items-center justify-center rounded-full bg-brand-500 text-xs font-bold text-white">
                   {itemCount > 9 ? '9+' : itemCount}
                 </span>
               )}

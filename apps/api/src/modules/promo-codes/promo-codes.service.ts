@@ -5,7 +5,7 @@ import { PUBLIC_PRODUCT_WHERE } from '../products/product-visibility';
 import { ApplyPromoCodeDto, CreatePromoCodeDto, UpdatePromoCodeDto } from './dto/promo-code.dto';
 import { computeDiscounts, MIN_PAYABLE_AMOUNT, normalizePromoCode, PENDING_HOLD_MS, promoLabel } from './promo-rules';
 
-/** Plafond de codes par boutique (et pour BlackStore). */
+/** Plafond de codes par boutique (et pour Kit Studio). */
 const MAX_CODES_PER_OWNER = 100;
 const UNKNOWN_CODE = 'Ce code promo n’existe pas ou n’est plus actif.';
 
@@ -31,7 +31,7 @@ export const usedWhere = (promoCodeId: string): Prisma.OrderWhereInput => ({
 });
 
 /**
- * Codes promo : un vendeur gère ceux de sa boutique, l'admin ceux de BlackStore. Un code ne réduit que
+ * Codes promo : un vendeur gère ceux de sa boutique, l'admin ceux de Kit Studio. Un code ne réduit que
  * les produits de son propriétaire ; la réduction est déduite du prix payé de chaque article, donc des
  * gains du vendeur (la commission porte sur le prix payé).
  */
@@ -42,7 +42,7 @@ export class PromoCodesService {
   constructor(private readonly prisma: PrismaService) {}
 
   // ─────────────────────────────────────────────
-  // Gestion (storeId = boutique du vendeur, null = BlackStore)
+  // Gestion (storeId = boutique du vendeur, null = Kit Studio)
   // ─────────────────────────────────────────────
 
   async storeOfSeller(sellerId: string): Promise<{ id: string; name: string } | null> {
@@ -78,7 +78,7 @@ export class PromoCodesService {
       throw new ConflictException(`Vous avez déjà ${MAX_CODES_PER_OWNER} codes promo : supprimez ceux qui ne servent plus.`);
     }
     if (await this.prisma.promoCode.findUnique({ where: { code: dto.code }, select: { id: true } })) {
-      throw new ConflictException('Ce code existe déjà sur BlackStore : choisissez-en un autre.');
+      throw new ConflictException('Ce code existe déjà sur Kit Studio : choisissez-en un autre.');
     }
     const code = await this.prisma.promoCode.create({
       data: {
@@ -91,7 +91,7 @@ export class PromoCodesService {
         expiresAt,
       },
     });
-    this.logger.log(`Code promo ${code.code} créé (${storeId ? `boutique ${storeId}` : 'BlackStore'})`);
+    this.logger.log(`Code promo ${code.code} créé (${storeId ? `boutique ${storeId}` : 'Kit Studio'})`);
     return { ...this.view(code), uses: 0, discountGiven: 0, expired: false };
   }
 
@@ -176,7 +176,7 @@ export class PromoCodesService {
       throw new BadRequestException(
         promo.store
           ? `Ce code promo ne vaut que pour les produits de la boutique « ${promo.store.name} ».`
-          : 'Ce code promo ne vaut que pour les produits vendus par BlackStore.',
+          : 'Ce code promo ne vaut que pour les produits vendus par Kit Studio.',
       );
     }
     if (promo.maxUses !== null && (await db.order.count({ where: usedWhere(promo.id) })) >= promo.maxUses) {

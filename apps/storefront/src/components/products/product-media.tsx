@@ -62,14 +62,14 @@ export function ProductMedia({ name, coverImageUrl, screenshots, demoVideoUrl }:
                 aria-label={label}
                 aria-pressed={i === selected}
                 className={`relative h-16 w-28 flex-shrink-0 overflow-hidden rounded-lg border bg-zinc-800 transition ${
-                  i === selected ? 'border-orange-500 ring-2 ring-orange-500' : 'border-zinc-700 opacity-80 hover:opacity-100'
+                  i === selected ? 'border-brand-500 ring-2 ring-brand-500' : 'border-zinc-700 opacity-80 hover:opacity-100'
                 }`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" />
                 {item.kind === 'video' && (
                   <span className="absolute inset-0 flex items-center justify-center bg-black/30">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-orange-500">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-500">
                       <Play className="ml-0.5 h-3.5 w-3.5 fill-white text-white" />
                     </span>
                   </span>

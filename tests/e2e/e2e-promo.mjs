@@ -120,10 +120,10 @@ const p2 = await publish(awa, `Modèles ${run}`, 1500);
 const p3 = await publish(awa, `Fiche ${run}`, 250);
 const free = await publish(awa, `Guide gratuit ${run}`, 0);
 const q1 = await publish(autre, `Logo ${run}`, 2000);
-const bs = (await call('POST', '/products', { token: adminToken, body: { name: `Logiciel BlackStore promo ${run}`, description: 'Produit vendu par BlackStore.', price: 2000, categoryId } })).json;
+const bs = (await call('POST', '/products', { token: adminToken, body: { name: `Logiciel Kit Studio promo ${run}`, description: 'Produit vendu par Kit Studio.', price: 2000, categoryId } })).json;
 await call('POST', `/products/${bs.id}/upload`, { token: adminToken, form: fileForm('file', 'setup.zip', 'PK-zip', 'application/zip') });
 await call('PATCH', `/products/${bs.id}`, { token: adminToken, body: { isActive: true } });
-check('deux vendeurs, leurs produits et un produit BlackStore', [p1, p2, p3, free, q1, bs].every((p) => !!p.id));
+check('deux vendeurs, leurs produits et un produit Kit Studio', [p1, p2, p3, free, q1, bs].every((p) => !!p.id));
 
 // ── Gestion des codes ───────────────────────────────────────────────────
 section('Gestion par le vendeur et l’admin');
@@ -172,17 +172,17 @@ const expire = (await create(awa, { code: EXPIRE, discountType: 'percent', value
 const BS10 = `BS10${RUN}`;
 r = await create(null, { code: BS10, discountType: 'percent', value: 10, oncePerCustomer: true });
 const bs10 = r.json;
-check('codes en montant, avec limite, date de fin, et code BlackStore créés', !!autre500.id && !!expire.id && r.status === 201 && bs10.oncePerCustomer === true, r.json);
+check('codes en montant, avec limite, date de fin, et code Kit Studio créés', !!autre500.id && !!expire.id && r.status === 201 && bs10.oncePerCustomer === true, r.json);
 check('montant : libellé « −500 FCFA »', autre500.label.replace(/\s/g, ' ') === '−500 FCFA', autre500.label);
 
 r = await call('GET', '/seller/promo-codes', { token: awa.token });
 check('le vendeur ne voit que ses codes', r.json.codes.length === 5 && r.json.codes.every((c) => c.code.startsWith('AWA') || c.code === FREE || c.code === EXPIRE), r.json.codes.map((c) => c.code));
 r = await call('GET', '/admin/promo-codes', { token: adminToken });
-check('l’admin voit les codes BlackStore seulement', r.json.owner === 'BlackStore' && r.json.codes.some((c) => c.code === BS10) && !r.json.codes.some((c) => c.code === AWA20), r.json.codes.map((c) => c.code));
+check('l’admin voit les codes Kit Studio seulement', r.json.owner === 'Kit Studio' && r.json.codes.some((c) => c.code === BS10) && !r.json.codes.some((c) => c.code === AWA20), r.json.codes.map((c) => c.code));
 r = await call('PATCH', `/seller/promo-codes/${awa20.id}`, { token: autre.token, body: { isActive: false } });
 check('un vendeur ne touche pas aux codes d’un autre (404)', r.status === 404, r.status);
 r = await call('DELETE', `/seller/promo-codes/${bs10.id}`, { token: awa.token });
-check('ni aux codes de BlackStore (404)', r.status === 404, r.status);
+check('ni aux codes de Kit Studio (404)', r.status === 404, r.status);
 r = await call('PATCH', `/seller/promo-codes/${expire.id}`, { token: awa.token, body: { expiresAt: '2020-01-01T00:00:00Z' } });
 check('nouvelle date de fin passée : 400', r.status === 400 && /déjà passée/.test(msg(r)), msg(r));
 r = await call('PATCH', `/seller/promo-codes/${expire.id}`, { token: awa.token, body: { maxUses: 50, expiresAt: null } });
@@ -217,7 +217,7 @@ check('aucun produit de la boutique : 400 qui nomme la boutique', r.status === 4
 r = await apply(AWA20, [one(free)]);
 check('produit gratuit : non concerné', r.status === 400, r.status);
 r = await apply(BS10, [one(p1)]);
-check('code BlackStore sur un produit de vendeur : 400', r.status === 400 && /vendus par BlackStore/.test(msg(r)), msg(r));
+check('code Kit Studio sur un produit de vendeur : 400', r.status === 400 && /vendus par Kit Studio/.test(msg(r)), msg(r));
 r = await apply(AWA20, []);
 check('panier vide : 400', r.status === 400, r.status);
 const ip = `10.92.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`;
@@ -236,7 +236,7 @@ check(
   { s: r.status, t: paid.totalAmount, d: paid.discountAmount, c: paid.promoCodeText, m: msg(r) },
 );
 const lines = sql(`select p.name || ':' || i.price_at_purchase || ':' || i.discount_amount from order_items i join products p on p.id = i.product_id where i.order_id = '${paid.id}' order by p.name`).split('\n');
-check('articles : prix payé et réduction de chacun', lines.includes(`Formation ${run}:2400:600`) && lines.includes(`Logo ${run}:2000:0`) && lines.includes(`Logiciel BlackStore promo ${run}:2000:0`), lines);
+check('articles : prix payé et réduction de chacun', lines.includes(`Formation ${run}:2400:600`) && lines.includes(`Logo ${run}:2000:0`) && lines.includes(`Logiciel Kit Studio promo ${run}:2000:0`), lines);
 const sale = sql(`select w.gross_amount || ':' || w.commission || ':' || w.amount from wallet_entries w join order_items i on i.id = w.order_item_id where i.order_id = '${paid.id}' and w.seller_id = '${awa.id}' and w.type = 'sale'`);
 check('gains du vendeur : 10 % de commission sur le prix payé (2 400 → 2 160)', sale === '2400:240:2160', sale);
 const saleAutre = sql(`select w.gross_amount || ':' || w.amount from wallet_entries w join order_items i on i.id = w.order_item_id where i.order_id = '${paid.id}' and w.seller_id = '${autre.id}' and w.type = 'sale'`);
@@ -299,7 +299,7 @@ check('base : une seule commande avec ce code', sql(`select count(*) from orders
 section('Une fois par client');
 const fidele = `fidele.${run}@test.local`;
 r = await order([one(bs)], { email: fidele, promoCode: BS10 });
-check('1re commande avec le code BlackStore (2 000 → 1 800)', r.status === 201 && r.json.totalAmount === 1800 && statusOf(r.json.id) === 'paid', r.json);
+check('1re commande avec le code Kit Studio (2 000 → 1 800)', r.status === 201 && r.json.totalAmount === 1800 && statusOf(r.json.id) === 'paid', r.json);
 r = await apply(BS10, [one(bs)], fidele.toUpperCase());
 check('même client (majuscules) : 409', r.status === 409 && /qu’une fois par client/.test(msg(r)), msg(r));
 r = await order([one(bs)], { email: fidele, promoCode: BS10 });

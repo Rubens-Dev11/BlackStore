@@ -58,7 +58,7 @@ export function MarketplaceSettingsPage() {
       </div>
       <form onSubmit={save} className="space-y-4 rounded-lg border bg-background p-4" noValidate>
         <div>
-          <label htmlFor="commissionRate" className="mb-1 block text-sm font-medium">Commission BlackStore (%)</label>
+          <label htmlFor="commissionRate" className="mb-1 block text-sm font-medium">Commission Kit Studio (%)</label>
           <input id="commissionRate" inputMode="decimal" value={form.commissionRate} onChange={(e) => setForm({ ...form, commissionRate: e.target.value })} className={INPUT_CLASS} />
           <p className="mt-1 text-xs text-muted-foreground">Prélevée sur chaque vente payée, de 0 à 50 %.</p>
         </div>
@@ -82,7 +82,7 @@ export function MarketplaceSettingsPage() {
 }
 
 const LEGAL_FIELDS: { key: keyof Omit<LegalSettings, 'updatedAt'>; label: string; placeholder: string; hint?: string }[] = [
-  { key: 'legalName', label: "Nom de l'éditeur", placeholder: 'Votre nom complet, ou le nom de votre société', hint: 'Personne ou société qui exploite BlackStore.' },
+  { key: 'legalName', label: "Nom de l'éditeur", placeholder: 'Votre nom complet, ou le nom de votre société', hint: 'Personne ou société qui exploite Kit Studio.' },
   { key: 'legalForm', label: 'Statut', placeholder: 'Ex. : entreprise individuelle, SARL…' },
   { key: 'legalAddress', label: 'Adresse', placeholder: 'Quartier, ville' },
   { key: 'rccm', label: 'Numéro RCCM', placeholder: 'À remplir dès l’immatriculation' },
@@ -166,7 +166,7 @@ function LegalInfoForm() {
 const PLATFORM_TRACKING_FIELDS = ['metaPixelId', 'tiktokPixelId', 'googleAnalyticsId', 'googleTagManagerId'] as const;
 type PlatformTrackingValues = Record<(typeof PLATFORM_TRACKING_FIELDS)[number], string>;
 
-/** Pixels de BlackStore (Meta, TikTok, Google), chargés sur tout le site après l'accord du visiteur. */
+/** Pixels de Kit Studio (Meta, TikTok, Google), chargés sur tout le site après l'accord du visiteur. */
 function PlatformTrackingForm() {
   const queryClient = useQueryClient();
   const { accessToken } = useAuthStore();

@@ -92,7 +92,7 @@ export function AnalyticsPage() {
                 <XAxis dataKey="name" tick={{ fontSize: 12 }} />
                 <YAxis allowDecimals={false} />
                 <Tooltip />
-                <Bar dataKey="count" fill="#f97316" name="Visites" />
+                <Bar dataKey="count" fill="#7A4DFF" name="Visites" />
               </BarChart>
             </ResponsiveContainer>
           )}

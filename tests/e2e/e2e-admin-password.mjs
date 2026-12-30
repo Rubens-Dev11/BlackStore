@@ -105,7 +105,7 @@ try {
   check('adresse masquée et durée', first.sentTo === 'ad•••in@blackstore.cm' && first.expiresInMinutes === 15, first);
   let mail = (await mails())[0];
   const code = codeOf(mail);
-  check('e-mail reçu avec un code à 6 chiffres', (await mails()).length === mailsBefore + 1 && mail.subject === 'Votre code de sécurité — BlackStore Admin' && /^\d{6}$/.test(code ?? ''), mail?.subject);
+  check('e-mail reçu avec un code à 6 chiffres', (await mails()).length === mailsBefore + 1 && mail.subject === 'Votre code de sécurité — Kit Studio Admin' && /^\d{6}$/.test(code ?? ''), mail?.subject);
   check('e-mail : ni mot de passe ni jeton', !mail.body.includes(process.env.BS_ADMIN_PASSWORD) && !mail.body.includes(first.challenge));
   const row = sql('select token_hash, code_hash, attempts from admin_password_challenges').split('|');
   check('base : seules des empreintes sont gardées', row[0].length === 64 && row[0] !== first.challenge && row[1].length === 64 && !row[1].includes(code) && row[2] === '0', row);

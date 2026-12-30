@@ -10,7 +10,7 @@ import type { ReactNode } from 'react';
 type Tone = 'info' | 'warning' | 'danger' | 'success';
 
 const TONES: Record<Tone, string> = {
-  info: 'bg-orange-500/10 text-orange-400 ring-orange-500/25',
+  info: 'bg-brand-500/10 text-brand-400 ring-brand-500/25',
   warning: 'bg-amber-500/10 text-amber-400 ring-amber-500/25',
   danger: 'bg-red-500/10 text-red-400 ring-red-500/25',
   success: 'bg-emerald-500/10 text-emerald-400 ring-emerald-500/25',
@@ -41,8 +41,8 @@ interface Props {
 }
 
 const BUTTON =
-  'inline-flex h-12 items-center justify-center gap-2 rounded-lg px-6 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950';
-const PRIMARY = `${BUTTON} bg-orange-500 text-white hover:bg-orange-600`;
+  'inline-flex h-12 items-center justify-center gap-2 rounded-lg px-6 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950';
+const PRIMARY = `${BUTTON} bg-brand-500 text-white hover:bg-brand-600`;
 const SECONDARY = `${BUTTON} border border-zinc-700 text-zinc-100 hover:bg-zinc-800`;
 
 function ActionButton({ action, primary }: { action: ErrorAction; primary?: boolean }) {
@@ -107,7 +107,7 @@ export function ErrorPanel({ icon: Icon, tone = 'info', eyebrow, title, children
         {helpHref && (
           <p className="mt-8 text-sm text-zinc-500">
             Besoin d&apos;aide ?{' '}
-            <Link href={helpHref} className="font-medium text-orange-400 hover:underline">
+            <Link href={helpHref} className="font-medium text-brand-400 hover:underline">
               Écrivez-nous
             </Link>
             , nous répondons par e-mail.

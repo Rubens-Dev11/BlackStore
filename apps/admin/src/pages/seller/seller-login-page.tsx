@@ -55,14 +55,14 @@ export function SellerLoginPage() {
       footer={
         <>
           <p>
-            <Link to="/vendeur/mot-de-passe-oublie" className="text-orange-400 hover:underline">Mot de passe oublié ?</Link>
+            <Link to="/vendeur/mot-de-passe-oublie" className="text-brand-400 hover:underline">Mot de passe oublié ?</Link>
           </p>
           <p>
             Pas encore de compte ?{' '}
-            <Link to="/vendeur/inscription" className="text-orange-400 hover:underline">Devenir vendeur</Link>
+            <Link to="/vendeur/inscription" className="text-brand-400 hover:underline">Devenir vendeur</Link>
           </p>
           <p className="pt-2 text-xs text-gray-500">
-            Administrateur de BlackStore ?{' '}
+            Administrateur de Kit Studio ?{' '}
             <Link to="/login" className="text-gray-300 underline hover:text-white">Connexion admin</Link>
           </p>
         </>
@@ -76,7 +76,7 @@ export function SellerLoginPage() {
           <AuthNotice tone="error">
             {error.message}
             {error.code === 'EMAIL_NOT_VERIFIED' && !resent && (
-              <button type="button" onClick={resendVerification} className="mt-2 block text-orange-300 hover:underline">
+              <button type="button" onClick={resendVerification} className="mt-2 block text-brand-300 hover:underline">
                 Renvoyer le lien de confirmation
               </button>
             )}

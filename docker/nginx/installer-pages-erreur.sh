@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installe la page de maintenance de BlackStore dans Nginx (serveur de production).
+# Installe la page de maintenance de Kit Studio dans Nginx (serveur de production).
 # Nginx l'affiche, avec le code 503, quand le site, l'admin ou l'API ne répondent pas
 # (redémarrage pendant une mise à jour), à la place de « 502 Bad Gateway ».
 #

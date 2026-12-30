@@ -1,4 +1,4 @@
-// Essais de bout en bout : intégrations des boutiques et de BlackStore (webhooks Zapier/Make/n8n, Brevo,
+// Essais de bout en bout : intégrations des boutiques et de Kit Studio (webhooks Zapier/Make/n8n, Brevo,
 // Mailchimp) et API publique. Règles de sécurité (adresses internes, signature, chiffrement), gestion par le
 // vendeur et l'admin, ventes transmises (part de chaque boutique, client seulement s'il a accepté), essais
 // répétés, mise en pause, renvoi, remboursement, clés d'API, limites, retrait par l'admin, textes publics.
@@ -185,7 +185,7 @@ try {
   section('Préparation');
   const admin = (await call('POST', '/auth/login', { body: { email: 'admin@blackstore.cm', password: process.env.BS_ADMIN_PASSWORD } })).json.accessToken;
   check('connexion admin', !!admin);
-  // Les intégrations et clés de BlackStore (admin) restent d'une série à l'autre : on repart de zéro.
+  // Les intégrations et clés de Kit Studio (admin) restent d'une série à l'autre : on repart de zéro.
   sql('delete from integrations where store_id is null');
   sql('delete from api_keys where store_id is null');
   const categoryId = (await call('GET', '/categories')).json[0].id;
@@ -503,18 +503,18 @@ try {
   r = await call('GET', '/admin/integrations', { token: awa.token });
   check('jeton vendeur sur les routes admin : 401', r.status === 401, r.status);
   r = await call('GET', '/admin/integrations', { token: admin });
-  check('intégrations de BlackStore', r.status === 200 && r.json.owner === 'BlackStore' && r.json.hasStore === true, r.json);
-  const adminHook = (await call('POST', '/admin/integrations', { token: admin, body: { kind: 'webhook', url: `${FAKE}/hook/admin`, name: 'Tableur BlackStore' } })).json;
-  check('webhook BlackStore ajouté', !!adminHook.signingSecret && sql(`select store_id is null from integrations where id = '${adminHook.id}'`) === 't');
+  check('intégrations de Kit Studio', r.status === 200 && r.json.owner === 'Kit Studio' && r.json.hasStore === true, r.json);
+  const adminHook = (await call('POST', '/admin/integrations', { token: admin, body: { kind: 'webhook', url: `${FAKE}/hook/admin`, name: 'Tableur Kit Studio' } })).json;
+  check('webhook Kit Studio ajouté', !!adminHook.signingSecret && sql(`select store_id is null from integrations where id = '${adminHook.id}'`) === 't');
   const bsProductId = sql(`select id from products where store_id is null and is_active and review_status = 'approved' and price > 0 and file_path is not null order by created_at limit 1`);
   if (bsProductId) {
     const oBs = await order([{ id: bsProductId }, p1], client('blackstore'), { share: true });
-    check('vente BlackStore : reçue par le webhook de BlackStore', await untilHook('admin', (e) => e.json?.data?.order_number === oBs.orderNumber));
+    check('vente Kit Studio : reçue par le webhook de Kit Studio', await untilHook('admin', (e) => e.json?.data?.order_number === oBs.orderNumber));
     const sBs = hooks('admin').find((e) => e.json?.data?.order_number === oBs.orderNumber);
-    check('… avec seulement le produit BlackStore (gains = prix)', sBs.json.data.store.name === 'BlackStore' && sBs.json.data.items.length === 1 && sBs.json.data.items[0].product_id === bsProductId && sBs.json.data.earnings === sBs.json.data.total && verify(sBs, adminHook.signingSecret), sBs.json.data);
+    check('… avec seulement le produit Kit Studio (gains = prix)', sBs.json.data.store.name === 'Kit Studio' && sBs.json.data.items.length === 1 && sBs.json.data.items[0].product_id === bsProductId && sBs.json.data.earnings === sBs.json.data.total && verify(sBs, adminHook.signingSecret), sBs.json.data);
     check('… et Awa reçoit seulement le sien', await untilHook('ok', (e) => e.json?.data?.order_number === oBs.orderNumber && e.json.data.items.length === 1 && e.json.data.items[0].product_id === p1.id));
   } else {
-    check('produit BlackStore payant disponible pour l’essai', false, 'aucun');
+    check('produit Kit Studio payant disponible pour l’essai', false, 'aucun');
   }
   r = await call('GET', '/admin/integrations/vendeurs', { token: admin });
   const seen = r.json.integrations?.find((i) => i.id === hookOk.id);
@@ -523,13 +523,13 @@ try {
   r = await call('PATCH', `/admin/integrations/vendeurs/${hookOk.id}`, { token: admin, body: { disabledByAdmin: true } });
   check('retirer l’intégration d’un vendeur', r.status === 200 && r.json.state === 'removed' && r.json.isActive === false, r.json);
   r = await call('PATCH', `/seller/integrations/${hookOk.id}`, { token: awa.token, body: { isActive: true } });
-  check('le vendeur ne peut plus la réactiver (409)', r.status === 409 && /retirée par BlackStore/.test(msg(r)), [r.status, msg(r)]);
+  check('le vendeur ne peut plus la réactiver (409)', r.status === 409 && /retirée par Kit Studio/.test(msg(r)), [r.status, msg(r)]);
   const o6 = await order([p1], client('retire'));
   check('intégration retirée : plus d’envoi', (await untilHook('repare', (e) => e.json?.data?.order_number === o6.orderNumber)) && sql(`select count(*) from integration_deliveries where integration_id = '${hookOk.id}' and reference = '${o6.orderNumber}'`) === '0');
   r = await call('PATCH', `/admin/integrations/vendeurs/${hookOk.id}`, { token: admin, body: { disabledByAdmin: false } });
   check('rétablir : le vendeur peut la réactiver', r.status === 200 && r.json.state === 'paused' && (await call('PATCH', `/seller/integrations/${hookOk.id}`, { token: awa.token, body: { isActive: true } })).json.state === 'active', r.json);
   r = await call('PATCH', `/admin/integrations/vendeurs/${adminHook.id}`, { token: admin, body: { disabledByAdmin: true } });
-  check('« retirer » une intégration de BlackStore : 404', r.status === 404, r.status);
+  check('« retirer » une intégration de Kit Studio : 404', r.status === 404, r.status);
   const awaKeyId = sql(`select id from api_keys where key_hash = '${createHash('sha256').update(awaKey).digest('hex')}'`);
   r = await call('DELETE', `/admin/integrations/vendeurs/cles-api/${awaKeyId}`, { token: admin });
   check('supprimer la clé d’un vendeur', r.status === 200 && (await call('GET', '/public/v1/me', { token: awaKey })).status === 401, r.status);
@@ -549,7 +549,7 @@ try {
   check('confidentialité : journal des envois gardé 30 jours', /Journal des envois vers les outils des boutiques \(intégrations\)<\/td><td[^>]*>30 jours/.test(p.html));
   check('confidentialité : sinon, aucune donnée d’acheteur aux vendeurs', /Si vous ne cochez pas cette case, les vendeurs ne reçoivent pas vos données d'acheteur/.test(p.html));
   p = await page('/conditions-vendeurs');
-  check('conditions vendeurs : règles des intégrations', /Vous pouvez relier votre boutique à vos outils/.test(p.html) && /BlackStore peut retirer une intégration ou une clé/.test(p.html));
+  check('conditions vendeurs : règles des intégrations', /Vous pouvez relier votre boutique à vos outils/.test(p.html) && /Kit Studio peut retirer une intégration ou une clé/.test(p.html));
   p = await page('/developpeurs');
   check('page « Intégrations et API » publique', p.status === 200 && /X-BlackStore-Signature/.test(p.html) && /sale\.refunded/.test(p.html) && /\/public\/v1/.test(p.html) && /120\s+appels par minute/.test(p.html));
   check('lien dans le bas de page', /href="\/developpeurs"[^>]*>Intégrations et API</.test((await page('/')).html));

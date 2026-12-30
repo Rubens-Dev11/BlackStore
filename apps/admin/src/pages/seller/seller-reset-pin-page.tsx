@@ -49,7 +49,7 @@ export function SellerResetPinPage() {
           <AuthNotice tone="success">Votre nouveau code PIN est enregistré. Un e-mail de confirmation vous a été envoyé.</AuthNotice>
           <Link
             to="/vendeur/gains"
-            className="block w-full py-2 px-4 bg-orange-600 hover:bg-orange-700 text-white text-center font-semibold rounded-md"
+            className="block w-full py-2 px-4 bg-brand-600 hover:bg-brand-700 text-white text-center font-semibold rounded-md"
           >
             Aller à mes gains
           </Link>

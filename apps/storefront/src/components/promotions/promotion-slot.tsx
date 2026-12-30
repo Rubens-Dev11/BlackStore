@@ -60,7 +60,7 @@ function PromoCodeChip({ code, label, tone }: { code: string; label: string; ton
   const box =
     tone === 'band'
       ? 'border-white/40 bg-white/10 hover:bg-white/20'
-      : 'border-orange-500/60 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20';
+      : 'border-brand-500/60 bg-brand-500/10 text-brand-200 hover:bg-brand-500/20';
   return (
     <button
       type="button"
@@ -198,7 +198,7 @@ function Popup({ promotion, onClose }: { promotion: PublicPromotion; onClose: ()
 }
 
 /**
- * Bannière (bandeau en haut de la page) et popup d'une boutique ou de BlackStore. `initial` vient du
+ * Bannière (bandeau en haut de la page) et popup d'une boutique ou de Kit Studio. `initial` vient du
  * serveur (fiche produit, boutique) ; sans lui, le navigateur les demande (accueil).
  */
 export function PromotionSlot({ initial, ...page }: PromotionPage & { initial?: PagePromotions | null }) {

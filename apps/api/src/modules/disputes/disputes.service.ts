@@ -165,7 +165,7 @@ export class DisputesService {
           refundOperator: dto.refundOperator,
           refundPhone: phone,
           refundAccountName: dto.refundAccountName,
-          // Produit BlackStore : pas de vendeur à consulter, la demande va directement à l'administrateur.
+          // Produit Kit Studio : pas de vendeur à consulter, la demande va directement à l'administrateur.
           status: sellerId ? 'open' : 'review',
           sellerDeadline: sellerId ? sellerDeadlineFrom(now) : null,
           ipHash: ip ? createHash('sha256').update(ip).digest('hex') : null,
@@ -196,7 +196,7 @@ export class DisputesService {
         deadline: created.sellerDeadline,
       });
     }
-    // withSeller : le client sait si un vendeur doit d'abord répondre (5 jours) ou si BlackStore décide seul.
+    // withSeller : le client sait si un vendeur doit d'abord répondre (5 jours) ou si Kit Studio décide seul.
     return { reference: created.reference, message: confirmation, withSeller: sellerId !== null };
   }
 
@@ -278,7 +278,7 @@ export class DisputesService {
   // ── Administration ──────────────────────────────────────────────────
 
   /**
-   * À traiter : réponse du vendeur reçue, délai du vendeur dépassé, produit BlackStore, ou remboursement
+   * À traiter : réponse du vendeur reçue, délai du vendeur dépassé, produit Kit Studio, ou remboursement
    * accordé à envoyer. En attente : le vendeur a encore le temps de répondre. Clos : remboursé ou refusé.
    */
   async listForAdmin(filter: DisputeListFilter) {

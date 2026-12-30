@@ -64,7 +64,7 @@ type Outcome = 'sent' | 'failed' | 'skipped';
 const NO_OWNER_PRODUCT = 'Ce produit n’est pas dans votre boutique.';
 
 /**
- * Automatisations d'e-mails : chaque boutique (et BlackStore pour ses propres produits) écrit à ses clients
+ * Automatisations d'e-mails : chaque boutique (et Kit Studio pour ses propres produits) écrit à ses clients
  * un temps après un achat, ou relance une commande restée sans paiement. Un tour régulier (file d'attente)
  * cherche les commandes arrivées à échéance ; chaque commande ne reçoit qu'une fois chaque automatisation,
  * les adresses désinscrites ne reçoivent rien, et une même adresse reçoit au plus 3 e-mails automatiques
@@ -251,7 +251,7 @@ export class AutomationsService implements OnApplicationBootstrap {
   async update(storeId: string | null, id: string, dto: UpdateAutomationDto) {
     const existing = await this.owned(storeId, id);
     if (existing.disabledByAdmin && dto.isActive === true) {
-      throw new ConflictException('Cet e-mail automatique a été retiré par BlackStore : il ne peut pas être réactivé. Écrivez-nous si besoin.');
+      throw new ConflictException('Cet e-mail automatique a été retiré par Kit Studio : il ne peut pas être réactivé. Écrivez-nous si besoin.');
     }
     const data = await this.checkedData(storeId, existing.trigger, dto, false);
     const updated = await this.prisma.emailAutomation.update({
@@ -338,7 +338,7 @@ export class AutomationsService implements OnApplicationBootstrap {
   /** Contenu d'un e-mail : textes du vendeur complétés, bouton et raison de l'envoi. */
   private content(automation: AutomationWithOwner, client: string, product: { name: string; slug: string }) {
     const store = automation.store;
-    const values = { client, produit: product.name, boutique: store?.name ?? 'BlackStore' };
+    const values = { client, produit: product.name, boutique: store?.name ?? 'Kit Studio' };
     const base = this.storefrontUrl();
     const source = `utm_source=${AUTOMATION_UTM_SOURCE}`;
     const abandoned = automation.trigger === 'abandoned';
@@ -347,9 +347,9 @@ export class AutomationsService implements OnApplicationBootstrap {
       : store
         ? `${base}/boutique/${encodeURIComponent(store.slug)}?${source}`
         : `${base}/?${source}`;
-    const defaultLabel = abandoned ? 'Finaliser ma commande' : store ? 'Voir la boutique' : 'Découvrir BlackStore';
+    const defaultLabel = abandoned ? 'Finaliser ma commande' : store ? 'Voir la boutique' : 'Découvrir Kit Studio';
     const label = automation.buttonLabel ? fillPlaceholders(automation.buttonLabel, values).slice(0, 60) : defaultLabel;
-    const where = store ? `chez ${store.name} sur BlackStore` : 'sur BlackStore';
+    const where = store ? `chez ${store.name} sur Kit Studio` : 'sur Kit Studio';
     return {
       senderName: store?.name ?? null,
       subject: fillPlaceholders(automation.subject, values).slice(0, 200),
@@ -480,7 +480,7 @@ export class AutomationsService implements OnApplicationBootstrap {
   }
 
   /**
-   * Un tour : toutes les automatisations actives (boutiques de vendeurs validés et BlackStore), au plus
+   * Un tour : toutes les automatisations actives (boutiques de vendeurs validés et Kit Studio), au plus
    * 300 e-mails. Si le serveur d'e-mail refuse un envoi, le tour s'arrête : la suite sera retentée.
    */
   async runDue(): Promise<Record<Outcome, number>> {

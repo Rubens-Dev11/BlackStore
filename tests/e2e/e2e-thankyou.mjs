@@ -229,13 +229,13 @@ r = await byNumber(order2);
 const bought2 = (await call('GET', '/client/achats', { token: session })).json.orders?.find((o) => o.orderNumber === order2.orderNumber);
 check('litige accordé : plus de page de remerciement (confirmation et « Mes achats »)', r.json.items?.[0]?.thankYou === null && bought2?.items?.[0]?.thankYou === null, [r.json.items?.[0]?.thankYou, bought2?.items?.[0]?.thankYou]);
 
-// ── Produits de BlackStore ─────────────────────────────────────────────
-section('Produits de BlackStore (admin)');
-r = await call('POST', '/products', { token: admin, body: { name: `Guide offert ${run}`, description: 'Produit gratuit de BlackStore pour tester.', price: 0, categoryId, thankYouButtonLabel: 'Suivre BlackStore' } });
+// ── Produits de Kit Studio ─────────────────────────────────────────────
+section('Produits de Kit Studio (admin)');
+r = await call('POST', '/products', { token: admin, body: { name: `Guide offert ${run}`, description: 'Produit gratuit de Kit Studio pour tester.', price: 0, categoryId, thankYouButtonLabel: 'Suivre Kit Studio' } });
 check('admin : bouton sans lien refusé', r.status === 400 && /son texte et son lien/.test(msg(r)), [r.status, msg(r)]);
 r = await call('POST', '/products', {
   token: admin,
-  body: { name: `Guide offert ${run}`, description: 'Produit gratuit de BlackStore pour tester.', price: 0, categoryId, thankYouMessage: 'Bienvenue chez BlackStore !', thankYouButtonLabel: 'Suivre BlackStore', thankYouButtonUrl: 'https://www.facebook.com/blackstore' },
+  body: { name: `Guide offert ${run}`, description: 'Produit gratuit de Kit Studio pour tester.', price: 0, categoryId, thankYouMessage: 'Bienvenue chez Kit Studio !', thankYouButtonLabel: 'Suivre Kit Studio', thankYouButtonUrl: 'https://www.facebook.com/blackstore' },
 });
 const free = r.json;
 check('admin : produit créé avec sa page de remerciement', r.status === 201 && free.thankYouButtonUrl === 'https://www.facebook.com/blackstore', [r.status, msg(r)]);
@@ -245,7 +245,7 @@ check('admin : lien non https refusé à la modification', r.status === 400, r.s
 await call('PATCH', `/products/${free.id}`, { token: admin, body: { isActive: true } });
 const freeOrder = (await call('POST', '/orders', { body: { customerName: 'Mireille Nkoa', customerEmail: buyer, items: [{ productId: free.id, quantity: 1 }], acceptTerms: true } })).json;
 r = await byNumber(freeOrder);
-check('commande gratuite : message signé BlackStore', freeOrder.status === 'paid' && r.json.items?.[0]?.thankYou?.from === 'BlackStore' && r.json.items[0].thankYou.message === 'Bienvenue chez BlackStore !', r.json.items?.[0]?.thankYou);
+check('commande gratuite : message signé Kit Studio', freeOrder.status === 'paid' && r.json.items?.[0]?.thankYou?.from === 'Kit Studio' && r.json.items[0].thankYou.message === 'Bienvenue chez Kit Studio !', r.json.items?.[0]?.thankYou);
 r = await call('PATCH', `/products/${free.id}`, { token: admin, body: { thankYouMessage: null, thankYouButtonLabel: null, thankYouButtonUrl: null } });
 check('admin : page de remerciement effacée', r.status === 200 && sql(`select coalesce(thank_you_message, 'vide') || coalesce(thank_you_button_url, 'vide') from products where id = '${free.id}'`) === 'videvide', [r.status, msg(r)]);
 r = await byNumber(freeOrder);
@@ -254,9 +254,9 @@ check('produit sans page de remerciement : rien de montré', r.json.items?.[0]?.
 // ── Conditions vendeurs ────────────────────────────────────────────────
 section('Conditions vendeurs');
 const terms = await fetch(`${STOREFRONT}/conditions-vendeurs`).then((res) => res.text());
-check('la page de remerciement et ses règles y figurent', /page de remerciement/.test(terms) && /BlackStore peut retirer un message ou un lien abusif/.test(terms));
+check('la page de remerciement et ses règles y figurent', /page de remerciement/.test(terms) && /Kit Studio peut retirer un message ou un lien abusif/.test(terms));
 r = await call('GET', '/legal');
-check('textes en version 2026-12-17', r.json.version === '2026-12-17', r.json.version);
+check('textes en version 2026-12-30', r.json.version === '2026-12-30', r.json.version);
 
 console.log(`\n${ok} vérifications réussies, ${ko} échouées`);
 process.exit(ko ? 1 : 0);

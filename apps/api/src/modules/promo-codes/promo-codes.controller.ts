@@ -79,13 +79,13 @@ export class AdminPromoCodesController {
   constructor(private readonly promoCodes: PromoCodesService) {}
 
   @Get()
-  @ApiOperation({ summary: 'Codes promo de BlackStore (produits vendus par BlackStore)' })
+  @ApiOperation({ summary: 'Codes promo de Kit Studio (produits vendus par Kit Studio)' })
   async list() {
-    return { owner: 'BlackStore', hasStore: true, codes: await this.promoCodes.list(null) };
+    return { owner: 'Kit Studio', hasStore: true, codes: await this.promoCodes.list(null) };
   }
 
   @Post()
-  @ApiOperation({ summary: 'Créer un code promo pour les produits de BlackStore' })
+  @ApiOperation({ summary: 'Créer un code promo pour les produits de Kit Studio' })
   create(@Body() dto: CreatePromoCodeDto) {
     return this.promoCodes.create(null, dto);
   }

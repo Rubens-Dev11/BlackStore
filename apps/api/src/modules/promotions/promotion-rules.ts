@@ -2,7 +2,7 @@
 export const PROMOTION_COLORS = ['orange', 'violet', 'vert', 'bleu', 'rouge', 'noir'] as const;
 export type PromotionColor = (typeof PROMOTION_COLORS)[number];
 
-/** Plafond de bannières et popups par boutique (et pour BlackStore), anciennes comprises. */
+/** Plafond de bannières et popups par boutique (et pour Kit Studio), anciennes comprises. */
 export const MAX_PROMOTIONS_PER_OWNER = 20;
 export const MAX_POPUP_DELAY_SECONDS = 60;
 export const MESSAGE_MAX = 160;

@@ -31,7 +31,7 @@ export function LegalPage({ title, version, intro, current, children }: Props) {
             href={link.href}
             aria-current={link.href === current ? 'page' : undefined}
             className={`rounded-full border px-3 py-1 transition-colors ${
-              link.href === current ? 'border-orange-500 text-white' : 'border-zinc-800 text-zinc-400 hover:border-zinc-600 hover:text-white'
+              link.href === current ? 'border-brand-500 text-white' : 'border-zinc-800 text-zinc-400 hover:border-zinc-600 hover:text-white'
             }`}
           >
             {link.label}

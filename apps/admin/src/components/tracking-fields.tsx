@@ -6,7 +6,7 @@ export function TrackingExplanation({ scope }: { scope: 'platform' | 'store' }) 
   return (
     <div className="space-y-1 text-xs text-muted-foreground">
       <p>
-        Collez seulement l’<strong>identifiant</strong> de chaque outil, pas son code : BlackStore installe lui-même les balises.
+        Collez seulement l’<strong>identifiant</strong> de chaque outil, pas son code : Kit Studio installe lui-même les balises.
         {scope === 'store'
           ? ' Vos pixels ne se chargent que sur votre page boutique, vos fiches produit et vos commandes.'
           : ' Ces outils se chargent sur toutes les pages de la boutique.'}

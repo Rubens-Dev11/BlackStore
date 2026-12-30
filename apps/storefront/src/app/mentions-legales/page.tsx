@@ -7,10 +7,10 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Mentions légales',
-  description: 'Éditeur, hébergeur et contact du site BlackStore.',
+  description: 'Éditeur, hébergeur et contact du site Kit Studio.',
 };
 
-const LINK = 'text-orange-400 hover:underline';
+const LINK = 'text-brand-400 hover:underline';
 const ROW = 'grid gap-1 border-b border-zinc-800 py-2 sm:grid-cols-[12rem_1fr]';
 
 export default async function LegalNoticePage() {
@@ -23,13 +23,13 @@ export default async function LegalNoticePage() {
       title="Mentions légales"
       version={info.version}
       current="/mentions-legales"
-      intro="Qui édite et héberge BlackStore, et comment nous joindre."
+      intro="Qui édite et héberge Kit Studio, et comment nous joindre."
     >
       <LegalSection title="Éditeur du site">
         <div>
           <div className={ROW}>
             <span className="text-zinc-500">Nom</span>
-            <span className="text-zinc-200">{operator.name ?? 'BlackStore'}</span>
+            <span className="text-zinc-200">{operator.name ?? 'Kit Studio (anciennement BlackStore)'}</span>
           </div>
           <div className={ROW}>
             <span className="text-zinc-500">Statut</span>
@@ -53,7 +53,7 @@ export default async function LegalNoticePage() {
           )}
           <div className={ROW}>
             <span className="text-zinc-500">Directeur de la publication</span>
-            <span className="text-zinc-200">{operator.name ?? 'Le responsable de BlackStore'}</span>
+            <span className="text-zinc-200">{operator.name ?? 'Le responsable de Kit Studio'}</span>
           </div>
         </div>
       </LegalSection>
@@ -87,7 +87,7 @@ export default async function LegalNoticePage() {
 
       <LegalSection title="Propriété intellectuelle">
         <p>
-          La marque BlackStore, le site et ses textes appartiennent à leur éditeur. Les produits vendus, leurs noms, images et vidéos appartiennent
+          La marque Kit Studio (anciennement BlackStore), le site et ses textes appartiennent à leur éditeur. Les produits vendus, leurs noms, images et vidéos appartiennent
           à leurs vendeurs ou à leurs auteurs. Toute reproduction sans autorisation est interdite.
         </p>
       </LegalSection>

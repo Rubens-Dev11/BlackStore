@@ -6,7 +6,7 @@ import { formatFcfa } from '@/lib/format';
 import { PERIOD_OPTIONS, type PeriodKey, type SellersRanking } from '@/lib/stats';
 import { useAuthStore } from '@/stores/use-auth-store';
 
-/** Classement des boutiques sur la période (et les produits de BlackStore), avec lien vers le détail. */
+/** Classement des boutiques sur la période (et les produits de Kit Studio), avec lien vers le détail. */
 export function SellersRankingSection() {
   const { accessToken } = useAuthStore();
   const [period, setPeriod] = useState<PeriodKey>('30j');
@@ -60,14 +60,14 @@ export function SellersRankingSection() {
             </thead>
             <tbody className="divide-y">
               {data.sellers.map((row) => (
-                <tr key={row.sellerId ?? 'blackstore'} className={row.sellerId ? '' : 'bg-orange-50/40 dark:bg-orange-950/20'}>
+                <tr key={row.sellerId ?? 'blackstore'} className={row.sellerId ? '' : 'bg-brand-50/40 dark:bg-brand-950/20'}>
                   <td className="px-4 py-2">
                     {row.sellerId ? (
                       <Link to={`/vendeurs/${row.sellerId}/statistiques`} className="font-medium text-primary hover:underline">
                         {row.storeName}
                       </Link>
                     ) : (
-                      <span className="font-medium">BlackStore (vos produits)</span>
+                      <span className="font-medium">Kit Studio (vos produits)</span>
                     )}
                     {row.sellerName && (
                       <span className="block text-xs text-muted-foreground">

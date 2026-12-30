@@ -59,7 +59,7 @@ export function SellerRegisterPage() {
     return (
       <SellerAuthCard
         title="Vérifiez votre boîte mail"
-        footer={<Link to="/vendeur/connexion" className="text-orange-400 hover:underline">Aller à la connexion</Link>}
+        footer={<Link to="/vendeur/connexion" className="text-brand-400 hover:underline">Aller à la connexion</Link>}
       >
         <div className="space-y-4">
           <AuthNotice tone="success">
@@ -70,7 +70,7 @@ export function SellerRegisterPage() {
           {resent ? (
             <p className="text-center text-sm text-gray-400">Un nouveau lien vient d'être envoyé.</p>
           ) : (
-            <button onClick={resend} className="w-full text-sm text-orange-400 hover:underline">
+            <button onClick={resend} className="w-full text-sm text-brand-400 hover:underline">
               Je n'ai rien reçu : renvoyer le lien
             </button>
           )}
@@ -82,11 +82,11 @@ export function SellerRegisterPage() {
   return (
     <SellerAuthCard
       title="Devenir vendeur"
-      subtitle="Vendez vos produits numériques sur BlackStore. L'inscription est gratuite."
+      subtitle="Vendez vos produits numériques sur Kit Studio. L'inscription est gratuite."
       footer={
         <p>
           Déjà un compte ?{' '}
-          <Link to="/vendeur/connexion" className="text-orange-400 hover:underline">Se connecter</Link>
+          <Link to="/vendeur/connexion" className="text-brand-400 hover:underline">Se connecter</Link>
         </p>
       }
     >
@@ -122,17 +122,17 @@ export function SellerRegisterPage() {
           onChange={set('confirmPassword')}
         />
         <label className="flex items-start gap-2 text-sm text-gray-300">
-          <input type="checkbox" checked={acceptTerms} onChange={(e) => setAcceptTerms(e.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-orange-500" />
+          <input type="checkbox" checked={acceptTerms} onChange={(e) => setAcceptTerms(e.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-brand-500" />
           <span>
             J'accepte les{' '}
-            <a href={`${storefront}/conditions-vendeurs`} target="_blank" rel="noreferrer" className="text-orange-400 hover:underline">
+            <a href={`${storefront}/conditions-vendeurs`} target="_blank" rel="noreferrer" className="text-brand-400 hover:underline">
               conditions vendeurs
             </a>{' '}
             et la{' '}
-            <a href={`${storefront}/confidentialite`} target="_blank" rel="noreferrer" className="text-orange-400 hover:underline">
+            <a href={`${storefront}/confidentialite`} target="_blank" rel="noreferrer" className="text-brand-400 hover:underline">
               politique de confidentialité
             </a>{' '}
-            de BlackStore.
+            de Kit Studio.
           </span>
         </label>
         {error && <AuthNotice tone="error">{error}</AuthNotice>}

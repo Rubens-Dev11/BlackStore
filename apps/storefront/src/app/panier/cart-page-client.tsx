@@ -34,7 +34,7 @@ export function CartPageClient() {
         </p>
         <Link
           href="/"
-          className="mt-4 inline-flex items-center gap-2 rounded-lg bg-orange-500 px-5 py-2.5 text-base font-semibold text-white hover:bg-orange-600"
+          className="mt-4 inline-flex items-center gap-2 rounded-lg bg-brand-500 px-5 py-2.5 text-base font-semibold text-white hover:bg-brand-600"
         >
           Découvrir les produits
           <ArrowRight className="h-4 w-4" />
@@ -91,11 +91,11 @@ export function CartPageClient() {
                 <div>
                   <Link
                     href={`/produits/${item.slug}`}
-                    className="text-base sm:text-lg font-semibold text-white hover:text-orange-400 transition-colors line-clamp-1"
+                    className="text-base sm:text-lg font-semibold text-white hover:text-brand-400 transition-colors line-clamp-1"
                   >
                     {item.name}
                   </Link>
-                  <p className="mt-1 text-base text-orange-400 font-medium">
+                  <p className="mt-1 text-base text-brand-400 font-medium">
                     {formatFcfa(item.price)}
                   </p>
                 </div>
@@ -169,12 +169,12 @@ export function CartPageClient() {
 
           <div className="mb-4 flex justify-between font-bold text-white">
             <span>Total</span>
-            <span className="text-2xl font-bold text-orange-400">{formatFcfa(getTotalAmount())}</span>
+            <span className="text-2xl font-bold text-brand-400">{formatFcfa(getTotalAmount())}</span>
           </div>
 
           <Link
             href="/commande"
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-orange-500 px-5 py-4 text-lg font-semibold text-white hover:bg-orange-600 transition-colors"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand-500 px-5 py-4 text-lg font-semibold text-white hover:bg-brand-600 transition-colors"
           >
             Commander
             <ArrowRight className="h-4 w-4" />

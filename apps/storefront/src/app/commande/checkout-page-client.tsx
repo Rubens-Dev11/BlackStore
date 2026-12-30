@@ -63,7 +63,7 @@ export function CheckoutPageClient() {
   if (!mounted || items.length === 0) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
+        <Loader2 className="h-8 w-8 animate-spin text-brand-400" />
       </div>
     );
   }
@@ -231,7 +231,7 @@ export function CheckoutPageClient() {
               className={`w-full rounded-lg border px-4 py-2.5 text-sm text-white bg-zinc-800 placeholder-zinc-500 outline-none transition-colors ${
                 errors.customerName
                   ? 'border-red-500 focus:border-red-400'
-                  : 'border-zinc-700 focus:border-orange-500'
+                  : 'border-zinc-700 focus:border-brand-500'
               }`}
             />
             {errors.customerName && (
@@ -253,7 +253,7 @@ export function CheckoutPageClient() {
               className={`w-full rounded-lg border px-4 py-2.5 text-sm text-white bg-zinc-800 placeholder-zinc-500 outline-none transition-colors ${
                 errors.customerEmail
                   ? 'border-red-500 focus:border-red-400'
-                  : 'border-zinc-700 focus:border-orange-500'
+                  : 'border-zinc-700 focus:border-brand-500'
               }`}
             />
             {errors.customerEmail && (
@@ -279,7 +279,7 @@ export function CheckoutPageClient() {
               className={`w-full rounded-lg border px-4 py-2.5 text-sm text-white bg-zinc-800 placeholder-zinc-500 outline-none transition-colors ${
                 errors.customerPhone
                   ? 'border-red-500 focus:border-red-400'
-                  : 'border-zinc-700 focus:border-orange-500'
+                  : 'border-zinc-700 focus:border-brand-500'
               }`}
             />
             {errors.customerPhone && (
@@ -300,15 +300,15 @@ export function CheckoutPageClient() {
                   setAcceptTerms(e.target.checked);
                   setTermsError(false);
                 }}
-                className="mt-0.5 h-4 w-4 shrink-0 accent-orange-500"
+                className="mt-0.5 h-4 w-4 shrink-0 accent-brand-500"
               />
               <span>
                 J&apos;accepte les{' '}
-                <Link href="/conditions-generales" target="_blank" className="text-orange-400 hover:underline">
+                <Link href="/conditions-generales" target="_blank" className="text-brand-400 hover:underline">
                   conditions générales de vente
                 </Link>{' '}
                 et la{' '}
-                <Link href="/remboursements" target="_blank" className="text-orange-400 hover:underline">
+                <Link href="/remboursements" target="_blank" className="text-brand-400 hover:underline">
                   politique de remboursement
                 </Link>
                 , et je demande l&apos;accès immédiat à mes produits numériques.
@@ -324,12 +324,12 @@ export function CheckoutPageClient() {
               name="shareContact"
               checked={shareContact}
               onChange={(e) => setShareContact(e.target.checked)}
-              className="mt-0.5 h-4 w-4 shrink-0 accent-orange-500"
+              className="mt-0.5 h-4 w-4 shrink-0 accent-brand-500"
             />
             <span>
               Facultatif : je partage mon nom et mon e-mail avec la boutique qui vend ces produits, pour recevoir ses nouveautés et
               ses offres. Elle pourra les ajouter à ses outils d&apos;envoi (Brevo, Mailchimp…), avec un lien pour se désinscrire.{' '}
-              <Link href="/confidentialite" target="_blank" className="text-orange-400 hover:underline">
+              <Link href="/confidentialite" target="_blank" className="text-brand-400 hover:underline">
                 En savoir plus
               </Link>
             </span>
@@ -353,7 +353,7 @@ export function CheckoutPageClient() {
           <button
             onClick={handleSubmit}
             disabled={isSubmitting || belowMinimum}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-orange-500 py-3 font-semibold text-white transition-colors hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand-500 py-3 font-semibold text-white transition-colors hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSubmitting ? (
               <>
@@ -410,7 +410,7 @@ export function CheckoutPageClient() {
                       Code <span className="font-semibold">{promo.code}</span> ({promo.label}) : −{formatFcfa(promo.discount)}
                     </p>
                     <p className="text-xs text-emerald-400/80">
-                      {promo.storeName ? `Valable sur les produits de « ${promo.storeName} »` : 'Valable sur les produits vendus par BlackStore'}
+                      {promo.storeName ? `Valable sur les produits de « ${promo.storeName} »` : 'Valable sur les produits vendus par Kit Studio'}
                       {promo.oncePerCustomer ? ' · une fois par client' : ''}
                     </p>
                   </div>
@@ -448,13 +448,13 @@ export function CheckoutPageClient() {
                     autoCapitalize="characters"
                     autoComplete="off"
                     maxLength={40}
-                    className="min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm uppercase text-white placeholder-zinc-500 outline-none focus:border-orange-500"
+                    className="min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm uppercase text-white placeholder-zinc-500 outline-none focus:border-brand-500"
                   />
                   <button
                     type="button"
                     onClick={handleApplyPromo}
                     disabled={promoLoading}
-                    className="shrink-0 rounded-lg border border-zinc-600 px-4 py-2 text-sm font-medium text-white hover:border-orange-500 disabled:opacity-60"
+                    className="shrink-0 rounded-lg border border-zinc-600 px-4 py-2 text-sm font-medium text-white hover:border-brand-500 disabled:opacity-60"
                   >
                     {promoLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Appliquer'}
                   </button>
@@ -481,7 +481,7 @@ export function CheckoutPageClient() {
 
           <div className="flex justify-between text-base font-bold text-white">
             <span>Total à payer</span>
-            <span className="text-orange-400">{formatFcfa(total)}</span>
+            <span className="text-brand-400">{formatFcfa(total)}</span>
           </div>
 
           <div className="mt-5 space-y-2 text-xs text-zinc-500">

@@ -7,11 +7,11 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Conditions générales',
-  description: "Conditions générales d'utilisation et de vente de BlackStore, la place de marché de produits numériques.",
+  description: "Conditions générales d'utilisation et de vente de Kit Studio, la place de marché de produits numériques.",
 };
 
 const LIST = 'list-disc space-y-1 pl-5';
-const LINK = 'text-orange-400 hover:underline';
+const LINK = 'text-brand-400 hover:underline';
 
 export default async function TermsPage() {
   const info = await fetchLegalInfo();
@@ -21,23 +21,23 @@ export default async function TermsPage() {
       title="Conditions générales d'utilisation et de vente"
       version={info.version}
       current="/conditions-generales"
-      intro="Ces conditions s'appliquent à toute personne qui visite BlackStore ou y achète un produit numérique. En passant commande, vous les acceptez, ainsi que la politique de remboursement."
+      intro="Ces conditions s'appliquent à toute personne qui visite Kit Studio (anciennement BlackStore) ou y achète un produit numérique. En passant commande, vous les acceptez, ainsi que la politique de remboursement."
     >
-      <LegalSection title="1. Ce qu'est BlackStore">
+      <LegalSection title="1. Ce qu'est Kit Studio">
         <p>
-          BlackStore est une place de marché de produits numériques (applications, logiciels, livres numériques, modèles, formations…),
+          Kit Studio est une place de marché de produits numériques (applications, logiciels, livres numériques, modèles, formations…),
           exploitée par {operatorName(info)} (voir les <Link href="/mentions-legales" className={LINK}>mentions légales</Link>). Des vendeurs
-          indépendants y proposent leurs produits dans leur propre boutique ; BlackStore y vend aussi ses propres produits. Le vendeur de chaque
+          indépendants y proposent leurs produits dans leur propre boutique ; Kit Studio y vend aussi ses propres produits. Le vendeur de chaque
           produit est indiqué sur sa fiche (« Vendu par … »).
         </p>
       </LegalSection>
 
-      <LegalSection title="2. Rôle de BlackStore">
-        <p>Pour les produits des vendeurs, BlackStore agit comme intermédiaire :</p>
+      <LegalSection title="2. Rôle de Kit Studio">
+        <p>Pour les produits des vendeurs, Kit Studio agit comme intermédiaire :</p>
         <ul className={LIST}>
           <li>il héberge la boutique du vendeur, encaisse le paiement pour son compte, livre le fichier et lui reverse le prix, diminué de sa commission ;</li>
           <li>la vente est conclue entre vous et le vendeur, qui répond du contenu de son produit, de sa description et des droits nécessaires pour le vendre ;</li>
-          <li>BlackStore contrôle chaque nouveau vendeur et son premier produit, analyse chaque fichier avec un antivirus avant de le proposer, et retire les produits qui ne respectent pas ses règles.</li>
+          <li>Kit Studio contrôle chaque nouveau vendeur et son premier produit, analyse chaque fichier avec un antivirus avant de le proposer, et retire les produits qui ne respectent pas ses règles.</li>
         </ul>
       </LegalSection>
 
@@ -52,11 +52,11 @@ export default async function TermsPage() {
 
       <LegalSection title="4. Prix et paiement">
         <ul className={LIST}>
-          <li>Les prix sont indiqués en francs CFA (FCFA) et fixés par chaque vendeur. Le prix affiché est le prix total à payer : BlackStore n'ajoute aucun frais.</li>
-          <li>Le paiement se fait par Mobile Money (Orange Money, MTN Mobile Money) auprès de notre prestataire de paiement, SasPay. Des frais du prestataire peuvent s&apos;ajouter : le montant total est indiqué sur sa page de paiement avant que vous validiez. BlackStore ne voit jamais votre code secret.</li>
+          <li>Les prix sont indiqués en francs CFA (FCFA) et fixés par chaque vendeur. Le prix affiché est le prix total à payer : Kit Studio n'ajoute aucun frais.</li>
+          <li>Le paiement se fait par Mobile Money (Orange Money, MTN Mobile Money) auprès de notre prestataire de paiement, SasPay. Des frais du prestataire peuvent s&apos;ajouter : le montant total est indiqué sur sa page de paiement avant que vous validiez. Kit Studio ne voit jamais votre code secret.</li>
           <li>Un produit gratuit s'obtient sans paiement, après avoir indiqué votre adresse e-mail.</li>
           <li>
-            Codes promo : un vendeur peut proposer un code de réduction valable sur les produits de sa boutique, et BlackStore sur les
+            Codes promo : un vendeur peut proposer un code de réduction valable sur les produits de sa boutique, et Kit Studio sur les
             produits qu'il vend lui-même. Un seul code par commande, aux conditions fixées par son auteur (date de fin, nombre
             d'utilisations, une fois par client). La réduction est affichée avant le paiement ; en cas de remboursement, c'est le montant
             réellement payé qui vous est rendu.
@@ -110,7 +110,7 @@ export default async function TermsPage() {
       <LegalSection title="9. Avis des clients">
         <p>
           Seuls les acheteurs d'un produit peuvent donner leur avis. Les avis sont publiés après vérification, avec le prénom et l'initiale du nom
-          de l'acheteur. BlackStore peut refuser un avis injurieux, hors sujet ou contenant des informations personnelles.
+          de l'acheteur. Kit Studio peut refuser un avis injurieux, hors sujet ou contenant des informations personnelles.
         </p>
       </LegalSection>
 
@@ -123,9 +123,9 @@ export default async function TermsPage() {
 
       <LegalSection title="11. Responsabilité">
         <ul className={LIST}>
-          <li>BlackStore fait de son mieux pour garder le site disponible et sûr, mais ne peut garantir l'absence de toute interruption.</li>
+          <li>Kit Studio fait de son mieux pour garder le site disponible et sûr, mais ne peut garantir l'absence de toute interruption.</li>
           <li>Avant d'acheter, vérifiez la configuration requise indiquée sur la fiche : un produit incompatible avec un appareil non prévu n'est pas un produit défectueux.</li>
-          <li>Sauf faute lourde ou disposition légale contraire, la responsabilité de BlackStore est limitée au montant payé pour la commande concernée.</li>
+          <li>Sauf faute lourde ou disposition légale contraire, la responsabilité de Kit Studio est limitée au montant payé pour la commande concernée.</li>
         </ul>
       </LegalSection>
 

@@ -21,7 +21,7 @@ const escapeAttr = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 const BUTTON_STYLE =
-  "display:inline-block;padding:12px 24px;border-radius:8px;background:#f97316;color:#ffffff;font:600 16px/1.2 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-decoration:none";
+  "display:inline-block;padding:12px 24px;border-radius:8px;background:#7A4DFF;color:#ffffff;font:600 16px/1.2 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-decoration:none";
 
 async function copyText(text: string) {
   try {
@@ -64,14 +64,14 @@ function CodeBlock({ title, hint, code, rows = 3 }: { title: string; hint: strin
 
 /**
  * Widget d'achat : codes à coller sur un autre site (blog, page de vente, WordPress, Wix…). L'achat se fait sur
- * BlackStore, dans un nouvel onglet.
+ * Kit Studio, dans un nouvel onglet.
  */
 export function EmbedWidget(props: Props) {
   const base = useStorefrontUrl().replace(/\/+$/, '');
   const [theme, setTheme] = useState<Theme>('sombre');
   const slug = encodeURIComponent(props.slug);
   const themeQuery = theme === 'clair' ? '?theme=clair' : '';
-  const title = escapeAttr(`${props.name} — BlackStore`);
+  const title = escapeAttr(`${props.name} — Kit Studio`);
 
   const isProduct = props.kind === 'product';
   const embedUrl = `${base}/integrer/${isProduct ? 'produit' : 'boutique'}/${slug}${themeQuery}`;
@@ -84,7 +84,7 @@ export function EmbedWidget(props: Props) {
         <h2 className="text-sm font-semibold">{isProduct ? 'Vendre sur un autre site' : 'Afficher la boutique sur un autre site'}</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Collez l'un de ces codes sur votre site, votre blog ou votre page de vente (WordPress, Wix, Blogger, Systeme.io…). L'achat se
-          fait sur BlackStore, dans un nouvel onglet. Les visites venues de là apparaissent dans les statistiques sous « Widget d'achat ».
+          fait sur Kit Studio, dans un nouvel onglet. Les visites venues de là apparaissent dans les statistiques sous « Widget d'achat ».
         </p>
       </div>
 
@@ -102,7 +102,7 @@ export function EmbedWidget(props: Props) {
               />
               <CodeBlock
                 title="Bouton"
-                hint="Un bouton orange qui mène à la commande. Vous pouvez changer le texte entre les balises."
+                hint="Un bouton violet qui mène à la commande. Vous pouvez changer le texte entre les balises."
                 code={`<a href="${base}/acheter/${slug}?${SOURCE}" target="_blank" rel="noopener" style="${BUTTON_STYLE}">${
                   props.price === 0 ? 'Télécharger gratuitement' : 'Acheter maintenant'
                 }</a>`}

@@ -21,7 +21,7 @@ export function ProductsCatalog() {
   if (isError) {
     const message = isApiError(error)
       ? error.message
-      : 'Impossible de joindre l&apos;API BlackStore';
+      : 'Impossible de joindre l&apos;API Kit Studio';
 
     return (
       <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm">

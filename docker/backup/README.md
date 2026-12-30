@@ -1,4 +1,4 @@
-# Sauvegardes de BlackStore
+# Sauvegardes de Kit Studio
 
 L'API fait chaque nuit à 2 h 30 (heure du Cameroun) une maintenance automatique, visible dans l'admin (page « Sauvegardes ») :
 

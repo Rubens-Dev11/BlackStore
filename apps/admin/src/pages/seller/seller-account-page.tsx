@@ -86,7 +86,7 @@ function PinSection({ me }: { me: SellerProfile | undefined }) {
         <h2 className="text-sm font-semibold">Code PIN</h2>
         <p className="mt-1 text-xs text-muted-foreground">
           Six chiffres demandés pour retirer vos gains et pour créer une clé d'API, même quand vous êtes déjà connecté. Choisissez un code
-          différent de celui de votre Mobile Money et ne le donnez à personne : l'équipe BlackStore ne vous le demandera jamais.
+          différent de celui de votre Mobile Money et ne le donnez à personne : l'équipe Kit Studio ne vous le demandera jamais.
         </p>
       </div>
 

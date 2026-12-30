@@ -5,7 +5,7 @@ import { isIP } from 'net';
 export const WEBHOOK_EVENTS = ['sale.completed', 'sale.refunded'] as const;
 export type WebhookEvent = (typeof WEBHOOK_EVENTS)[number] | 'test';
 
-/** Plafonds par boutique (et pour BlackStore). */
+/** Plafonds par boutique (et pour Kit Studio). */
 export const MAX_INTEGRATIONS_PER_OWNER = 10;
 export const MAX_API_KEYS_PER_OWNER = 5;
 /** Un branchement qui échoue 20 fois d'affilée est mis en pause (l'outil a sûrement été supprimé). */
@@ -19,7 +19,7 @@ export const DELIVERY_KEEP_DAYS = 30;
 /** Préfixe des clés d'API : « bs_ » puis 40 caractères aléatoires. */
 export const API_KEY_PREFIX = 'bs_';
 
-/** store : API publique d'une boutique (ou de BlackStore) ; agents : API des agents, clé créée par l'admin. */
+/** store : API publique d'une boutique (ou de Kit Studio) ; agents : API des agents, clé créée par l'admin. */
 export const API_KEY_SCOPES = ['store', 'agents'] as const;
 export type ApiKeyScope = (typeof API_KEY_SCOPES)[number];
 

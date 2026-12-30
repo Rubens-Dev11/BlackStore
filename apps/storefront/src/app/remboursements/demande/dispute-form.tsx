@@ -13,12 +13,12 @@ import {
 } from '@/lib/api/disputes';
 
 const FIELD =
-  'w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2.5 text-white placeholder-zinc-500 outline-none transition-colors focus:border-orange-500';
+  'w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2.5 text-white placeholder-zinc-500 outline-none transition-colors focus:border-brand-500';
 const LABEL = 'mb-1 block text-sm font-medium text-zinc-300';
 const CHOICE =
-  'flex cursor-pointer gap-3 rounded-lg border border-zinc-800 bg-zinc-900/60 p-3 transition-colors hover:border-zinc-600 has-[:checked]:border-orange-500 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50';
+  'flex cursor-pointer gap-3 rounded-lg border border-zinc-800 bg-zinc-900/60 p-3 transition-colors hover:border-zinc-600 has-[:checked]:border-brand-500 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50';
 const BUTTON =
-  'flex w-full items-center justify-center gap-2 rounded-lg bg-orange-500 px-6 py-3 font-semibold text-white transition-colors hover:bg-orange-600 disabled:opacity-60 sm:w-auto';
+  'flex w-full items-center justify-center gap-2 rounded-lg bg-brand-500 px-6 py-3 font-semibold text-white transition-colors hover:bg-brand-600 disabled:opacity-60 sm:w-auto';
 
 const formatDate = (iso: string) =>
   new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Douala' }).format(new Date(iso));
@@ -134,7 +134,7 @@ export function DisputeForm({ initialOrderNumber }: { initialOrderNumber: string
         </div>
         <p className="text-xs text-zinc-500">
           Le numéro commence par BS- : il figure dans l’e-mail de confirmation de la commande. Débité sans commande confirmée ?{' '}
-          <Link href="/contact?sujet=refund" className="text-orange-400 hover:underline">Écrivez-nous</Link>.
+          <Link href="/contact?sujet=refund" className="text-brand-400 hover:underline">Écrivez-nous</Link>.
         </p>
         {errorBox}
         <button type="submit" disabled={busy} className={BUTTON}>
@@ -154,7 +154,7 @@ export function DisputeForm({ initialOrderNumber }: { initialOrderNumber: string
         <p className="text-zinc-300">
           Commande <strong className="text-white">{order.orderNumber}</strong>, payée le {formatDate(order.paidAt)}
         </p>
-        <button type="button" onClick={() => { setOrder(null); setError(null); }} className="text-orange-400 hover:underline">
+        <button type="button" onClick={() => { setOrder(null); setError(null); }} className="text-brand-400 hover:underline">
           Changer de commande
         </button>
       </div>
@@ -171,7 +171,7 @@ export function DisputeForm({ initialOrderNumber }: { initialOrderNumber: string
         <legend className="mb-2 text-lg font-semibold text-white">2. Produit concerné</legend>
         {order.items.map((item) => (
           <label key={item.id} className={CHOICE}>
-            <input type="radio" name="item" value={item.id} checked={itemId === item.id} disabled={!!item.blocker} onChange={() => setItemId(item.id)} className="mt-1 accent-orange-500" />
+            <input type="radio" name="item" value={item.id} checked={itemId === item.id} disabled={!!item.blocker} onChange={() => setItemId(item.id)} className="mt-1 accent-brand-500" />
             <span className="text-sm">
               <span className="font-medium text-white">{item.productName}</span>
               <span className="text-zinc-400"> — {formatFcfa(item.price)}</span>
@@ -189,7 +189,7 @@ export function DisputeForm({ initialOrderNumber }: { initialOrderNumber: string
               const disabled = r.value === 'double_payment' ? !order.openForDoublePayment : !order.open;
               return (
                 <label key={r.value} className={CHOICE}>
-                  <input type="radio" name="reason" value={r.value} checked={reason === r.value} disabled={disabled} onChange={() => setReason(r.value)} className="mt-1 accent-orange-500" />
+                  <input type="radio" name="reason" value={r.value} checked={reason === r.value} disabled={disabled} onChange={() => setReason(r.value)} className="mt-1 accent-brand-500" />
                   <span className="text-sm">
                     <span className="font-medium text-white">{r.label}</span>
                     <span className="block text-xs text-zinc-400">{r.hint}</span>
@@ -199,7 +199,7 @@ export function DisputeForm({ initialOrderNumber }: { initialOrderNumber: string
             })}
             <p className="text-xs text-zinc-500">
               Un changement d’avis après le téléchargement n’est pas remboursé (voir la{' '}
-              <Link href="/remboursements" className="text-orange-400 hover:underline">politique de remboursement</Link>).
+              <Link href="/remboursements" className="text-brand-400 hover:underline">politique de remboursement</Link>).
             </p>
           </fieldset>
 
@@ -228,7 +228,7 @@ export function DisputeForm({ initialOrderNumber }: { initialOrderNumber: string
                 ] as const
               ).map(([value, label]) => (
                 <label key={value} className={CHOICE}>
-                  <input type="radio" name="operator" value={value} checked={operator === value} onChange={() => setOperator(value)} className="accent-orange-500" />
+                  <input type="radio" name="operator" value={value} checked={operator === value} onChange={() => setOperator(value)} className="accent-brand-500" />
                   <span className="text-sm font-medium text-white">{label}</span>
                 </label>
               ))}
@@ -258,7 +258,7 @@ export function DisputeForm({ initialOrderNumber }: { initialOrderNumber: string
           </button>
           <p className="text-xs text-zinc-500">
             Vos informations servent seulement à traiter cette demande (voir la{' '}
-            <Link href="/confidentialite" className="text-orange-400 hover:underline">politique de confidentialité</Link>). Le vendeur voit votre
+            <Link href="/confidentialite" className="text-brand-400 hover:underline">politique de confidentialité</Link>). Le vendeur voit votre
             prénom et votre message, jamais votre e-mail ni votre numéro.
           </p>
         </>
@@ -268,7 +268,7 @@ export function DisputeForm({ initialOrderNumber }: { initialOrderNumber: string
       {!canRequest && order.open && eligibleItems.length === 0 && (
         <p className="text-sm text-zinc-400">
           Aucun produit de cette commande ne peut faire l’objet d’une nouvelle demande. Une question ?{' '}
-          <Link href={`/contact?sujet=refund&commande=${order.orderNumber}`} className="text-orange-400 hover:underline">Écrivez-nous</Link>.
+          <Link href={`/contact?sujet=refund&commande=${order.orderNumber}`} className="text-brand-400 hover:underline">Écrivez-nous</Link>.
         </p>
       )}
     </form>

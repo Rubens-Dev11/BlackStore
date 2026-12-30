@@ -73,28 +73,28 @@ export interface PlanInput {
 }
 
 /**
- * Quand un retrait peut partir tout seul. sendAfter absent : l'équipe BlackStore décide (envoi par
+ * Quand un retrait peut partir tout seul. sendAfter absent : l'équipe Kit Studio décide (envoi par
  * SasPay en un clic, ou paiement à la main) ; waitReason explique pourquoi il attend.
  */
 export function planWithdrawal(input: PlanInput): { sendAfter: Date | null; waitReason: string | null } {
   if (!input.automatic) return { sendAfter: null, waitReason: null };
   if (input.sellerStatus !== 'approved') {
-    return { sendAfter: null, waitReason: "Votre compte vendeur n'est pas actif : l'équipe BlackStore traite ce retrait." };
+    return { sendAfter: null, waitReason: "Votre compte vendeur n'est pas actif : l'équipe Kit Studio traite ce retrait." };
   }
   if (!input.nameMatches) {
     return {
       sendAfter: null,
-      waitReason: "Le titulaire indiqué ne correspond pas au nom de votre pièce d'identité : l'équipe BlackStore vérifie avant l'envoi.",
+      waitReason: "Le titulaire indiqué ne correspond pas au nom de votre pièce d'identité : l'équipe Kit Studio vérifie avant l'envoi.",
     };
   }
   if (input.sellerSent24h + input.amount > input.sellerDaily) {
     return {
       sendAfter: null,
-      waitReason: `Au-delà de ${fcfa(input.sellerDaily)} envoyés en 24 heures, l'envoi est validé par l'équipe BlackStore.`,
+      waitReason: `Au-delà de ${fcfa(input.sellerDaily)} envoyés en 24 heures, l'envoi est validé par l'équipe Kit Studio.`,
     };
   }
   if (input.totalSent24h + input.amount > input.dailyTotal) {
-    return { sendAfter: null, waitReason: "Plafond d'envois de la journée atteint : l'équipe BlackStore valide l'envoi." };
+    return { sendAfter: null, waitReason: "Plafond d'envois de la journée atteint : l'équipe Kit Studio valide l'envoi." };
   }
   let sendAfter = input.requestedAt;
   let reason: string | null = null;
@@ -112,7 +112,7 @@ export function planWithdrawal(input: PlanInput): { sendAfter: Date | null; wait
 /**
  * Que faire après un refus de SasPay à la demande d'envoi :
  * - retry : issue inconnue (coupure, erreur du serveur, trop d'appels) → redemander plus tard avec la même clé ;
- * - reject : cet envoi est refusé (numéro, réseau) → rien n'est parti, l'équipe BlackStore reprend la main ;
+ * - reject : cet envoi est refusé (numéro, réseau) → rien n'est parti, l'équipe Kit Studio reprend la main ;
  * - pause : réglage à corriger chez SasPay (clé, IP, solde) → rien n'est parti et l'envoi automatique s'arrête.
  */
 export function classifyInitError(error: unknown): { kind: 'retry' | 'reject' | 'pause'; message: string } {

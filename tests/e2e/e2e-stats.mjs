@@ -212,7 +212,7 @@ check('relevé d’un vendeur', r.status === 200 && r.json.balance.closing === 1
 r = await call('GET', '/admin/stats/sellers', { token: adminToken });
 const line = r.json.sellers?.find((x) => x.sellerId === awa.id);
 check('classement : la boutique avec ses chiffres', r.status === 200 && line?.storeName === `Boutique stats ${run}` && line.sales === 4 && line.revenue === 8700 && line.commission === 870 && line.refunds === 1 && line.products === 3 && line.views === 5, line);
-check('classement : ligne BlackStore et vendeurs sans boutique absents', r.json.sellers.some((x) => x.sellerId === null && x.storeName === 'BlackStore') && !r.json.sellers.some((x) => x.sellerId === sansBoutique.id), r.json.sellers.length);
+check('classement : ligne Kit Studio et vendeurs sans boutique absents', r.json.sellers.some((x) => x.sellerId === null && x.storeName === 'Kit Studio') && !r.json.sellers.some((x) => x.sellerId === sansBoutique.id), r.json.sellers.length);
 check('classement : commission totale ≥ celle de la boutique', r.json.totals.commission >= 870 && r.json.totals.sellersRevenue >= 8700, r.json.totals);
 r = await call('GET', '/admin/stats/sellers', { token: awa.token });
 check('un vendeur n’a pas accès au classement (401)', r.status === 401, r.status);

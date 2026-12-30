@@ -38,10 +38,10 @@ export function SellerForgotPasswordPage() {
       footer={
         <>
           <p>
-            <Link to="/vendeur/connexion" className="text-orange-400 hover:underline">Retour à la connexion</Link>
+            <Link to="/vendeur/connexion" className="text-brand-400 hover:underline">Retour à la connexion</Link>
           </p>
           <p className="pt-2 text-xs text-gray-500">
-            Ce formulaire concerne les comptes vendeurs. Administrateur de BlackStore ?{' '}
+            Ce formulaire concerne les comptes vendeurs. Administrateur de Kit Studio ?{' '}
             <Link to="/login" className="text-gray-300 underline hover:text-white">Connexion admin</Link>, puis « Mot de passe oublié ».
           </p>
         </>

@@ -150,11 +150,11 @@ export function ProductPageClient({ product }: Props) {
           <p className="text-sm text-zinc-400">
             Vendu par{' '}
             {product.store ? (
-              <Link href={`/boutique/${product.store.slug}`} className="font-medium text-orange-400 hover:underline">
+              <Link href={`/boutique/${product.store.slug}`} className="font-medium text-brand-400 hover:underline">
                 {product.store.name}
               </Link>
             ) : (
-              <span className="font-medium text-white">BlackStore</span>
+              <span className="font-medium text-white">Kit Studio</span>
             )}
           </p>
 
@@ -167,7 +167,7 @@ export function ProductPageClient({ product }: Props) {
           <div className="flex gap-4 text-base sm:text-lg text-zinc-500">
             {parseInt(String(product.ratingCount ?? '0')) > 0 && (
               <span className="flex items-center gap-1">
-                <Star className="h-4 w-4 fill-orange-400 text-orange-400" />
+                <Star className="h-4 w-4 fill-brand-400 text-brand-400" />
                 <span className="font-medium text-white">
                     {parseFloat(String(product.ratingAvg ?? '0')).toFixed(1)}
                   </span>
@@ -182,7 +182,7 @@ export function ProductPageClient({ product }: Props) {
 
           {/* Prix */}
           <div className="flex items-baseline gap-3">
-            <span className="text-2xl sm:text-3xl font-bold text-orange-400">
+            <span className="text-2xl sm:text-3xl font-bold text-brand-400">
               {formatFcfa(product.price)}
             </span>
             {hasDiscount && (
@@ -202,7 +202,7 @@ export function ProductPageClient({ product }: Props) {
             {product.price === 0 ? (
               <button
                 onClick={handleBuyNow}
-                className="flex flex-1 w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-orange-500 px-6 py-3 font-semibold text-white transition-colors hover:bg-orange-600 active:scale-95"
+                className="flex flex-1 w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-brand-500 px-6 py-3 font-semibold text-white transition-colors hover:bg-brand-600 active:scale-95"
               >
                 <Download className="h-4 w-4" />
                 Télécharger maintenant
@@ -210,7 +210,7 @@ export function ProductPageClient({ product }: Props) {
             ) : (
               <button
                 onClick={handleBuyNow}
-                className="flex flex-1 w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-orange-500 px-6 py-3 font-semibold text-white transition-colors hover:bg-orange-600 active:scale-95"
+                className="flex flex-1 w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-brand-500 px-6 py-3 font-semibold text-white transition-colors hover:bg-brand-600 active:scale-95"
               >
                 <Zap className="h-4 w-4" />
                 Acheter maintenant
@@ -221,7 +221,7 @@ export function ProductPageClient({ product }: Props) {
               className={`flex flex-1 w-full sm:w-auto items-center justify-center gap-2 rounded-lg border px-6 py-3 font-semibold transition-all ${
                 addedToCart
                   ? 'border-green-500 bg-green-900/30 text-green-400'
-                  : 'border-zinc-600 text-zinc-300 hover:border-orange-500 hover:text-white'}`}
+                  : 'border-zinc-600 text-zinc-300 hover:border-brand-500 hover:text-white'}`}
             >
               {addedToCart ? (
                 <>

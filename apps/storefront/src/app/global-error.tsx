@@ -1,4 +1,5 @@
 'use client';
+import { LogoMark } from '@/components/layout/logo';
 
 /**
  * Dernier recours, quand même la mise en page du site n'a pas pu s'afficher.
@@ -14,7 +15,7 @@ export default function GlobalError({
   return (
     <html lang="fr">
       <head>
-        <title>Erreur | BlackStore</title>
+        <title>Erreur | Kit Studio</title>
         <meta name="robots" content="noindex" />
       </head>
       <body
@@ -25,19 +26,20 @@ export default function GlobalError({
           alignItems: 'center',
           justifyContent: 'center',
           padding: '16px',
-          background: '#09090b',
+          background: '#0B0913',
           color: '#f4f4f5',
           fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
           textAlign: 'center',
         }}
       >
         <main style={{ maxWidth: 480 }}>
-          <p style={{ margin: 0, fontSize: 28, fontWeight: 800 }}>
-            Black<span style={{ color: '#f97316' }}>Store</span>
+          <p style={{ margin: 0, fontSize: 28, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+            <LogoMark height={26} />
+            Kit Studio
           </p>
           <h1 style={{ margin: '24px 0 0', fontSize: 24 }}>Le site n&apos;a pas pu s&apos;afficher</h1>
           <p style={{ margin: '16px 0 0', color: '#a1a1aa', lineHeight: 1.6 }}>
-            BlackStore est peut-être en cours de mise à jour. Réessayez dans un instant ; si le problème continue, écrivez-nous depuis la page Contact.
+            Kit Studio est peut-être en cours de mise à jour. Réessayez dans un instant ; si le problème continue, écrivez-nous depuis la page Contact.
           </p>
           {error.digest && (
             <p style={{ margin: '12px 0 0', color: '#71717a', fontSize: 13 }}>Code de l&apos;erreur : {error.digest}</p>
@@ -46,7 +48,7 @@ export default function GlobalError({
             <button
               type="button"
               onClick={() => reset()}
-              style={{ height: 48, padding: '0 24px', border: 0, borderRadius: 8, background: '#f97316', color: '#fff', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}
+              style={{ height: 48, padding: '0 24px', border: 0, borderRadius: 8, background: '#7A4DFF', color: '#fff', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}
             >
               Réessayer
             </button>

@@ -32,7 +32,7 @@ export class TrackPageviewDto {
   @IsOptional()
   utmMedium?: string;
 
-  /** Site d'où vient le visiteur (« facebook.com »), quand ce n'est pas BlackStore. */
+  /** Site d'où vient le visiteur (« facebook.com »), quand ce n'est pas Kit Studio. */
   @ApiPropertyOptional({ example: 'facebook.com' })
   @IsString()
   @Matches(/^[a-z0-9.-]{1,100}$/)

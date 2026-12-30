@@ -4,7 +4,7 @@ Ces essais appellent l'API (port 3100) et la boutique (port 3001) comme le ferai
 l'administrateur, sur une base de test jetable. Ils vérifient chaque fonctionnalité : comptes vendeurs,
 boutiques, produits et antivirus, signalements, identité, portefeuille et retraits, code PIN des vendeurs, vidéos, textes légaux,
 sauvegardes, messages d'erreur, litiges, espace client, mot de passe admin, codes promo, statistiques,
-annonces de mises à jour, protection des PDF (filigrane, mot de passe), pixels publicitaires (Meta, TikTok, Google), widget d'achat (cartes et vitrines à intégrer sur un autre site), popups et bannières des boutiques et de BlackStore, e-mails automatiques (après un achat, relance des commandes non payées).
+annonces de mises à jour, protection des PDF (filigrane, mot de passe), pixels publicitaires (Meta, TikTok, Google), widget d'achat (cartes et vitrines à intégrer sur un autre site), popups et bannières des boutiques et de Kit Studio, e-mails automatiques (après un achat, relance des commandes non payées).
 
 Aucun secret n'est enregistré ici : `setup-test-env.sh` tire des mots de passe de test au hasard à chaque
 lancement (fichiers `test.env` et `api.env`, ignorés par Git).

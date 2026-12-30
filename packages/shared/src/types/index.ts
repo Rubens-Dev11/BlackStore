@@ -1,5 +1,5 @@
 /**
- * BlackStore domain types shared across API, storefront and admin.
+ * Kit Studio domain types shared across API, storefront and admin.
  */
 
 export enum Platform {

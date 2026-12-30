@@ -180,7 +180,7 @@ check('nom et e-mail de l’acheteur, sans son téléphone', sent?.body.customer
 check('retour vers la page de confirmation de la boutique', sent?.body.return_url === 'http://localhost:3001/commande/succes', sent?.body.return_url);
 check('commande rappelée dans les métadonnées', sent?.body.metadata?.order_number === orderA.orderNumber && sent?.body.metadata?.order_id === orderA.id, sent?.body.metadata);
 check('page valable 30 minutes', Math.abs(new Date(sent?.body.expires_at).getTime() - Date.now() - 30 * 60_000) < 60_000, sent?.body.expires_at);
-check('description lisible', sent?.body.description === `Commande BlackStore ${orderA.orderNumber}`, sent?.body.description);
+check('description lisible', sent?.body.description === `Commande Kit Studio ${orderA.orderNumber}`, sent?.body.description);
 check('session enregistrée « en attente »', sql(`select status || '|' || amount || '|' || currency from payment_attempts where session_id = '${sessionA}'`) === 'pending|2500|XAF');
 check('commande toujours en attente, sans référence', orderRow(orderA.id) === 'pending|-|-|false', orderRow(orderA.id));
 r = await call('POST', '/payments/initiate', { body: { orderId: orderA.id } });
@@ -346,7 +346,7 @@ section('Paiement en double');
 const orderI = await newOrder();
 r = await call('POST', '/payments/initiate', { body: { orderId: orderI.id } });
 const sessionI1 = r.json.paymentToken;
-// Seconde page ouverte hors de BlackStore (par exemple un ancien lien) : même commande, même montant.
+// Seconde page ouverte hors de Kit Studio (par exemple un ancien lien) : même commande, même montant.
 const extra = await fakeApi('POST', '/checkout-sessions/', { amount: '2500.00', currency: 'XAF', customer_email: orderI.buyerEmail, customer_name: 'Awa Sossou' });
 sql(`insert into payment_attempts (id, order_id, session_id, checkout_url, amount, updated_at) values (gen_random_uuid(), '${orderI.id}', '${extra.id}', '${extra.checkout_url}', 2500, now())`);
 await fakeSaspay('/_pay', { session_id: sessionI1, outcome: 'success', notify: true });

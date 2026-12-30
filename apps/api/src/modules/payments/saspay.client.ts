@@ -196,7 +196,7 @@ export class SaspayClient {
   }
 
   /**
-   * Envoi vers un numéro Mobile Money depuis le solde SasPay de BlackStore. La clé d'idempotence est
+   * Envoi vers un numéro Mobile Money depuis le solde SasPay de Kit Studio. La clé d'idempotence est
    * celle de l'envoi enregistré chez nous : la renvoyer après une coupure redonne la première réponse
    * au lieu d'envoyer l'argent une seconde fois. Jamais de nouvel essai automatique ici.
    */

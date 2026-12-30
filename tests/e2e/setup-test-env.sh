@@ -1,5 +1,5 @@
 #!/bin/bash
-# Environnement de test local BlackStore : secrets aléatoires, conteneurs (label bs-test=1), migrations, seed.
+# Environnement de test local Kit Studio : secrets aléatoires, conteneurs (label bs-test=1), migrations, seed.
 # Usage : bash setup-test-env.sh   (puis lancer l'API avec : . api.env ; node dist/src/main.js)
 set -e
 SP="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -21,7 +21,7 @@ export DATABASE_URL="postgresql://bstest:${BS_PG_PASS}@localhost:5434/bstest"
 export REDIS_URL="redis://localhost:6380" REDIS_HOST=localhost REDIS_PORT=6380
 export JWT_SECRET="$BS_JWT_SECRET" JWT_REFRESH_SECRET="$BS_JWT_REFRESH_SECRET"
 export MINIO_ENDPOINT=localhost MINIO_PORT=9010 MINIO_USE_SSL=false MINIO_ACCESS_KEY="$BS_MINIO_USER" MINIO_SECRET_KEY="$BS_MINIO_PASS" MINIO_BUCKET=bs-test MINIO_PUBLIC_URL=http://localhost:9010
-export SMTP_HOST=127.0.0.1 SMTP_PORT=1027 SMTP_USER= SMTP_PASS= SMTP_FROM="BlackStore Test <noreply@test.local>"
+export SMTP_HOST=127.0.0.1 SMTP_PORT=1027 SMTP_USER= SMTP_PASS= SMTP_FROM="Kit Studio Test <noreply@test.local>"
 export API_PUBLIC_URL=http://localhost:3100 SELLER_APP_URL=http://localhost:3002 STOREFRONT_URL=http://localhost:3001 BCRYPT_SALT_ROUNDS=10
 export CLAMAV_HOST=localhost CLAMAV_PORT=3310 ANNOUNCEMENT_SEND_INTERVAL_MS=20 AUTOMATION_TICK_MS=2000 AUTOMATION_SEND_INTERVAL_MS=0
 export INTEGRATIONS_ALLOW_PRIVATE_URLS=true INTEGRATION_RETRY_MS=300 BREVO_API_URL=http://127.0.0.1:3996/brevo/v3 MAILCHIMP_API_URL="http://127.0.0.1:3996/mailchimp/{dc}/3.0"

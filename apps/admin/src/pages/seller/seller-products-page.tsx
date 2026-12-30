@@ -79,7 +79,7 @@ export function SellerProductsPage() {
         <div className="rounded-lg border border-dashed bg-background p-8 text-center text-sm text-muted-foreground">
           <p>Vous n'avez pas encore de produit.</p>
           <p className="mt-1">
-            Votre premier produit est vérifié par l'équipe BlackStore avant sa mise en ligne ; les suivants sont publiés
+            Votre premier produit est vérifié par l'équipe Kit Studio avant sa mise en ligne ; les suivants sont publiés
             directement.
           </p>
         </div>

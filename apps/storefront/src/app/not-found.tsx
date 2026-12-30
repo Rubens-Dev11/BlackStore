@@ -17,7 +17,7 @@ export default function NotFound() {
       secondary={{ label: 'Nous contacter', href: '/contact' }}
       helpHref={null}
     >
-      <p>Cette adresse ne correspond à aucune page de BlackStore : elle est peut-être mal écrite, ou la page a été déplacée.</p>
+      <p>Cette adresse ne correspond à aucune page de Kit Studio : elle est peut-être mal écrite, ou la page a été déplacée.</p>
     </ErrorPanel>
   );
 }

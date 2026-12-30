@@ -35,7 +35,7 @@ export function SellerReceiptPage() {
       : []),
     ['Envoyé sur', `${OPERATOR_LABELS[receipt.operator]}, ${receipt.phone} (${receipt.accountName})`],
     ['Référence de la transaction', receipt.transferReference ?? '—'],
-    ...(receipt.paidVia ? ([['Envoyé par', receipt.paidVia === 'saspay' ? 'SasPay (envoi Mobile Money)' : 'L’équipe BlackStore']] as [string, string][]) : []),
+    ...(receipt.paidVia ? ([['Envoyé par', receipt.paidVia === 'saspay' ? 'SasPay (envoi Mobile Money)' : 'L’équipe Kit Studio']] as [string, string][]) : []),
     ['Demandé le', formatDateTime(receipt.createdAt)],
     ['Payé le', formatDateTime(receipt.processedAt)],
     ['Statut', WITHDRAWAL_STATUS_LABELS[receipt.status].label],
@@ -52,7 +52,7 @@ export function SellerReceiptPage() {
       <article className="rounded-lg border bg-background p-6 print:border-0 print:p-0">
         <header className="mb-6 flex items-start justify-between">
           <div>
-            <p className="text-xl font-bold">BlackStore</p>
+            <p className="text-xl font-bold">Kit Studio</p>
             <p className="text-xs text-muted-foreground">blackstore.pymail.cm</p>
           </div>
           <div className="text-right">
@@ -71,7 +71,7 @@ export function SellerReceiptPage() {
           </tbody>
         </table>
         <p className="mt-6 text-xs text-muted-foreground">
-          Ce montant correspond à vos ventes sur BlackStore, commission déduite. Conservez ce reçu pour votre comptabilité.
+          Ce montant correspond à vos ventes sur Kit Studio, commission déduite. Conservez ce reçu pour votre comptabilité.
         </p>
       </article>
     </div>

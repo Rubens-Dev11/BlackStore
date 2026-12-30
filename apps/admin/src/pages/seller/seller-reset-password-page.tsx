@@ -38,7 +38,7 @@ export function SellerResetPasswordPage() {
       <SellerAuthCard title="Lien incomplet">
         <div className="space-y-4">
           <AuthNotice tone="error">Ce lien est incomplet. Utilisez le bouton reçu par e-mail, ou demandez un nouveau lien.</AuthNotice>
-          <Link to="/vendeur/mot-de-passe-oublie" className="block text-center text-sm text-orange-400 hover:underline">
+          <Link to="/vendeur/mot-de-passe-oublie" className="block text-center text-sm text-brand-400 hover:underline">
             Demander un nouveau lien
           </Link>
         </div>
@@ -53,7 +53,7 @@ export function SellerResetPasswordPage() {
           <AuthNotice tone="success">Votre nouveau mot de passe est enregistré. Vous pouvez vous connecter.</AuthNotice>
           <Link
             to="/vendeur/connexion"
-            className="block w-full py-2 px-4 bg-orange-600 hover:bg-orange-700 text-white text-center font-semibold rounded-md"
+            className="block w-full py-2 px-4 bg-brand-600 hover:bg-brand-700 text-white text-center font-semibold rounded-md"
           >
             Se connecter
           </Link>
@@ -66,7 +66,7 @@ export function SellerResetPasswordPage() {
     <SellerAuthCard
       title="Nouveau mot de passe"
       footer={
-        <Link to="/vendeur/mot-de-passe-oublie" className="text-orange-400 hover:underline">Demander un nouveau lien</Link>
+        <Link to="/vendeur/mot-de-passe-oublie" className="text-brand-400 hover:underline">Demander un nouveau lien</Link>
       }
     >
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>

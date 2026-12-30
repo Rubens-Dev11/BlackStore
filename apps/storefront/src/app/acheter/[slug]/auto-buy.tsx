@@ -42,10 +42,10 @@ export function AutoBuy({ product }: { product: BuyProduct }) {
   return (
     <div className="mx-auto flex max-w-md flex-col items-center gap-3 px-4 py-24 text-center">
       <TrackingPage productIds={[product.id]} />
-      <Loader2 className="h-8 w-8 animate-spin text-orange-400" aria-hidden="true" />
+      <Loader2 className="h-8 w-8 animate-spin text-brand-400" aria-hidden="true" />
       <p className="text-lg font-semibold text-white">Préparation de votre commande…</p>
       <p className="text-sm text-zinc-400">{product.name}</p>
-      <Link href="/commande" className="text-sm font-medium text-orange-400 hover:underline">
+      <Link href="/commande" className="text-sm font-medium text-brand-400 hover:underline">
         Continuer vers la commande
       </Link>
     </div>

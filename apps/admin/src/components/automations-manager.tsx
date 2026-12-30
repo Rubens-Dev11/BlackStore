@@ -42,7 +42,7 @@ interface AutomationsResponse {
 export const AUTOMATION_STATES: Record<AutomationState, { label: string; tone: keyof typeof TONE_CLASSES }> = {
   active: { label: 'Active', tone: 'green' },
   paused: { label: 'En pause', tone: 'gray' },
-  removed: { label: 'Retiré par BlackStore', tone: 'red' },
+  removed: { label: 'Retiré par Kit Studio', tone: 'red' },
 };
 
 const TRIGGERS: Record<AutomationTrigger, { label: string; help: string; after: string }> = {
@@ -139,27 +139,27 @@ function EmailPreview({ form, owner, productName }: { form: FormState; owner: st
   const paragraphs = fill(form.message.trim() || 'Votre message apparaîtra ici.', values)
     .split(/\n\s*\n/)
     .filter(Boolean);
-  const isBlackStore = owner === 'BlackStore';
-  const where = isBlackStore ? 'sur BlackStore' : `chez ${owner} sur BlackStore`;
+  const isPlatform = owner === 'Kit Studio';
+  const where = isPlatform ? 'sur Kit Studio' : `chez ${owner} sur Kit Studio`;
   const button =
-    form.buttonLabel.trim() ? fill(form.buttonLabel.trim(), values) : form.trigger === 'abandoned' ? 'Finaliser ma commande' : isBlackStore ? 'Découvrir BlackStore' : 'Voir la boutique';
+    form.buttonLabel.trim() ? fill(form.buttonLabel.trim(), values) : form.trigger === 'abandoned' ? 'Finaliser ma commande' : isPlatform ? 'Découvrir Kit Studio' : 'Voir la boutique';
   return (
     <div className="overflow-hidden rounded-md border text-sm">
       <div className="space-y-0.5 border-b bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
         <p>
-          De : <span className="text-foreground">{isBlackStore ? 'BlackStore' : `${owner} via BlackStore`}</span>
+          De : <span className="text-foreground">{isPlatform ? 'Kit Studio' : `${owner} via Kit Studio`}</span>
         </p>
         <p>
           Objet : <span className="font-medium text-foreground">{fill(form.subject.trim() || 'Objet de l’e-mail', values)}</span>
         </p>
       </div>
       <div className="space-y-3 bg-zinc-950 p-5 text-zinc-100">
-        <p className="text-xl font-bold text-orange-500">BlackStore</p>
+        <p className="text-xl font-bold text-brand-400">Kit Studio</p>
         {paragraphs.map((p, i) => (
           <p key={i} className="whitespace-pre-line break-words">{p}</p>
         ))}
         <p className="pt-2">
-          <span className="inline-block rounded-md bg-orange-500 px-4 py-2.5 font-bold text-white">{button}</span>
+          <span className="inline-block rounded-md bg-brand-500 px-4 py-2.5 font-bold text-white">{button}</span>
         </p>
         <p className="text-xs text-zinc-400">
           {form.trigger === 'abandoned'
@@ -173,7 +173,7 @@ function EmailPreview({ form, owner, productName }: { form: FormState; owner: st
 }
 
 /**
- * E-mails automatiques, partagés par l'espace vendeur (sa boutique) et l'admin (produits vendus par BlackStore).
+ * E-mails automatiques, partagés par l'espace vendeur (sa boutique) et l'admin (produits vendus par Kit Studio).
  */
 export function AutomationsManager({
   basePath,
@@ -409,7 +409,7 @@ export function AutomationsManager({
             <input
               id="automation-button"
               maxLength={BUTTON_MAX}
-              placeholder={form.trigger === 'abandoned' ? 'Finaliser ma commande' : owner === 'BlackStore' ? 'Découvrir BlackStore' : 'Voir la boutique'}
+              placeholder={form.trigger === 'abandoned' ? 'Finaliser ma commande' : owner === 'Kit Studio' ? 'Découvrir Kit Studio' : 'Voir la boutique'}
               value={form.buttonLabel}
               onChange={(e) => set('buttonLabel', e.target.value)}
               className={INPUT_CLASS}
@@ -417,8 +417,8 @@ export function AutomationsManager({
             <p className="mt-1 text-xs text-muted-foreground">
               {form.trigger === 'abandoned'
                 ? 'Le bouton remet le produit dans le panier et ouvre la page de paiement.'
-                : owner === 'BlackStore'
-                  ? 'Le bouton mène à l’accueil de BlackStore.'
+                : owner === 'Kit Studio'
+                  ? 'Le bouton mène à l’accueil de Kit Studio.'
                   : 'Le bouton mène à votre boutique.'}
             </p>
           </div>
@@ -444,7 +444,7 @@ export function AutomationsManager({
       {data?.hasStore && (
         <p className="text-xs text-muted-foreground">
           Seules les commandes passées après la création d'un e-mail sont concernées, et chacune ne le reçoit qu'une fois. Une même adresse
-          reçoit au plus 3 e-mails automatiques par jour de {owner === 'BlackStore' ? 'BlackStore' : 'votre boutique'}.{' '}
+          reçoit au plus 3 e-mails automatiques par jour de {owner === 'Kit Studio' ? 'Kit Studio' : 'votre boutique'}.{' '}
           {data.unsubscribed > 0 && `${data.unsubscribed} adresse${data.unsubscribed > 1 ? 's se sont désinscrites' : ' s’est désinscrite'} : elles ne reçoivent rien.`}
         </p>
       )}

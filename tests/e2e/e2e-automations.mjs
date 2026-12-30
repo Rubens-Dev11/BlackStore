@@ -1,4 +1,4 @@
-// Essais de bout en bout : e-mails automatiques des boutiques et de BlackStore.
+// Essais de bout en bout : e-mails automatiques des boutiques et de Kit Studio.
 // Gestion par le vendeur et l'admin (validation, propriétaire, limite), envoi après un achat (délai, produit,
 // commandes antérieures ignorées, rattrapage limité à 7 jours, gratuit compris), relance des commandes non
 // payées (sauf si payée ou recommencée entre-temps, produit retiré), désinscription, limites par adresse,
@@ -143,7 +143,7 @@ const p2 = await publish(awa, `Guide relance ${run}`, 1500);
 const p3 = await publish(awa, `Modèle relance ${run}`, 1000);
 const free = await publish(awa, `Cadeau relance ${run}`, 0);
 const bobProduct = await publish(bob, `Produit de Bob relance ${run}`, 1000);
-const bs = (await call('POST', '/products', { token: admin, body: { name: `Logiciel BlackStore relance ${run}`, description: 'Produit vendu par BlackStore.', price: 3000, categoryId } })).json;
+const bs = (await call('POST', '/products', { token: admin, body: { name: `Logiciel Kit Studio relance ${run}`, description: 'Produit vendu par Kit Studio.', price: 3000, categoryId } })).json;
 await call('POST', `/products/${bs.id}/upload`, { token: admin, form: fileForm('setup.zip', 'PK-zip', 'application/zip') });
 await call('PATCH', `/products/${bs.id}`, { token: admin, body: { isActive: true } });
 check('vendeurs et produits prêts', [p1, p2, p3, free, bobProduct].every((p) => p.isPublic) && !!bs.id, [p1.isPublic, p2.isPublic, p3.isPublic, free.isPublic, bobProduct.isPublic]);
@@ -182,7 +182,7 @@ const bad = [
   [{ ...valid, message: undefined }, 'message absent'],
   [{ ...valid, buttonLabel: 'b'.repeat(41) }, 'texte du bouton trop long'],
   [{ ...valid, productId: bobProduct.id }, 'produit d’un autre vendeur'],
-  [{ ...valid, productId: bs.id }, 'produit de BlackStore'],
+  [{ ...valid, productId: bs.id }, 'produit de Kit Studio'],
   [{ ...valid, productId: 'pas-un-uuid' }, 'produit invalide'],
   [{ ...valid, isActive: 'false' }, 'état « false » en texte'],
   [{ ...valid, storeId: bob.id }, 'champ inconnu (boutique)'],
@@ -234,8 +234,8 @@ check('e-mail parti au tour suivant', sent1, delivery(a1.id, o1.id));
 let box = await autoMails(client('un'));
 const m1 = box.find((m) => m.subject.startsWith('Merci Mireille'));
 check('objet complété : prénom et produit', m1?.subject === `Merci Mireille pour ${p1.name}`, box.map((m) => m.subject));
-check('expéditeur « Boutique via BlackStore », adresse de BlackStore',
-  !!m1 && m1.from.includes(`${awa.name} via BlackStore`) && m1.from.includes('<noreply@test.local>'), m1?.from);
+check('expéditeur « Boutique via Kit Studio », adresse de Kit Studio',
+  !!m1 && m1.from.includes(`${awa.name} via Kit Studio`) && m1.from.includes('<noreply@test.local>'), m1?.from);
 check('message complété, paragraphes, sans HTML du vendeur',
   !!m1 && m1.body.includes('Bonjour Mireille,') && m1.body.includes(`Merci d’avoir choisi ${p1.name} chez ${awa.name}.<br>`) &&
   m1.body.includes('&lt;b&gt;pas de HTML&lt;/b&gt;') && !m1.body.includes('<b>pas de HTML'), m1?.body.slice(0, 600));
@@ -243,7 +243,7 @@ check('bouton vers la boutique, provenance « email-auto »',
   !!m1 && m1.body.includes(`href="${STOREFRONT}/boutique/${awa.slug}?utm_source=email-auto"`) && m1.body.includes(`Voir ${awa.name}`), m1?.body);
 const unsubscribeToken = m1?.body.match(/\/desabonnement\?jeton=([A-Za-z0-9_-]+\.[A-Za-z0-9_-]{32})/)?.[1];
 check('raison de l’envoi, espace client et lien de désinscription',
-  !!m1 && m1.body.includes(`vous avez commandé chez ${awa.name} sur BlackStore`) && m1.body.includes(`${STOREFRONT}/mon-espace`) &&
+  !!m1 && m1.body.includes(`vous avez commandé chez ${awa.name} sur Kit Studio`) && m1.body.includes(`${STOREFRONT}/mon-espace`) &&
   m1.body.includes('Ne plus recevoir ces e-mails') && !!unsubscribeToken, m1?.body.slice(-700));
 check('désinscription en un clic (List-Unsubscribe)',
   !!m1 && m1.header('List-Unsubscribe').includes(`${API}/announcements/unsubscribe?jeton=`) && m1.header('List-Unsubscribe-Post') === 'List-Unsubscribe=One-Click',
@@ -403,7 +403,7 @@ check('liste des vendeurs : avec la boutique et les compteurs', r.status === 200
 r = await call('PATCH', `/admin/automations/vendeurs/${b1.id}`, { token: admin, body: { disabledByAdmin: true } });
 check('retirée par l’admin', r.status === 200 && r.json.state === 'removed', r.json);
 r = await call('PATCH', `/seller/automations/${b1.id}`, { token: awa.token, body: { isActive: true } });
-check('le vendeur ne peut plus la réactiver (409)', r.status === 409 && /retiré par BlackStore/.test(msg(r)), [r.status, msg(r)]);
+check('le vendeur ne peut plus la réactiver (409)', r.status === 409 && /retiré par Kit Studio/.test(msg(r)), [r.status, msg(r)]);
 r = await call('PATCH', `/seller/automations/${b1.id}`, { token: awa.token, body: { subject: 'Nouvel objet {client}' } });
 check('mais peut encore la modifier', r.status === 200 && r.json.state === 'removed', r.json);
 const n5 = await order(p1, client('retiree'), { pay: false });
@@ -416,22 +416,22 @@ check('rétablie : la relance part', await until(() => delivery(b1.id, n5.id) ==
 r = await call('PATCH', `/admin/automations/vendeurs/${b1.id}`, { token: admin, body: { disabledByAdmin: 'true' } });
 check('valeur « true » en texte refusée (400)', r.status === 400, r.status);
 
-// E-mails de BlackStore pour ses propres produits.
+// E-mails de Kit Studio pour ses propres produits.
 r = await call('POST', '/admin/automations', { token: admin, body: { trigger: 'purchase', delayHours: 0, productId: p1.id, subject: 'Merci', message: 'Merci pour votre achat chez nous.' } });
-check('BlackStore : produit d’un vendeur refusé (400)', r.status === 400, [r.status, msg(r)]);
+check('Kit Studio : produit d’un vendeur refusé (400)', r.status === 400, [r.status, msg(r)]);
 r = await call('POST', '/admin/automations', { token: admin, body: { trigger: 'purchase', delayHours: 0, productId: bs.id, subject: 'Merci {client} !', message: 'Bonjour {client}, merci pour {produit}.' } });
 const bsAuto = r.json;
-check('BlackStore : création', r.status === 201 && bsAuto.productId === bs.id, r.json);
+check('Kit Studio : création', r.status === 201 && bsAuto.productId === bs.id, r.json);
 r = await call('GET', '/admin/automations', { token: admin });
-check('BlackStore : liste à part (pas celles des vendeurs)', r.status === 200 && r.json.owner === 'BlackStore' && r.json.automations.some((a) => a.id === bsAuto.id) && !r.json.automations.some((a) => a.id === b1.id), r.json.owner);
+check('Kit Studio : liste à part (pas celles des vendeurs)', r.status === 200 && r.json.owner === 'Kit Studio' && r.json.automations.some((a) => a.id === bsAuto.id) && !r.json.automations.some((a) => a.id === b1.id), r.json.owner);
 r = await call('PATCH', `/admin/automations/vendeurs/${bsAuto.id}`, { token: admin, body: { disabledByAdmin: true } });
-check('BlackStore : pas de « retrait » de ses propres e-mails (404)', r.status === 404, r.status);
+check('Kit Studio : pas de « retrait » de ses propres e-mails (404)', r.status === 404, r.status);
 const oBs = await order(bs, client('blackstore'));
-check('achat d’un produit BlackStore : e-mail parti', await until(() => delivery(bsAuto.id, oBs.id) === 'sent'), delivery(bsAuto.id, oBs.id));
+check('achat d’un produit Kit Studio : e-mail parti', await until(() => delivery(bsAuto.id, oBs.id) === 'sent'), delivery(bsAuto.id, oBs.id));
 const mBs = (await autoMails(client('blackstore')))[0];
-check('expéditeur BlackStore, bouton vers l’accueil',
-  !!mBs && mBs.subject === 'Merci Mireille !' && mBs.from.includes('BlackStore') && !mBs.from.includes('via') && mBs.from.includes('<noreply@test.local>') &&
-  mBs.body.includes(`href="${STOREFRONT}/?utm_source=email-auto"`) && mBs.body.includes('Découvrir BlackStore') && mBs.body.includes('vous avez commandé sur BlackStore.'),
+check('expéditeur Kit Studio, bouton vers l’accueil',
+  !!mBs && mBs.subject === 'Merci Mireille !' && mBs.from.includes('Kit Studio') && !mBs.from.includes('via') && mBs.from.includes('<noreply@test.local>') &&
+  mBs.body.includes(`href="${STOREFRONT}/?utm_source=email-auto"`) && mBs.body.includes('Découvrir Kit Studio') && mBs.body.includes('vous avez commandé sur Kit Studio.'),
   [mBs?.subject, mBs?.from]);
 r = await call('POST', `/admin/automations/${bsAuto.id}/essai`, { token: admin });
 check('essai de l’admin', r.status === 200 && r.json.sentTo === 'ad•••@blackstore.cm', r.json);
@@ -444,7 +444,7 @@ const stats = (await call('GET', '/seller/stats?period=30j', { token: awa.token 
 const source = stats.sources?.find((s) => s.label === 'E-mails automatiques');
 check('visites venues des e-mails regroupées sous « E-mails automatiques »', source?.views === 1, stats.sources);
 r = await call('GET', '/legal');
-check('textes légaux en version 2026-12-17', r.json.version === '2026-12-17', r.json.version);
+check('textes légaux en version 2026-12-30', r.json.version === '2026-12-30', r.json.version);
 let p = await page('/confidentialite');
 check('confidentialité : e-mails des boutiques, conservation, version du 11 décembre',
   p.status === 200 && p.html.includes("Vous écrire de la part d'une boutique") && p.html.includes('des e-mails automatiques des boutiques') && p.html.includes('17 décembre 2026'));

@@ -28,7 +28,7 @@ export function OpenSession({ jeton }: { jeton: string }) {
 
   return (
     <div className="mx-auto max-w-md text-center">
-      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-orange-500/10 text-orange-400 ring-1 ring-orange-500/25">
+      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-500/10 text-brand-400 ring-1 ring-brand-500/25">
         <KeyRound className="h-8 w-8" aria-hidden="true" />
       </div>
       <h1 className="mt-6 text-2xl font-bold text-white">Ouvrir votre espace client</h1>
@@ -36,7 +36,7 @@ export function OpenSession({ jeton }: { jeton: string }) {
       {error ? (
         <div className="mt-6 space-y-4" role="alert">
           <p className="rounded-lg border border-red-900 bg-red-950/50 px-3 py-2 text-sm text-red-300">{error}</p>
-          <Link href="/mon-espace" className="inline-flex rounded-lg bg-orange-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-orange-600">
+          <Link href="/mon-espace" className="inline-flex rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-600">
             Recevoir un nouveau lien
           </Link>
         </div>
@@ -45,7 +45,7 @@ export function OpenSession({ jeton }: { jeton: string }) {
           type="button"
           onClick={open}
           disabled={busy}
-          className="mt-8 inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-orange-500 px-6 text-sm font-semibold text-white hover:bg-orange-600 disabled:opacity-60"
+          className="mt-8 inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-brand-500 px-6 text-sm font-semibold text-white hover:bg-brand-600 disabled:opacity-60"
         >
           {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
           {busy ? 'Ouverture…' : 'Ouvrir mon espace'}

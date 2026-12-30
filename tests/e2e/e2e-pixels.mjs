@@ -1,5 +1,5 @@
 // Essais de bout en bout : pixels publicitaires (Meta, TikTok, Google Analytics, Google Tag Manager).
-// Réglages de BlackStore (admin) et des boutiques (vendeurs), identifiants seuls (aucun code accepté),
+// Réglages de Kit Studio (admin) et des boutiques (vendeurs), identifiants seuls (aucun code accepté),
 // pixels renvoyés à la boutique selon la page (boutique, produits), vendeurs suspendus et produits retirés
 // exclus, textes légaux et code du bandeau d'accord dans la boutique.
 // Usage : BS_ADMIN_PASSWORD=… BS_PG_PASS=… [STOREFRONT=http://localhost:3001] node e2e-pixels.mjs
@@ -84,18 +84,18 @@ const awa = await makeSeller('awa');
 const bob = await makeSeller('bob');
 const a1 = await publish(awa, `Formation pixels ${run}`, 6560);
 const b1 = await publish(bob, `Modèles pixels ${run}`, 2000);
-const bs = (await call('POST', '/products', { token: admin, body: { name: `Logiciel BlackStore pixels ${run}`, description: 'Produit vendu par BlackStore.', price: 3000, categoryId } })).json;
+const bs = (await call('POST', '/products', { token: admin, body: { name: `Logiciel Kit Studio pixels ${run}`, description: 'Produit vendu par Kit Studio.', price: 3000, categoryId } })).json;
 await call('POST', `/products/${bs.id}/upload`, { token: admin, form: fileForm('setup.zip', 'PK-zip', 'application/zip') });
 await call('PATCH', `/products/${bs.id}`, { token: admin, body: { isActive: true } });
-check('deux boutiques, leurs produits publiés et un produit BlackStore', [a1, b1, bs].every((p) => !!p.id) &&
+check('deux boutiques, leurs produits publiés et un produit Kit Studio', [a1, b1, bs].every((p) => !!p.id) &&
   sql(`select count(*) from products where id in ('${a1.id}', '${b1.id}', '${bs.id}') and is_active and review_status = 'approved'`) === '3');
 
-// ── Réglages de BlackStore ──────────────────────────────────────────────
-section('Pixels de BlackStore (admin)');
+// ── Réglages de Kit Studio ──────────────────────────────────────────────
+section('Pixels de Kit Studio (admin)');
 let r = await call('GET', '/admin/tracking');
 check('sans connexion : refusé', r.status === 401, r.status);
 r = await call('PUT', '/admin/tracking', { token: awa.token, body: { metaPixelId: '1234567890123456' } });
-check('un vendeur ne règle pas les pixels de BlackStore', r.status === 401 || r.status === 403, r.status);
+check('un vendeur ne règle pas les pixels de Kit Studio', r.status === 401 || r.status === 403, r.status);
 r = await call('PUT', '/admin/tracking', { token: admin, body: { metaPixelId: 'abc' } });
 check('pixel Meta invalide : refusé en français', r.status === 400 && msg(r).includes('Identifiant du pixel Meta invalide'), [r.status, msg(r)]);
 r = await call('PUT', '/admin/tracking', { token: admin, body: { metaPixelId: "<script>fbq('init', '1234567890123456')</script>" } });
@@ -126,7 +126,7 @@ const storeBody = (seller, extra) => ({ name: `Boutique ${seller === awa ? 'awa'
 r = await call('PUT', '/seller/store', { token: awa.token, body: storeBody(awa, { tiktokPixelId: 'TROP-COURT' }) });
 check('pixel TikTok invalide refusé', r.status === 400 && msg(r).includes('Identifiant du pixel TikTok invalide'), [r.status, msg(r)]);
 r = await call('PUT', '/seller/store', { token: awa.token, body: storeBody(awa, { googleTagManagerId: 'GTM-AWA123' }) });
-check('Google Tag Manager réservé à BlackStore (un vendeur ne peut pas charger de conteneur)', r.status === 400, [r.status, msg(r)]);
+check('Google Tag Manager réservé à Kit Studio (un vendeur ne peut pas charger de conteneur)', r.status === 400, [r.status, msg(r)]);
 r = await call('PUT', '/seller/store', { token: awa.token, body: storeBody(awa, { metaPixelId: '5555 6666 7777 8888', tiktokPixelId: 'c4awapixel1234567890', googleAnalyticsId: 'g-awa12345' }) });
 check('pixels de la boutique enregistrés et normalisés', r.status === 200 && r.json.metaPixelId === AWA.metaPixelId && r.json.tiktokPixelId === AWA.tiktokPixelId && r.json.googleAnalyticsId === AWA.googleAnalyticsId, [r.status, r.json]);
 r = await call('GET', '/seller/store', { token: awa.token });
@@ -137,7 +137,7 @@ check('page publique de la boutique inchangée (pixels servis à part)', r.statu
 // ── Ce que reçoit la boutique ───────────────────────────────────────────
 section('Pixels renvoyés à la boutique selon la page');
 r = await call('GET', '/tracking');
-check('page sans contexte : pixels de BlackStore seulement', r.status === 200 && sameJson(r.json.platform, PLATFORM) && sameJson(r.json.sellers, []), r.json);
+check('page sans contexte : pixels de Kit Studio seulement', r.status === 200 && sameJson(r.json.platform, PLATFORM) && sameJson(r.json.sellers, []), r.json);
 check('gardé une minute en cache', r.headers.get('cache-control') === 'public, max-age=60', r.headers.get('cache-control'));
 r = await call('GET', `/tracking?store=${awa.slug}`);
 check('page boutique : pixels du vendeur en plus', sameJson(r.json.sellers, [{ store: awa.slug, productIds: [], ...AWA }]), r.json.sellers);
@@ -181,7 +181,7 @@ check('appelée à chaque page : 120 appels en une minute acceptés', burst.ever
 // ── Boutique ────────────────────────────────────────────────────────────
 section('Boutique : textes légaux et bandeau d’accord');
 r = await call('GET', '/legal');
-check('textes légaux en version 2026-12-17', r.json.version === '2026-12-17', r.json.version);
+check('textes légaux en version 2026-12-30', r.json.version === '2026-12-30', r.json.version);
 const page = async (path) => {
   const res = await fetch(STOREFRONT + path);
   return { status: res.status, text: await res.text() };

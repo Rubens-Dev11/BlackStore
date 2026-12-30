@@ -189,7 +189,7 @@ export function OrderSuccessClient() {
         </div>
         <p className="mt-8 text-gray-300">
           Retrouvez ces achats à tout moment dans{' '}
-          <Link href="/mon-espace" className="font-semibold text-orange-400 hover:underline">
+          <Link href="/mon-espace" className="font-semibold text-brand-400 hover:underline">
             votre espace « Mes achats »
           </Link>
           , avec l&apos;adresse {order.buyerEmail}.

@@ -86,11 +86,11 @@ model Product {
   announcements       ProductAnnouncement[]
   promotions          Promotion[]
   emailAutomations    EmailAutomation[]
-  // Boutique du vendeur ; vide pour les produits de BlackStore. Une boutique
+  // Boutique du vendeur ; vide pour les produits de Kit Studio. Une boutique
   // qui a des produits ne peut pas être supprimée.
   storeId             String?                        @map("store_id")
   store               Store?      @relation(fields: [storeId], references: [id], onDelete: Restrict)
-  // Validation des produits des vendeurs ; ceux de BlackStore sont validés d'office.
+  // Validation des produits des vendeurs ; ceux de Kit Studio sont validés d'office.
   reviewStatus        ProductReviewStatus @default(approved) @map("review_status")
   reviewNote          String?     @db.VarChar(500)   @map("review_note") // motif d'un refus
   submittedAt         DateTime?                      @map("submitted_at")
@@ -165,7 +165,7 @@ enum PromoDiscountType {
   amount
 }
 
-/// Code promo d'une boutique, ou de BlackStore (storeId vide) pour ses propres produits. Il ne réduit que
+/// Code promo d'une boutique, ou de Kit Studio (storeId vide) pour ses propres produits. Il ne réduit que
 /// les produits de son propriétaire ; un seul code par commande.
 model PromoCode {
   id              String            @id @default(uuid())
@@ -414,7 +414,7 @@ model MarketplaceSettings {
   contactEmail   String?  @db.VarChar(150)               @map("contact_email")
   contactPhone   String?  @db.VarChar(30)                @map("contact_phone")   // aussi WhatsApp
   hostingInfo    String?  @db.VarChar(300)               @map("hosting_info")    // nom et adresse de l'hébergeur
-  // Suivi publicitaire de BlackStore : identifiants seuls, chargés dans la boutique après l'accord du visiteur.
+  // Suivi publicitaire de Kit Studio : identifiants seuls, chargés dans la boutique après l'accord du visiteur.
   metaPixelId        String? @db.VarChar(20)             @map("meta_pixel_id")
   tiktokPixelId      String? @db.VarChar(30)             @map("tiktok_pixel_id")
   googleAnalyticsId  String? @db.VarChar(20)             @map("google_analytics_id")
@@ -501,7 +501,7 @@ model WalletEntry {
   type           WalletEntryType
   amount         Int             // FCFA pour le vendeur : positif = crédit, négatif = débit
   grossAmount    Int?                                  @map("gross_amount")    // vente : prix payé par le client
-  commission     Int?            // vente : part de BlackStore (négative pour un remboursement)
+  commission     Int?            // vente : part de Kit Studio (négative pour un remboursement)
   commissionRate Decimal?        @db.Decimal(5, 2)     @map("commission_rate") // taux appliqué
   availableAt    DateTime                              @map("available_at")    // retirable à partir de cette date
   orderItemId    String?                               @map("order_item_id")
@@ -600,7 +600,7 @@ model Dispute {
   reference           String              @unique @db.VarChar(20)                   // LIT-2026-12345
   orderItemId         String              @unique                @map("order_item_id")
   orderItem           OrderItem           @relation(fields: [orderItemId], references: [id])
-  sellerId            String?                                    @map("seller_id")  // absent : produit BlackStore
+  sellerId            String?                                    @map("seller_id")  // absent : produit Kit Studio
   seller              Seller?             @relation(fields: [sellerId], references: [id])
   reason              DisputeReason
   description         String              @db.VarChar(3000)
@@ -790,7 +790,7 @@ enum PromotionKind {
   popup  // fenêtre qui s'ouvre après quelques secondes, une fois par visiteur
 }
 
-/// Bannière ou popup d'une boutique, affichée sur sa page et ses fiches produits ; ou de BlackStore
+/// Bannière ou popup d'une boutique, affichée sur sa page et ses fiches produits ; ou de Kit Studio
 /// (storeId vide), affichée sur l'accueil et les fiches de ses propres produits. Texte brut seulement ;
 /// le bouton mène à un produit du même propriétaire (ou à sa boutique, ou à l'accueil).
 model Promotion {
@@ -830,7 +830,7 @@ enum AutomationTrigger {
   abandoned // commande commencée mais pas payée
 }
 
-/// E-mail envoyé automatiquement aux clients d'une boutique (ou de BlackStore, storeId vide) : après un achat
+/// E-mail envoyé automatiquement aux clients d'une boutique (ou de Kit Studio, storeId vide) : après un achat
 /// de ses produits, ou quand une commande de ses produits n'a pas été payée. Seules les commandes passées après
 /// la création de l'automatisation sont concernées ; les adresses désinscrites ne reçoivent rien.
 model EmailAutomation {
@@ -885,7 +885,7 @@ enum IntegrationKind {
   mailchimp // acheteurs d'accord ajoutés à une audience Mailchimp
 }
 
-/// Branchement d'une boutique (ou de BlackStore, storeId vide) vers un outil extérieur.
+/// Branchement d'une boutique (ou de Kit Studio, storeId vide) vers un outil extérieur.
 model Integration {
   id            String                @id @default(uuid())
   storeId       String?                                     @map("store_id")
@@ -936,7 +936,7 @@ model IntegrationDelivery {
   @@map("integration_deliveries")
 }
 
-/// Clé de l'API publique d'une boutique (ou de BlackStore) : seule son empreinte est gardée.
+/// Clé de l'API publique d'une boutique (ou de Kit Studio) : seule son empreinte est gardée.
 model ApiKey {
   id         String    @id @default(uuid())
   storeId    String?                          @map("store_id")
@@ -944,7 +944,7 @@ model ApiKey {
   name       String    @db.VarChar(60)
   prefix     String    @db.VarChar(16)        // début de la clé, pour la reconnaître
   keyHash    String    @unique @db.VarChar(64) @map("key_hash")
-  // store : ventes et produits du propriétaire (public/v1) ; agents : agents de BlackStore (agents/v1), créée par l'admin.
+  // store : ventes et produits du propriétaire (public/v1) ; agents : agents de Kit Studio (agents/v1), créée par l'admin.
   scope      String    @default("store") @db.VarChar(10)
   lastUsedAt DateTime?                        @map("last_used_at")
   createdAt  DateTime  @default(now())        @map("created_at")
@@ -990,7 +990,7 @@ model PaymentAttempt {
   currency             String               @default("XAF") @db.VarChar(3)
   transactionId        String?              @unique @map("transaction_id") @db.VarChar(64)
   transactionReference String?              @map("transaction_reference") @db.VarChar(100)
-  // Comptabilité : ce que le client a payé (frais compris) et ce que BlackStore reçoit.
+  // Comptabilité : ce que le client a payé (frais compris) et ce que Kit Studio reçoit.
   paidCurrency         String?              @map("paid_currency") @db.VarChar(3)
   chargedAmount        Decimal?             @map("charged_amount") @db.Decimal(14, 2)
   netAmount            Decimal?             @map("net_amount") @db.Decimal(14, 2)
@@ -1022,7 +1022,7 @@ model Payout {
   amount        Int                 // FCFA demandés
   operator      MobileMoneyOperator
   phone         String              @db.VarChar(20)      // +2376XXXXXXXX
-  feeMode       String              @db.VarChar(10)      @map("fee_mode")      // DEDUCTED (vendeur) | ADD_ON (BlackStore)
+  feeMode       String              @db.VarChar(10)      @map("fee_mode")      // DEDUCTED (vendeur) | ADD_ON (Kit Studio)
   trigger       String              @db.VarChar(10)      // auto | admin
   status        PayoutStatus        @default(sending)
   saspayId      String?             @unique @db.VarChar(64) @map("saspay_id")

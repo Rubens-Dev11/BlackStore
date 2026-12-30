@@ -7,11 +7,11 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Politique de remboursement',
-  description: 'Dans quels cas un produit acheté sur BlackStore est remboursé, et comment le demander.',
+  description: 'Dans quels cas un produit acheté sur Kit Studio est remboursé, et comment le demander.',
 };
 
 const LIST = 'list-disc space-y-1 pl-5';
-const LINK = 'text-orange-400 hover:underline';
+const LINK = 'text-brand-400 hover:underline';
 
 export default async function RefundsPage() {
   const info = await fetchLegalInfo();
@@ -74,7 +74,7 @@ export default async function RefundsPage() {
         <p>
           <Link
             href="/remboursements/demande"
-            className="inline-flex items-center rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-orange-600"
+            className="inline-flex items-center rounded-lg bg-brand-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-600"
           >
             Demander un remboursement
           </Link>
@@ -85,7 +85,7 @@ export default async function RefundsPage() {
         <ul className={LIST}>
           <li>
             Le vendeur est prévenu : il a 5 jours pour vous répondre, corriger son produit ou accepter le remboursement. Pour un produit vendu par
-            BlackStore, notre équipe examine directement la demande.
+            Kit Studio, notre équipe examine directement la demande.
           </li>
           <li>Notre équipe prend ensuite la décision et vous l'annonce par e-mail, en général sous 5 jours ouvrés.</li>
           <li>Si la demande est acceptée, le montant payé vous est renvoyé en entier par Mobile Money, par notre prestataire SasPay, sous 10 jours ouvrés ; un e-mail vous donne la référence de l'envoi.</li>
@@ -95,7 +95,7 @@ export default async function RefundsPage() {
       </LegalSection>
 
       <LegalSection title="5. Demandes abusives">
-        <p>BlackStore peut refuser les demandes manifestement abusives ou répétées, par exemple après avoir téléchargé et utilisé plusieurs produits.</p>
+        <p>Kit Studio peut refuser les demandes manifestement abusives ou répétées, par exemple après avoir téléchargé et utilisé plusieurs produits.</p>
       </LegalSection>
     </LegalPage>
   );

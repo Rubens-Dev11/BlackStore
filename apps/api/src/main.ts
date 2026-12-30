@@ -50,8 +50,8 @@ async function bootstrap(): Promise<void> {
   const nodeEnv = configService.get<string>('NODE_ENV', 'development');
   if (nodeEnv !== 'production') {
     const swaggerConfig = new DocumentBuilder()
-      .setTitle('BlackStore API')
-      .setDescription('API de la plateforme BlackStore — vente de produits numériques')
+      .setTitle('Kit Studio API')
+      .setDescription('API de la plateforme Kit Studio — vente de produits numériques')
       .setVersion('1.0.0')
       .addBearerAuth()
       .addTag('Auth', 'Authentification administrateur')
@@ -73,7 +73,7 @@ async function bootstrap(): Promise<void> {
   // 6. Start server
   const port = configService.get<number>('APP_PORT', 3000);
   await app.listen(port, '0.0.0.0');
-  console.log(`🚀 BlackStore API démarrée sur le port ${port}`);
+  console.log(`🚀 Kit Studio API démarrée sur le port ${port}`);
 }
 
 bootstrap();

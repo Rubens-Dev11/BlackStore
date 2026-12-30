@@ -82,9 +82,9 @@ export class CreateApiKeyDto {
   pin?: string;
 }
 
-/** Clé créée par l'administrateur : pour les ventes de BlackStore, ou pour ses agents. */
+/** Clé créée par l'administrateur : pour les ventes de Kit Studio, ou pour ses agents. */
 export class CreateAdminApiKeyDto extends CreateApiKeyDto {
-  @ApiPropertyOptional({ enum: API_KEY_SCOPES, description: 'store : ventes et produits de BlackStore ; agents : agents de BlackStore' })
+  @ApiPropertyOptional({ enum: API_KEY_SCOPES, description: 'store : ventes et produits de Kit Studio ; agents : agents de Kit Studio' })
   @IsOptional()
   @IsIn(API_KEY_SCOPES, { message: 'Type de clé inconnu.' })
   scope?: ApiKeyScope;
@@ -105,7 +105,7 @@ export class PublicWebhookDto {
   @IsIn(WEBHOOK_EVENTS, { each: true, message: 'Événement inconnu.' })
   events?: string[];
 
-  @ApiPropertyOptional({ description: 'Nom affiché dans BlackStore' })
+  @ApiPropertyOptional({ description: 'Nom affiché dans Kit Studio' })
   @IsOptional()
   @Transform(trimmed)
   @IsString()

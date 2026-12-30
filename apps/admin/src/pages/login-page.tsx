@@ -27,9 +27,9 @@ interface PendingChange {
 }
 
 const INPUT_CLASS =
-  'w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-orange-500';
+  'w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-brand-500';
 const BUTTON_CLASS =
-  'w-full py-2 px-4 bg-orange-600 hover:bg-orange-700 text-white font-semibold rounded-md transition duration-200 disabled:opacity-70';
+  'w-full py-2 px-4 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-md transition duration-200 disabled:opacity-70';
 
 const EMPTY_CHANGE = { code: '', newPassword: '', confirmPassword: '' };
 
@@ -167,10 +167,11 @@ export function LoginPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-950 px-4">
       <div className="w-full max-w-md p-8 bg-gray-800 rounded-lg">
-        <h1 className="text-2xl font-bold text-white text-center mb-6">BlackStore Admin</h1>
+        <img src="/logo.svg" alt="" className="mx-auto mb-3 h-12 w-12 rounded-xl" />
+        <h1 className="text-2xl font-bold text-white text-center mb-6">Kit Studio Admin</h1>
         {pending ? (
           <form onSubmit={handleChange} className="space-y-4">
-            <div className="rounded-md border border-orange-500/40 bg-gray-900 px-4 py-3 text-sm text-gray-300" role="status">
+            <div className="rounded-md border border-brand-500/40 bg-gray-900 px-4 py-3 text-sm text-gray-300" role="status">
               {pending.reason === 'forgot' ? (
                 <>
                   <p className="font-semibold text-white">Choisissez un nouveau mot de passe</p>
@@ -282,7 +283,7 @@ export function LoginPage() {
               <p className="mb-4 rounded-md border border-gray-600 bg-gray-900 px-4 py-3 text-sm text-gray-300" role="status">
                 Vous êtes connecté à un espace vendeur dans ce navigateur. Connectez-vous ici avec votre compte
                 administrateur, ou{' '}
-                <Link to="/vendeur" className="text-orange-400 underline hover:text-orange-300">
+                <Link to="/vendeur" className="text-brand-400 underline hover:text-brand-300">
                   retournez à l'espace vendeur
                 </Link>
                 .
@@ -330,7 +331,7 @@ export function LoginPage() {
               Mot de passe oublié ?
             </button>
             <p className="mt-4 text-center text-xs text-gray-500">
-              Vous vendez sur BlackStore ?{' '}
+              Vous vendez sur Kit Studio ?{' '}
               <Link to="/vendeur/connexion" className="text-gray-300 underline hover:text-white">Connexion vendeur</Link>
             </p>
           </>

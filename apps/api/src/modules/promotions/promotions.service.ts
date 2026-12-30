@@ -51,7 +51,7 @@ const NONE = { banner: null, popup: null } as { banner: PublicPromotion | null; 
 
 /**
  * Popups et bannières : un vendeur gère celles de sa boutique (affichées sur sa page et ses fiches
- * produits), l'admin celles de BlackStore (accueil et fiches de ses propres produits). Sur une page, on
+ * produits), l'admin celles de Kit Studio (accueil et fiches de ses propres produits). Sur une page, on
  * affiche au plus une bannière et une popup : les plus récentes parmi celles qui sont en cours.
  */
 @Injectable()
@@ -167,7 +167,7 @@ export class PromotionsService {
   }
 
   // ─────────────────────────────────────────────
-  // Gestion (storeId = boutique du vendeur, null = BlackStore)
+  // Gestion (storeId = boutique du vendeur, null = Kit Studio)
   // ─────────────────────────────────────────────
 
   async storeOfSeller(sellerId: string): Promise<{ id: string; name: string; slug: string } | null> {
@@ -217,14 +217,14 @@ export class PromotionsService {
     const created = await this.prisma.promotion.create({
       data: { ...data, storeId, kind: dto.kind, message: data.message ?? dto.message },
     });
-    this.logger.log(`${dto.kind === 'popup' ? 'Popup' : 'Bannière'} ${created.id} créée (${storeId ? `boutique ${storeId}` : 'BlackStore'})`);
+    this.logger.log(`${dto.kind === 'popup' ? 'Popup' : 'Bannière'} ${created.id} créée (${storeId ? `boutique ${storeId}` : 'Kit Studio'})`);
     return this.findView(storeId, created.id);
   }
 
   async update(storeId: string | null, id: string, dto: UpdatePromotionDto) {
     const existing = await this.owned(storeId, id);
     if (existing.disabledByAdmin && dto.isActive === true) {
-      throw new ConflictException('Cette annonce a été retirée par BlackStore : elle ne peut plus être affichée.');
+      throw new ConflictException('Cette annonce a été retirée par Kit Studio : elle ne peut plus être affichée.');
     }
     const data = await this.checkedData(storeId, existing.kind, dto, existing);
     await this.prisma.promotion.update({ where: { id }, data });
@@ -330,13 +330,13 @@ export class PromotionsService {
 
     if (dto.productId !== undefined) {
       if (dto.productId && !(await this.prisma.product.findFirst({ where: { id: dto.productId, storeId }, select: { id: true } }))) {
-        throw new BadRequestException(storeId ? 'Choisissez un produit de votre boutique.' : 'Choisissez un produit vendu par BlackStore.');
+        throw new BadRequestException(storeId ? 'Choisissez un produit de votre boutique.' : 'Choisissez un produit vendu par Kit Studio.');
       }
       data.productId = dto.productId;
     }
     if (dto.promoCodeId !== undefined) {
       if (dto.promoCodeId && !(await this.prisma.promoCode.findFirst({ where: { id: dto.promoCodeId, storeId }, select: { id: true } }))) {
-        throw new BadRequestException(storeId ? 'Choisissez un code promo de votre boutique.' : 'Choisissez un code promo de BlackStore.');
+        throw new BadRequestException(storeId ? 'Choisissez un code promo de votre boutique.' : 'Choisissez un code promo de Kit Studio.');
       }
       data.promoCodeId = dto.promoCodeId;
     }

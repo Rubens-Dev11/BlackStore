@@ -4,8 +4,8 @@
  * erreurs de validation (liste de messages).
  */
 
-export const NETWORK_ERROR = 'Impossible de joindre BlackStore. Vérifiez votre connexion internet, puis réessayez.';
-export const MAINTENANCE_ERROR = 'BlackStore est en cours de mise à jour. Réessayez dans une minute.';
+export const NETWORK_ERROR = 'Impossible de joindre Kit Studio. Vérifiez votre connexion internet, puis réessayez.';
+export const MAINTENANCE_ERROR = 'Kit Studio est en cours de mise à jour. Réessayez dans une minute.';
 
 const STATUS_MESSAGES: Record<number, string> = {
   413: 'Contenu trop volumineux.',

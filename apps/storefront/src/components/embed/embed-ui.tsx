@@ -5,7 +5,7 @@ import type { ProductSummary } from '@/lib/api/products';
 import type { StorePublic } from '@/lib/api/stores';
 
 /* Pages affichées dans le cadre d'un autre site : aucun en-tête, fond transparent, liens ouverts dans un nouvel
-   onglet (l'achat se fait sur BlackStore, jamais dans le cadre). Images en <img> : adresses signées du stockage. */
+   onglet (l'achat se fait sur Kit Studio, jamais dans le cadre). Images en <img> : adresses signées du stockage. */
 
 const THEMES = {
   sombre: {
@@ -13,14 +13,14 @@ const THEMES = {
     muted: 'text-zinc-400',
     faint: 'text-zinc-500',
     media: 'bg-zinc-800 text-zinc-600',
-    link: 'text-orange-400 hover:text-orange-300',
+    link: 'text-brand-400 hover:text-brand-300',
   },
   clair: {
     card: 'border-zinc-200 bg-white text-zinc-900',
     muted: 'text-zinc-600',
     faint: 'text-zinc-400',
     media: 'bg-zinc-100 text-zinc-400',
-    link: 'text-orange-600 hover:text-orange-700',
+    link: 'text-brand-600 hover:text-brand-700',
   },
 } as const;
 
@@ -35,7 +35,7 @@ function Price({ product, theme, large }: { product: Pick<ProductSummary, 'price
   const discount = discountPercent(product);
   return (
     <p className="flex flex-wrap items-baseline gap-x-2">
-      <span className={`${large ? 'text-xl' : 'text-base'} font-bold text-orange-500`}>
+      <span className={`${large ? 'text-xl' : 'text-base'} font-bold text-brand-400`}>
         {product.price === 0 ? 'Gratuit' : formatFcfa(product.price)}
       </span>
       {discount > 0 && <s className={`text-xs ${THEMES[theme].faint}`}>{formatFcfa(product.originalPrice!)}</s>}
@@ -67,7 +67,7 @@ function BuyButton({ product, compact }: { product: ProductSummary; compact?: bo
     <a
       href={buyPath(product.slug, WIDGET_SOURCE)}
       {...NEW_TAB}
-      className={`flex w-full items-center justify-center rounded-lg bg-orange-500 font-semibold text-white transition-colors hover:bg-orange-600 ${
+      className={`flex w-full items-center justify-center rounded-lg bg-brand-500 font-semibold text-white transition-colors hover:bg-brand-600 ${
         compact ? 'px-3 py-2 text-xs' : 'px-4 py-2.5 text-sm'
       }`}
     >
@@ -81,7 +81,7 @@ function Signature({ theme, text }: { theme: EmbedTheme; text: string }) {
     <p className={`text-center text-[11px] ${THEMES[theme].faint}`}>
       {text} ·{' '}
       <a href="/" {...NEW_TAB} className={`font-medium ${THEMES[theme].link}`}>
-        BlackStore
+        Kit Studio
       </a>
     </p>
   );
@@ -114,7 +114,7 @@ export function EmbedProductCard({
       <Cover product={product} theme={theme} href={href} />
       <div className="space-y-2 p-4">
         <p className={`text-xs ${t.muted}`}>
-          Vendu par <span className="font-medium">{storeName ?? 'BlackStore'}</span>
+          Vendu par <span className="font-medium">{storeName ?? 'Kit Studio'}</span>
         </p>
         <h1 className="line-clamp-2 text-base font-semibold leading-snug">
           <a href={href} {...NEW_TAB} className="hover:underline">
@@ -124,7 +124,7 @@ export function EmbedProductCard({
         {product.shortDescription && <p className={`line-clamp-2 text-sm ${t.muted}`}>{product.shortDescription}</p>}
         {ratingCount > 0 && (
           <p className={`flex items-center gap-1 text-xs ${t.muted}`}>
-            <Star className="h-3 w-3 fill-orange-400 text-orange-400" aria-hidden="true" />
+            <Star className="h-3 w-3 fill-brand-400 text-brand-400" aria-hidden="true" />
             {Number(product.ratingAvg ?? 0).toFixed(1)} ({ratingCount} avis)
           </p>
         )}
@@ -197,7 +197,7 @@ export function EmbedUnavailable({ theme, text }: { theme: EmbedTheme; text: str
     <div className={`mx-auto w-full max-w-sm rounded-2xl border p-6 text-center shadow-sm ${t.card}`}>
       <p className="text-sm">{text}</p>
       <a href="/" {...NEW_TAB} className={`mt-3 inline-block text-sm font-medium ${t.link}`}>
-        Voir le catalogue BlackStore
+        Voir le catalogue Kit Studio
       </a>
     </div>
   );

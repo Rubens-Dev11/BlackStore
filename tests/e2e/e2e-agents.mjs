@@ -1,4 +1,4 @@
-// Essais de bout en bout : accès réservé aux agents de BlackStore (n8n), « agents/v1 ».
+// Essais de bout en bout : accès réservé aux agents de Kit Studio (n8n), « agents/v1 ».
 // Clés (séparées de celles des boutiques), état de la place de marché sans donnée de contact, étapes des vendeurs
 // et e-mails d'accompagnement (une seule fois), signes à vérifier, validations transmises par l'administrateur,
 // brouillons de produits (dépôt, mise en vente, suppression), limites.
@@ -109,7 +109,7 @@ check('pas d’e-mail d’accompagnement avant la validation', r.status === 404,
 r = await act('POST', `/vendeurs/${sellerId}/valider`);
 check('vendeuse validée par la clé des agents', r.status === 200 && sql(`select status from sellers where id = '${sellerId}'`) === 'approved', [r.status, msg(r)]);
 await wait(500);
-check('elle reçoit l’e-mail de validation habituel', (await mails(email)).some((m) => m.includes('compte vendeur BlackStore est validé')));
+check('elle reçoit l’e-mail de validation habituel', (await mails(email)).some((m) => m.includes('compte vendeur Kit Studio est validé')));
 check('seconde validation refusée', (await act('POST', `/vendeurs/${sellerId}/valider`)).status === 409);
 check('vendeur inconnu : 404, identifiant invalide : 400', (await act('POST', '/vendeurs/00000000-0000-4000-8000-000000000000/valider')).status === 404 && (await act('POST', '/vendeurs/abc/valider')).status === 400);
 

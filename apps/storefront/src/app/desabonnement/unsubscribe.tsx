@@ -35,7 +35,7 @@ export function Unsubscribe({ jeton }: { jeton: string }) {
           L’adresse <span className="text-white">{done}</span> ne recevra plus nos annonces ni les e-mails automatiques des boutiques. Vos e-mails de commande et
           vos liens de téléchargement ne changent pas.
         </p>
-        <Link href="/" className="mt-8 inline-flex rounded-lg border border-zinc-700 px-5 py-2.5 text-sm text-white hover:border-orange-500">
+        <Link href="/" className="mt-8 inline-flex rounded-lg border border-zinc-700 px-5 py-2.5 text-sm text-white hover:border-brand-500">
           Retour à la boutique
         </Link>
       </div>
@@ -44,7 +44,7 @@ export function Unsubscribe({ jeton }: { jeton: string }) {
 
   return (
     <div className="mx-auto max-w-md text-center">
-      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-orange-500/10 text-orange-400 ring-1 ring-orange-500/25">
+      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-500/10 text-brand-400 ring-1 ring-brand-500/25">
         <BellOff className="h-8 w-8" aria-hidden="true" />
       </div>
       <h1 className="mt-6 text-2xl font-bold text-white">Ne plus recevoir nos e-mails</h1>
@@ -62,7 +62,7 @@ export function Unsubscribe({ jeton }: { jeton: string }) {
           type="button"
           onClick={confirm}
           disabled={busy}
-          className="mt-8 inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-orange-500 px-6 text-sm font-semibold text-white hover:bg-orange-600 disabled:opacity-60"
+          className="mt-8 inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-brand-500 px-6 text-sm font-semibold text-white hover:bg-brand-600 disabled:opacity-60"
         >
           {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
           {busy ? 'Enregistrement…' : 'Ne plus recevoir ces e-mails'}

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Rejoue tous les essais de bout en bout de BlackStore sur l'environnement de test local.
+# Rejoue tous les essais de bout en bout de Kit Studio sur l'environnement de test local.
 # Usage : bash run-regressions.sh   (journal complet dans regressions.log)
 SP="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$SP/api.env"

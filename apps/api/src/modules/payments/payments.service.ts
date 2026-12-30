@@ -146,7 +146,7 @@ export class PaymentsService implements OnApplicationBootstrap {
         amount: toSaspayAmount(order.totalAmount),
         currency: 'XAF',
         country: 'CM',
-        description: `Commande BlackStore ${order.orderNumber}`,
+        description: `Commande Kit Studio ${order.orderNumber}`,
         customer_email: order.buyerEmail,
         customer_name: order.buyerName,
         return_url: `${this.storefrontUrl()}/commande/succes`,

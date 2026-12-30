@@ -4,7 +4,7 @@ import { useEffect, type ButtonHTMLAttributes, type InputHTMLAttributes, type Re
 export function useSellerPageTitle(title: string) {
   useEffect(() => {
     const previous = document.title;
-    document.title = `${title} — BlackStore Vendeurs`;
+    document.title = `${title} — Kit Studio Vendeurs`;
     return () => {
       document.title = previous;
     };
@@ -27,7 +27,8 @@ export function SellerAuthCard({
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-950 px-4 py-10">
       <div className="w-full max-w-md p-8 bg-gray-800 rounded-lg">
-        <p className="text-center text-sm font-semibold uppercase tracking-wide text-orange-500">BlackStore Vendeurs</p>
+        <img src="/logo.svg" alt="" className="mx-auto mb-3 h-12 w-12 rounded-xl" />
+        <p className="text-center text-sm font-semibold uppercase tracking-wide text-brand-400">Kit Studio Vendeurs</p>
         <h1 className="mt-2 text-2xl font-bold text-white text-center">{title}</h1>
         {subtitle && <p className="mt-2 text-center text-sm text-gray-400">{subtitle}</p>}
         <div className="mt-6">{children}</div>
@@ -46,7 +47,7 @@ export function AuthField({ label, id, ...input }: { label: string; id: string }
       <input
         id={id}
         {...input}
-        className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
+        className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
       />
     </div>
   );
@@ -57,7 +58,7 @@ export function AuthButton({ loading, children, ...rest }: { loading?: boolean; 
     <button
       disabled={loading}
       {...rest}
-      className="w-full py-2 px-4 bg-orange-600 hover:bg-orange-700 text-white font-semibold rounded-md transition duration-200 disabled:opacity-70"
+      className="w-full py-2 px-4 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-md transition duration-200 disabled:opacity-70"
     >
       {children}
     </button>

@@ -14,10 +14,10 @@ const LOGO_URL_TTL = 7 * 24 * 3600;
 
 export const STORE_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-// Adresses réservées : une boutique ne doit pas pouvoir se faire passer pour BlackStore.
+// Adresses réservées : une boutique ne doit pas pouvoir se faire passer pour Kit Studio.
 const RESERVED_SLUGS = new Set([
   'admin', 'aide', 'api', 'blackstore', 'boutique', 'boutiques', 'contact',
-  'help', 'officiel', 'official', 'pymail', 'support', 'vendeur', 'vendeurs',
+  'help', 'kit-studio', 'kitstudio', 'officiel', 'official', 'pymail', 'support', 'vendeur', 'vendeurs',
 ]);
 
 // Un lien social doit pointer vers le réseau annoncé (pas de lien piégé sous un logo Facebook).

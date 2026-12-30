@@ -144,7 +144,7 @@ export function WithdrawalsPage() {
       {summary && (
         <div className="grid gap-3 sm:grid-cols-4">
           <Stat label="Ventes des vendeurs" value={formatFcfa(summary.grossSales)} />
-          <Stat label="Commissions BlackStore" value={formatFcfa(summary.commissions)} />
+          <Stat label="Commissions Kit Studio" value={formatFcfa(summary.commissions)} />
           <Stat label="Soldes des vendeurs" value={formatFcfa(summary.sellerBalances)} hint="argent dû, hors retraits en cours" />
           <Stat
             label="Retraits en cours"

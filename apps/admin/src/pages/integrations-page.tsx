@@ -123,7 +123,7 @@ function SellerIntegrations() {
   );
 }
 
-/** Intégrations de BlackStore, et contrôle de celles des vendeurs. */
+/** Intégrations de Kit Studio, et contrôle de celles des vendeurs. */
 export function IntegrationsPage() {
   return (
     <div className="space-y-10">
@@ -132,7 +132,7 @@ export function IntegrationsPage() {
         allowAgentsKey
         intro={
           <p>
-            Celles de BlackStore reçoivent les ventes des produits vendus par BlackStore (les vendeurs ont les leurs) : tableur, alerte, liste
+            Celles de Kit Studio reçoivent les ventes des produits vendus par Kit Studio (les vendeurs ont les leurs) : tableur, alerte, liste
             Brevo ou Mailchimp des clients qui ont accepté de partager leur contact.
           </p>
         }

@@ -87,9 +87,9 @@ export class AdminPromotionsController {
   constructor(private readonly promotions: PromotionsService) {}
 
   @Get()
-  @ApiOperation({ summary: 'Bannières et popups de BlackStore (accueil et produits vendus par BlackStore)' })
+  @ApiOperation({ summary: 'Bannières et popups de Kit Studio (accueil et produits vendus par Kit Studio)' })
   async list() {
-    return { owner: 'BlackStore', hasStore: true, ...(await this.promotions.list(null)) };
+    return { owner: 'Kit Studio', hasStore: true, ...(await this.promotions.list(null)) };
   }
 
   @Get('vendeurs')
@@ -105,19 +105,19 @@ export class AdminPromotionsController {
   }
 
   @Post()
-  @ApiOperation({ summary: 'Créer une bannière ou une popup de BlackStore' })
+  @ApiOperation({ summary: 'Créer une bannière ou une popup de Kit Studio' })
   create(@Body() dto: CreatePromotionDto) {
     return this.promotions.create(null, dto);
   }
 
   @Patch(':id')
-  @ApiOperation({ summary: 'Modifier, mettre en pause ou réafficher une bannière ou une popup de BlackStore' })
+  @ApiOperation({ summary: 'Modifier, mettre en pause ou réafficher une bannière ou une popup de Kit Studio' })
   update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdatePromotionDto) {
     return this.promotions.update(null, id, dto);
   }
 
   @Delete(':id')
-  @ApiOperation({ summary: 'Supprimer une bannière ou une popup de BlackStore' })
+  @ApiOperation({ summary: 'Supprimer une bannière ou une popup de Kit Studio' })
   remove(@Param('id', ParseUUIDPipe) id: string) {
     return this.promotions.remove(null, id);
   }

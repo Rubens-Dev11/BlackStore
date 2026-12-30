@@ -35,7 +35,7 @@ function SellerPromotions() {
         <h2 className="text-lg font-semibold">Chez les vendeurs</h2>
         <p className="text-sm text-muted-foreground">
           Les 200 plus récentes. Retirez celles qui sont trompeuses ou contraires aux conditions des vendeurs : elles disparaissent du site
-          et le vendeur voit « Retirée par BlackStore ».
+          et le vendeur voit « Retirée par Kit Studio ».
         </p>
       </div>
       {isLoading && <p className="text-sm text-muted-foreground">Chargement...</p>}
@@ -82,7 +82,7 @@ function SellerPromotions() {
   );
 }
 
-/** Bannières et popups de BlackStore, et contrôle de celles des vendeurs. */
+/** Bannières et popups de Kit Studio, et contrôle de celles des vendeurs. */
 export function PromotionsPage() {
   return (
     <div className="space-y-10">
@@ -91,7 +91,7 @@ export function PromotionsPage() {
         fallbackLink={null}
         intro={
           <p>
-            Celles de BlackStore s'affichent sur l'accueil et sur les fiches des produits vendus par BlackStore (pas sur les pages des
+            Celles de Kit Studio s'affichent sur l'accueil et sur les fiches des produits vendus par Kit Studio (pas sur les pages des
             vendeurs, qui ont les leurs). Une seule bannière et une seule popup à la fois : la plus récente de celles qui sont en cours.
           </p>
         }

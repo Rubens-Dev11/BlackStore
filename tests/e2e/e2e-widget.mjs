@@ -95,10 +95,10 @@ const paid = await publish(awa, `Formation widget ${run}`, 2500, { originalPrice
 const free = await publish(awa, `Guide offert widget ${run}`, 0);
 const draft = await createProduct(awa, `Brouillon widget ${run}`, 1500);
 const pending = await makeSeller('attente', false);
-const bs = (await call('POST', '/products', { token: admin, body: { name: `Logiciel BlackStore widget ${run}`, description: 'Produit vendu par BlackStore.', price: 3000, categoryId } })).json;
+const bs = (await call('POST', '/products', { token: admin, body: { name: `Logiciel Kit Studio widget ${run}`, description: 'Produit vendu par Kit Studio.', price: 3000, categoryId } })).json;
 await call('POST', `/products/${bs.id}/upload`, { token: admin, form: fileForm('setup.zip', 'PK-zip', 'application/zip') });
 await call('PATCH', `/products/${bs.id}`, { token: admin, body: { isActive: true } });
-check('boutique validée avec 2 produits en vente, un brouillon, une boutique en attente, un produit BlackStore',
+check('boutique validée avec 2 produits en vente, un brouillon, une boutique en attente, un produit Kit Studio',
   paid.isPublic && free.isPublic && !!draft.id && !!bs.id && sql(`select count(*) from products where id in ('${paid.id}', '${free.id}', '${bs.id}') and is_active`) === '3',
   [paid.isPublic, free.isPublic]);
 
@@ -132,11 +132,11 @@ check('couleur inconnue : fond sombre, rien de recopié', r.status === 200 && r.
 r = await page(`/integrer/produit/${free.slug}`);
 check('produit gratuit : « Gratuit » et « Télécharger gratuitement »', r.html.includes('Gratuit') && r.html.includes('>Télécharger gratuitement<'));
 r = await page(`/integrer/produit/${bs.slug}`);
-check('produit de BlackStore : « Vendu par BlackStore »', /Vendu par <span[^>]*>BlackStore</.test(r.html), r.html.match(/Vendu par.{0,80}/)?.[0]);
+check('produit de Kit Studio : « Vendu par Kit Studio »', /Vendu par <span[^>]*>Kit Studio</.test(r.html), r.html.match(/Vendu par.{0,80}/)?.[0]);
 r = await page(`/integrer/produit/${draft.slug}`);
 check('brouillon : « plus disponible », sans son nom', r.status === 200 && r.html.includes("Ce produit n'est plus disponible.") && !r.html.includes(draft.name));
 r = await page('/integrer/produit/produit-inconnu');
-check('produit inconnu : « plus disponible » et lien vers le catalogue', r.html.includes("Ce produit n'est plus disponible.") && r.html.includes('Voir le catalogue BlackStore'));
+check('produit inconnu : « plus disponible » et lien vers le catalogue', r.html.includes("Ce produit n'est plus disponible.") && r.html.includes('Voir le catalogue Kit Studio'));
 
 // ── Vitrine d'une boutique ──────────────────────────────────────────────
 section("Vitrine d'une boutique");
@@ -145,7 +145,7 @@ check('nom de la boutique et lien « Voir la boutique »', r.html.includes(awa.n
 check('ses 2 produits en vente, pas le brouillon', r.html.includes(paid.name) && r.html.includes(free.name) && !r.html.includes(draft.name));
 check('boutons « Acheter » et « Obtenir » vers les liens d’achat',
   new RegExp(`href="/acheter/${paid.slug}\\?utm_source=widget"[^>]*>Acheter<`).test(r.html) && new RegExp(`href="/acheter/${free.slug}\\?utm_source=widget"[^>]*>Obtenir<`).test(r.html));
-check('pas d’autre boutique ni de produit BlackStore', !r.html.includes(bs.name));
+check('pas d’autre boutique ni de produit Kit Studio', !r.html.includes(bs.name));
 r = await page(`/integrer/boutique/${pending.slug}`);
 check('boutique d’un vendeur pas encore validé : « plus disponible »', r.status === 200 && r.html.includes("Cette boutique n'est plus disponible.") && !r.html.includes(pending.name));
 r = await page('/integrer/boutique/boutique-inconnue');

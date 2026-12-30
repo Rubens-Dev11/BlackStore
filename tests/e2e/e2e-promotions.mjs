@@ -1,4 +1,4 @@
-// Essais de bout en bout : popups et bannières des boutiques et de BlackStore.
+// Essais de bout en bout : popups et bannières des boutiques et de Kit Studio.
 // Gestion par le vendeur et l'admin (validation, propriétaire, limites), choix de la bannière et de la popup
 // affichées (la plus récente en cours, dates, pause), code promo montré seulement s'il marche, lien du bouton,
 // compteurs, retrait par l'admin, affichage dans les pages de la boutique (et pas ailleurs).
@@ -99,7 +99,7 @@ const noStore = await makeSeller('sans', { store: false });
 const paid = await publish(awa, `Formation bannière ${run}`, 2500);
 const draft = await createProduct(awa, `Brouillon bannière ${run}`, 1500);
 const bobProduct = await publish(bob, `Produit de Bob ${run}`, 1000);
-const bs = (await call('POST', '/products', { token: admin, body: { name: `Logiciel BlackStore bannière ${run}`, description: 'Produit vendu par BlackStore.', price: 3000, categoryId } })).json;
+const bs = (await call('POST', '/products', { token: admin, body: { name: `Logiciel Kit Studio bannière ${run}`, description: 'Produit vendu par Kit Studio.', price: 3000, categoryId } })).json;
 await call('POST', `/products/${bs.id}/upload`, { token: admin, form: fileForm('setup.zip', 'PK-zip', 'application/zip') });
 await call('PATCH', `/products/${bs.id}`, { token: admin, body: { isActive: true } });
 const awaCode = (await call('POST', '/seller/promo-codes', { token: awa.token, body: { code: `AWA${RUN}`, discountType: 'percent', value: 20 } })).json;
@@ -132,9 +132,9 @@ const bad = [
   [{ kind: 'popup', message: 'Promo', title: 't'.repeat(61) }, 'titre trop long'],
   [{ kind: 'banner', message: 'Promo', buttonLabel: 'b'.repeat(31) }, 'texte du bouton trop long'],
   [{ kind: 'banner', message: 'Promo', productId: bobProduct.id }, 'produit d’un autre vendeur'],
-  [{ kind: 'banner', message: 'Promo', productId: bs.id }, 'produit de BlackStore'],
+  [{ kind: 'banner', message: 'Promo', productId: bs.id }, 'produit de Kit Studio'],
   [{ kind: 'banner', message: 'Promo', promoCodeId: bobCode.id }, 'code d’un autre vendeur'],
-  [{ kind: 'banner', message: 'Promo', promoCodeId: bsCode.id }, 'code de BlackStore'],
+  [{ kind: 'banner', message: 'Promo', promoCodeId: bsCode.id }, 'code de Kit Studio'],
   [{ kind: 'banner', message: 'Promo', endsAt: day(-1) }, 'date de fin passée'],
   [{ kind: 'banner', message: 'Promo', startsAt: day(5), endsAt: day(3) }, 'fin avant le début'],
   [{ kind: 'banner', message: 'Promo', isActive: 'false' }, 'état « false » en texte'],
@@ -284,23 +284,23 @@ r = await call('PATCH', `/seller/promotions/${banner1.id}`, { token: awa.token, 
 check('Awa ne peut pas mettre en avant un produit de Bob (400)', r.status === 400, r.status);
 check('annonce d’Awa intacte', sql(`select message from promotions where id = '${banner1.id}'`) === 'Bannière modifiée');
 
-// ── BlackStore (admin) ──────────────────────────────────────────────────
-section('Bannières et popups de BlackStore');
+// ── Kit Studio (admin) ──────────────────────────────────────────────────
+section('Bannières et popups de Kit Studio');
 r = await call('GET', '/admin/promotions', { token: admin });
-check('liste de BlackStore : ses produits et ses codes seulement',
-  r.status === 200 && r.json.owner === 'BlackStore' && r.json.products.some((p) => p.id === bs.id) && !r.json.products.some((p) => p.id === paid.id) &&
+check('liste de Kit Studio : ses produits et ses codes seulement',
+  r.status === 200 && r.json.owner === 'Kit Studio' && r.json.products.some((p) => p.id === bs.id) && !r.json.products.some((p) => p.id === paid.id) &&
   r.json.promoCodes.some((c) => c.id === bsCode.id) && !r.json.promoCodes.some((c) => c.id === awaCode.id), [r.status, r.json.owner]);
-r = await call('POST', '/admin/promotions', { token: admin, body: { kind: 'banner', message: 'Annonce BlackStore sans produit', promoCodeId: bsCode.id } });
+r = await call('POST', '/admin/promotions', { token: admin, body: { kind: 'banner', message: 'Annonce Kit Studio sans produit', promoCodeId: bsCode.id } });
 const bsBanner = r.json;
-check('bannière BlackStore créée', r.status === 201 && bsBanner.state === 'active', [r.status, r.json]);
+check('bannière Kit Studio créée', r.status === 201 && bsBanner.state === 'active', [r.status, r.json]);
 r = await call('POST', '/admin/promotions', { token: admin, body: { kind: 'banner', message: 'Promo', productId: paid.id } });
-check('BlackStore ne peut pas mettre en avant un produit de vendeur (400)', r.status === 400, r.status);
+check('Kit Studio ne peut pas mettre en avant un produit de vendeur (400)', r.status === 400, r.status);
 r = await call('GET', '/promotions');
-check('accueil : bannière BlackStore, sans bouton (aucun produit), avec son code', r.json.banner?.id === bsBanner.id && r.json.banner.href === null && r.json.banner.buttonLabel === null && r.json.banner.promoCode?.code === `BS${RUN}`, r.json.banner);
+check('accueil : bannière Kit Studio, sans bouton (aucun produit), avec son code', r.json.banner?.id === bsBanner.id && r.json.banner.href === null && r.json.banner.buttonLabel === null && r.json.banner.promoCode?.code === `BS${RUN}`, r.json.banner);
 r = await call('GET', `/promotions?product=${bs.slug}`);
-check('fiche d’un produit BlackStore : bannière BlackStore', r.json.banner?.id === bsBanner.id, r.json.banner?.id);
+check('fiche d’un produit Kit Studio : bannière Kit Studio', r.json.banner?.id === bsBanner.id, r.json.banner?.id);
 r = await call('GET', `/promotions?store=${awa.slug}`);
-check('boutique d’Awa : pas la bannière de BlackStore', r.json.banner?.id === banner1.id, r.json.banner?.id);
+check('boutique d’Awa : pas la bannière de Kit Studio', r.json.banner?.id === banner1.id, r.json.banner?.id);
 r = await call('PATCH', `/admin/promotions/${bsBanner.id}`, { token: admin, body: { productId: bs.id, buttonLabel: 'Voir le logiciel' } });
 r = await call('GET', '/promotions');
 check('avec un produit : bouton vers sa fiche', r.json.banner?.href === `/produits/${bs.slug}` && r.json.banner.buttonLabel === 'Voir le logiciel', r.json.banner);
@@ -314,7 +314,7 @@ section("Retrait par l'admin");
 r = await call('GET', '/admin/promotions/vendeurs', { token: admin });
 const listed = r.json.find((p) => p.id === banner1.id);
 check('l’admin voit les annonces des vendeurs, avec la boutique', r.status === 200 && listed?.store?.slug === awa.slug && !r.json.some((p) => p.id === bsBanner.id), listed);
-check('pas les annonces de BlackStore dans cette liste', !r.json.some((p) => p.store === null));
+check('pas les annonces de Kit Studio dans cette liste', !r.json.some((p) => p.store === null));
 r = await call('PATCH', `/admin/promotions/vendeurs/${banner1.id}`, { token: admin, body: { disabledByAdmin: true } });
 check('retirée par l’admin', r.status === 200 && r.json.state === 'removed' && r.json.disabledByAdmin === true, [r.status, r.json?.state]);
 r = await call('GET', `/promotions?store=${awa.slug}`);
@@ -322,9 +322,9 @@ check('retirée : plus affichée', r.json.banner === null && r.json.popup?.id ==
 r = await call('POST', `/promotions/${banner1.id}/evenement`, { body: { type: 'clic' }, ip: '10.69.1.3' });
 check('retirée : clic non compté', sql(`select clicks from promotions where id = '${banner1.id}'`) === String(byId[banner1.id].clicks + 30), sql(`select clicks from promotions where id = '${banner1.id}'`));
 r = await call('GET', '/seller/promotions', { token: awa.token });
-check('le vendeur voit « Retirée par BlackStore »', r.json.promotions.find((p) => p.id === banner1.id)?.state === 'removed');
+check('le vendeur voit « Retirée par Kit Studio »', r.json.promotions.find((p) => p.id === banner1.id)?.state === 'removed');
 r = await call('PATCH', `/seller/promotions/${banner1.id}`, { token: awa.token, body: { isActive: true } });
-check('le vendeur ne peut pas la réafficher (409)', r.status === 409 && /retirée par BlackStore/.test(msg(r)), [r.status, msg(r)]);
+check('le vendeur ne peut pas la réafficher (409)', r.status === 409 && /retirée par Kit Studio/.test(msg(r)), [r.status, msg(r)]);
 r = await call('PATCH', `/admin/promotions/vendeurs/${bsBanner.id}`, { token: admin, body: { disabledByAdmin: true } });
 check('ce n’est pas une annonce de vendeur : 404', r.status === 404, r.status);
 r = await call('PATCH', `/admin/promotions/vendeurs/${banner1.id}`, { token: admin, body: { disabledByAdmin: 'oui' } });
@@ -346,7 +346,7 @@ check('popup absente du HTML (elle s’ouvre après son délai)', !p.html.includ
 p = await page(`/produits/${paid.slug}`);
 check('fiche du produit : bannière de la boutique', p.html.includes('data-promotion="banner"') && p.html.includes('−20 % ce week-end'));
 p = await page(`/produits/${bs.slug}`);
-check('fiche d’un produit BlackStore : bannière BlackStore, pas celle d’Awa', p.html.includes('Annonce BlackStore sans produit') && !p.html.includes('−20 % ce week-end'));
+check('fiche d’un produit Kit Studio : bannière Kit Studio, pas celle d’Awa', p.html.includes('Annonce Kit Studio sans produit') && !p.html.includes('−20 % ce week-end'));
 p = await page(`/produits/${bobProduct.slug}`);
 check('fiche d’un produit de Bob : aucune bannière', p.status === 200 && !p.html.includes('data-promotion='));
 p = await page(`/integrer/produit/${paid.slug}`);
@@ -375,7 +375,7 @@ r = await call('POST', '/seller/promotions', { token: bob.token, body: { kind: '
 check('après une suppression, une nouvelle est possible', r.status === 201, r.status);
 r = await call('DELETE', `/admin/promotions/${bsBanner.id}`, { token: admin });
 r = await call('GET', '/promotions');
-check('bannière BlackStore supprimée : plus rien sur l’accueil', r.json.banner === null, r.json.banner);
+check('bannière Kit Studio supprimée : plus rien sur l’accueil', r.json.banner === null, r.json.banner);
 
 console.log(`\n${ok} vérifications réussies, ${ko} échouées`);
 process.exit(ko ? 1 : 0);

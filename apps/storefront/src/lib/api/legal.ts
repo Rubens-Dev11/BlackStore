@@ -38,7 +38,7 @@ export function formatLegalDate(version: string): string {
 
 /** Nom de l'exploitant tel qu'il apparaît dans les textes. */
 export function operatorName(info: LegalInfo): string {
-  return info.operator.name ?? 'l’exploitant de BlackStore';
+  return info.operator.name ?? 'l’exploitant de Kit Studio';
 }
 
 /** Lien WhatsApp (wa.me attend le numéro international sans « + » ni espaces). */

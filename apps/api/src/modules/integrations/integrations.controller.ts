@@ -127,7 +127,7 @@ export class SellerIntegrationsController {
 }
 
 // ─────────────────────────────────────────────
-// Administration (intégrations de BlackStore et contrôle de celles des vendeurs)
+// Administration (intégrations de Kit Studio et contrôle de celles des vendeurs)
 // ─────────────────────────────────────────────
 
 @ApiTags('Intégrations — administration')
@@ -138,9 +138,9 @@ export class AdminIntegrationsController {
   constructor(private readonly integrations: IntegrationsService) {}
 
   @Get()
-  @ApiOperation({ summary: 'Intégrations et clés d’API de BlackStore (produits vendus par BlackStore)' })
+  @ApiOperation({ summary: 'Intégrations et clés d’API de Kit Studio (produits vendus par Kit Studio)' })
   async list() {
-    return { owner: 'BlackStore', hasStore: true, ...(await this.integrations.list(null)) };
+    return { owner: 'Kit Studio', hasStore: true, ...(await this.integrations.list(null)) };
   }
 
   @Get('vendeurs')

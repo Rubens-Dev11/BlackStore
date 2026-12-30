@@ -30,7 +30,7 @@ interface Product {
   ratingAvg: number;
   categoryId: string | null;
   createdAt: string;
-  /** Boutique du vendeur ; null pour les produits de BlackStore. */
+  /** Boutique du vendeur ; null pour les produits de Kit Studio. */
   store: { name: string; slug: string } | null;
 }
 
@@ -138,7 +138,7 @@ export function ProductsPage() {
               )}
               <div className="min-w-0 flex-1">
                 <p className="font-medium">{product.name}</p>
-                {product.store && <p className="text-xs text-orange-600">Boutique {product.store.name}</p>}
+                {product.store && <p className="text-xs text-brand-600">Boutique {product.store.name}</p>}
                 <p className="mt-1 flex flex-wrap items-center gap-2 text-sm">
                   <span>{formatFcfa(product.price)}</span>
                   {getPlatformBadge(product.platform)}
@@ -156,7 +156,7 @@ export function ProductsPage() {
                     disabled={toggleMutation.isPending}
                     className="peer sr-only"
                   />
-                  <span className="h-6 w-11 rounded-full bg-gray-200 after:absolute after:left-[2px] after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-all after:content-[''] peer-checked:bg-orange-500 peer-checked:after:translate-x-full peer-disabled:opacity-50"></span>
+                  <span className="h-6 w-11 rounded-full bg-gray-200 after:absolute after:left-[2px] after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-all after:content-[''] peer-checked:bg-brand-500 peer-checked:after:translate-x-full peer-disabled:opacity-50"></span>
                 </span>
                 En ligne
               </label>
@@ -201,7 +201,7 @@ export function ProductsPage() {
                 <td className="py-2 px-4">
                   <div className="font-medium">{product.name}</div>
                   {product.store && (
-                    <div className="text-xs text-orange-600">Boutique {product.store.name} — gérée dans « Produits à valider »</div>
+                    <div className="text-xs text-brand-600">Boutique {product.store.name} — gérée dans « Produits à valider »</div>
                   )}
                   {product.shortDescription && (
                     <div className="text-xs text-gray-500">{product.shortDescription}</div>
@@ -219,7 +219,7 @@ export function ProductsPage() {
                       disabled={toggleMutation.isPending}
                       className="sr-only peer"
                     />
-                    <div className="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:bg-orange-500 peer-disabled:opacity-50 after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full"></div>
+                    <div className="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:bg-brand-500 peer-disabled:opacity-50 after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full"></div>
                   </label>
                 </td>
                 <td className="py-2 px-4">

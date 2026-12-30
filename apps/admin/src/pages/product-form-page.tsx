@@ -142,7 +142,7 @@ function formToCreatePayload(f: ProductFormData) {
 
   return {
     name: f.name.trim(),
-    description: description.length >= 10 ? description : `${description} — BlackStore`,
+    description: description.length >= 10 ? description : `${description} — Kit Studio`,
     price: parseInt(f.price, 10),
     categoryId: f.categoryId,
     version: f.version.trim() || undefined,
@@ -195,7 +195,7 @@ function formToUpdatePayload(f: ProductFormData) {
     description: description && description.length >= 10
       ? description
       : description
-        ? `${description} — BlackStore`
+        ? `${description} — Kit Studio`
         : undefined,
     price: parseInt(f.price, 10),
     categoryId: f.categoryId || undefined,
@@ -762,7 +762,7 @@ export function ProductFormPage() {
           <legend className="mb-3 px-2 text-sm font-semibold">Page de remerciement</legend>
           <ThankYouFields
             values={form}
-            from="BlackStore"
+            from="Kit Studio"
             title={false}
             onChange={(field, value) => setForm((prev) => ({ ...prev, [field]: value }))}
           />
@@ -823,7 +823,7 @@ export function ProductFormPage() {
               value={form.seoTitle}
               onChange={handleChange}
               className="w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary"
-              placeholder="Télécharger Photoshop 2026 APK — BlackStore"
+              placeholder="Télécharger Photoshop 2026 APK — Kit Studio"
             />
             <p className="mt-1 text-right text-xs text-muted-foreground">
               {form.seoTitle.length}/70

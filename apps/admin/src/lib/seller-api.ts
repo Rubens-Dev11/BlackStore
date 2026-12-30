@@ -354,7 +354,7 @@ export type DisputeReason = 'unusable' | 'not_as_described' | 'not_received' | '
 
 export const DISPUTE_STATUS_LABELS: Record<DisputeStatus, { label: string; tone: 'gray' | 'yellow' | 'green' | 'red' | 'blue' }> = {
   open: { label: 'Réponse du vendeur attendue', tone: 'yellow' },
-  review: { label: 'Décision de BlackStore attendue', tone: 'blue' },
+  review: { label: 'Décision de Kit Studio attendue', tone: 'blue' },
   accepted: { label: 'Remboursement accordé', tone: 'red' },
   refunded: { label: 'Acheteur remboursé', tone: 'gray' },
   rejected: { label: 'Clos sans remboursement', tone: 'green' },

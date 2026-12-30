@@ -34,7 +34,7 @@ export interface IntegrationView {
 }
 
 export interface ApiKeyView {
-  scope?: string; // agents : clé des agents de BlackStore (espace admin seulement)
+  scope?: string; // agents : clé des agents de Kit Studio (espace admin seulement)
   id: string;
   name: string;
   hint: string;
@@ -72,7 +72,7 @@ export const INTEGRATION_KINDS: Record<IntegrationKind, { label: string; help: s
 export const INTEGRATION_STATES: Record<IntegrationState, { label: string; tone: keyof typeof TONE_CLASSES }> = {
   active: { label: 'Active', tone: 'green' },
   paused: { label: 'En pause', tone: 'gray' },
-  removed: { label: 'Retirée par BlackStore', tone: 'red' },
+  removed: { label: 'Retirée par Kit Studio', tone: 'red' },
 };
 
 const EVENT_LABELS: Record<string, string> = {
@@ -227,7 +227,7 @@ export function IntegrationItem({ integration: i, actions, owner, children }: { 
   );
 }
 
-/** Intégrations d'une boutique (ou de BlackStore) : webhooks, Brevo, Mailchimp et clés de l'API publique. */
+/** Intégrations d'une boutique (ou de Kit Studio) : webhooks, Brevo, Mailchimp et clés de l'API publique. */
 export function IntegrationsManager({ basePath, intro, allowAgentsKey = false }: { basePath: string; intro: ReactNode; allowAgentsKey?: boolean }) {
   const { accessToken } = useAuthStore();
   const queryClient = useQueryClient();
@@ -278,7 +278,7 @@ export function IntegrationsManager({ basePath, intro, allowAgentsKey = false }:
         setShownSecret({
           title: `Webhook « ${saved.name} » ajouté. Clé de signature :`,
           value: secret,
-          hint: 'Facultatif : elle permet à votre programme de vérifier que les envois viennent de BlackStore. Vous la retrouverez avec « Afficher la clé ». Appuyez sur « Envoyer un essai » pour préparer votre scénario.',
+          hint: 'Facultatif : elle permet à votre programme de vérifier que les envois viennent de Kit Studio. Vous la retrouverez avec « Afficher la clé ». Appuyez sur « Envoyer un essai » pour préparer votre scénario.',
         });
       }
       notify.success(editing ? 'Intégration enregistrée.' : 'Intégration ajoutée.');
@@ -378,7 +378,7 @@ export function IntegrationsManager({ basePath, intro, allowAgentsKey = false }:
   const integrations = data?.integrations ?? [];
   const keys = data?.apiKeys ?? [];
   const full = !!data && integrations.length >= data.limits.integrations;
-  const ownerName = data?.owner === 'BlackStore' ? 'BlackStore' : 'votre boutique';
+  const ownerName = data?.owner === 'Kit Studio' ? 'Kit Studio' : 'votre boutique';
   const docs = `${storefront}/developpeurs`;
 
   return (
@@ -406,7 +406,7 @@ export function IntegrationsManager({ basePath, intro, allowAgentsKey = false }:
       {data?.hasStore && (
         <p className="rounded-lg border bg-background p-3 text-sm text-muted-foreground">
           {data.sharedBuyers > 0
-            ? `${data.sharedBuyers} commande${data.sharedBuyers > 1 ? 's' : ''} de ${ownerName === 'BlackStore' ? 'BlackStore' : 'vos produits'} avec un client qui a accepté de partager son nom et son e-mail.`
+            ? `${data.sharedBuyers} commande${data.sharedBuyers > 1 ? 's' : ''} de ${ownerName === 'Kit Studio' ? 'Kit Studio' : 'vos produits'} avec un client qui a accepté de partager son nom et son e-mail.`
             : 'Aucun client n’a encore accepté de partager son contact.'}{' '}
           À la commande, chaque client choisit (case décochée par défaut) ; sans son accord, la vente est transmise sans nom ni e-mail, et rien
           n'est ajouté à Brevo ou Mailchimp.
@@ -662,7 +662,7 @@ export function IntegrationsManager({ basePath, intro, allowAgentsKey = false }:
               {keys.map((k) => (
                 <li key={k.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
                   <span className="font-medium">{k.name}</span>
-                  {k.scope === 'agents' && <span className="rounded bg-orange-100 px-1.5 py-0.5 text-xs font-medium text-orange-800">Agents</span>}
+                  {k.scope === 'agents' && <span className="rounded bg-brand-100 px-1.5 py-0.5 text-xs font-medium text-brand-800">Agents</span>}
                   <code className="font-mono text-xs text-muted-foreground">{k.hint}</code>
                   <span className="text-xs text-muted-foreground">
                     créée le {formatDay(k.createdAt)} · {k.lastUsedAt ? `utilisée le ${formatMoment(k.lastUsedAt)}` : 'jamais utilisée'}

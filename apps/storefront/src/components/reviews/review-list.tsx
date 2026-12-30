@@ -41,7 +41,7 @@ export function ReviewList({ reviews, ratingAvg, ratingCount }: Props) {
               <Star
                 key={s}
                 className={`h-4 w-4 ${
-                  s <= Math.round(ratingAvg) ? 'fill-orange-400 text-orange-400' : 'text-zinc-700'
+                  s <= Math.round(ratingAvg) ? 'fill-brand-400 text-brand-400' : 'text-zinc-700'
                 }`}
               />
             ))}
@@ -58,7 +58,7 @@ export function ReviewList({ reviews, ratingAvg, ratingCount }: Props) {
                 <span className="w-3">{n}</span>
                 <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-zinc-800">
                   <div
-                    className="h-full bg-orange-400"
+                    className="h-full bg-brand-400"
                     style={{ width: `${percentage}%` }}
                   />
                 </div>
@@ -80,7 +80,7 @@ export function ReviewList({ reviews, ratingAvg, ratingCount }: Props) {
                     <Star
                       key={s}
                       className={`h-3 w-3 ${
-                        s <= review.rating ? 'fill-orange-400 text-orange-400' : 'text-zinc-700'
+                        s <= review.rating ? 'fill-brand-400 text-brand-400' : 'text-zinc-700'
                       }`}
                     />
                   ))}

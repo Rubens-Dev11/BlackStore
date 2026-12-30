@@ -316,7 +316,7 @@ check('et du catalogue', !r.json.data.some((p) => p.id === p2.id));
 r = await call('GET', '/seller/products', { token: awa.token });
 check('son jeton est refusé', r.status === 401, r.status);
 r = await call('GET', '/products?limit=100');
-check('produits BlackStore toujours visibles', r.json.data.length >= 2, r.json.total);
+check('produits Kit Studio toujours visibles', r.json.data.length >= 2, r.json.total);
 
 console.log(`\n${ok} vérifications réussies, ${ko} échouées`);
 process.exit(ko > 0 ? 1 : 0);

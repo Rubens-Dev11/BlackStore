@@ -17,7 +17,39 @@ const config: Config = {
       },
     },
     extend: {
+      fontFamily: {
+        display: ['var(--font-display)', 'system-ui', 'sans-serif'],
+      },
       colors: {
+        // Kit Studio : violet de la marque (500 et 700), bleu en complément.
+        brand: {
+          50: '#F6F3FF',
+          100: '#ECE6FF',
+          200: '#D9CDFF',
+          300: '#C3B0FF',
+          400: '#A88BFF',
+          500: '#7A4DFF',
+          600: '#6A3BEB',
+          700: '#5B2BD9',
+          800: '#4420A3',
+          900: '#2A0D66',
+          950: '#190840',
+          blue: '#3F7DFF',
+        },
+        // Gris légèrement violets, assortis au noir de la marque (#0B0913).
+        zinc: {
+          50: '#FAF9FC',
+          100: '#F4F2F8',
+          200: '#E4E1EC',
+          300: '#D1CDDC',
+          400: '#A8A2B9',
+          500: '#817A95',
+          600: '#5A5270',
+          700: '#3E3752',
+          800: '#272136',
+          900: '#17131F',
+          950: '#0B0913',
+        },
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',

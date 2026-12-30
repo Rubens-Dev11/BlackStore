@@ -18,7 +18,7 @@ export class EmailService {
 
     this.fromAddress = this.configService.get<string>(
       'SMTP_FROM',
-      'BlackStore <noreply@blackstore.cm>',
+      'Kit Studio <noreply@blackstore.cm>',
     );
 
     this.transporter = nodemailer.createTransport({
@@ -68,9 +68,9 @@ export class EmailService {
       ? `<p style="margin:4px 0;">${EmailService.escapeHtml(thankYou.message).replace(/\r?\n/g, '<br>')}</p>`
       : '';
     const button = thankYou.button
-      ? `<p style="margin:8px 0 0;"><a href="${EmailService.escapeHtml(thankYou.button.url)}" style="display:inline-block;padding:8px 14px;background:#f97316;color:#ffffff;border-radius:6px;text-decoration:none;font-weight:bold;">${EmailService.escapeHtml(thankYou.button.label)}</a></p>`
+      ? `<p style="margin:8px 0 0;"><a href="${EmailService.escapeHtml(thankYou.button.url)}" style="display:inline-block;padding:8px 14px;background:#7A4DFF;color:#ffffff;border-radius:6px;text-decoration:none;font-weight:bold;">${EmailService.escapeHtml(thankYou.button.label)}</a></p>`
       : '';
-    return `<div style="margin:8px 0 4px;padding:8px 12px;border-left:3px solid #f97316;">
+    return `<div style="margin:8px 0 4px;padding:8px 12px;border-left:3px solid #7A4DFF;">
                 <span style="color:#999;">Message de ${EmailService.escapeHtml(thankYou.from)} :</span>${message}${button}
               </div>`;
   }
@@ -78,7 +78,7 @@ export class EmailService {
   /** Rappel du mot de passe d'un PDF protégé (le numéro de commande), sous le lien du produit. */
   private static pdfPasswordLine(password?: string | null): string {
     return password
-      ? `<br><span style="color:#999;">PDF protégé : mot de passe à l'ouverture <strong style="color:#f97316;">${EmailService.escapeHtml(password)}</strong> (votre numéro de commande).</span>`
+      ? `<br><span style="color:#999;">PDF protégé : mot de passe à l'ouverture <strong style="color:#A88BFF;">${EmailService.escapeHtml(password)}</strong> (votre numéro de commande).</span>`
       : '';
   }
 
@@ -114,7 +114,7 @@ export class EmailService {
       await this.transporter.sendMail({
         from: this.fromAddress,
         to,
-        subject: 'Vos liens de téléchargement - BlackStore',
+        subject: 'Vos liens de téléchargement - Kit Studio',
         html,
       });
 
@@ -148,7 +148,7 @@ export class EmailService {
         <tr>
           <td style="padding:8px;border:1px solid #333;">${EmailService.escapeHtml(item.productName)}${EmailService.pdfPasswordLine(item.pdfPassword)}</td>
           <td style="padding:8px;border:1px solid #333;">
-            <a href="${this.downloadUrl(item.token)}" style="color:#f97316;">Télécharger</a>
+            <a href="${this.downloadUrl(item.token)}" style="color:#A88BFF;">Télécharger</a>
           </td>
           <td style="padding:8px;border:1px solid #333;">
             ${item.maxDownloads} téléchargements
@@ -162,11 +162,11 @@ export class EmailService {
       await this.transporter.sendMail({
         from: this.fromAddress,
         to: data.buyerEmail,
-        subject: `✅ Commande ${data.orderNumber} confirmée — BlackStore`,
+        subject: `✅ Commande ${data.orderNumber} confirmée — Kit Studio`,
         html: `
           <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;
-            background:#0a0a0a;color:#fff;padding:32px;border-radius:8px;">
-            <h1 style="color:#f97316;">BlackStore</h1>
+            background:#0B0913;color:#fff;padding:32px;border-radius:8px;">
+            <h1 style="color:#A88BFF;">Kit Studio</h1>
             <h2>Merci ${EmailService.escapeHtml(data.buyerName)} !</h2>
             <p>Votre commande <strong>${data.orderNumber}</strong> a été confirmée.</p>
             <p>Montant total : <strong>${data.totalAmount.toLocaleString('fr-FR')} FCFA</strong></p>
@@ -185,16 +185,16 @@ export class EmailService {
             </table>
             <p style="margin-top:24px;color:#999;font-size:12px;">
               Ces liens sont personnels : ne les partagez pas. Retrouvez tous vos achats dans
-              <a href="${this.storefrontUrl()}/mon-espace" style="color:#f97316;">votre espace client</a>.
+              <a href="${this.storefrontUrl()}/mon-espace" style="color:#A88BFF;">votre espace client</a>.
             </p>
             <p style="color:#999;font-size:12px;">
               Un problème avec votre commande ?
-              <a href="${this.storefrontUrl()}/contact?sujet=order&amp;commande=${encodeURIComponent(data.orderNumber)}" style="color:#f97316;">Écrivez-nous</a>.
+              <a href="${this.storefrontUrl()}/contact?sujet=order&amp;commande=${encodeURIComponent(data.orderNumber)}" style="color:#A88BFF;">Écrivez-nous</a>.
               Produit inutilisable ou non conforme ?
-              <a href="${this.storefrontUrl()}/remboursements/demande?commande=${encodeURIComponent(data.orderNumber)}" style="color:#f97316;">Demandez un remboursement</a>
-              dans les 7 jours (voir la <a href="${this.storefrontUrl()}/remboursements" style="color:#f97316;">politique de remboursement</a>).
+              <a href="${this.storefrontUrl()}/remboursements/demande?commande=${encodeURIComponent(data.orderNumber)}" style="color:#A88BFF;">Demandez un remboursement</a>
+              dans les 7 jours (voir la <a href="${this.storefrontUrl()}/remboursements" style="color:#A88BFF;">politique de remboursement</a>).
             </p>
-            <p style="color:#999;font-size:12px;">© 2026 BlackStore — Produits Numériques</p>
+            <p style="color:#999;font-size:12px;">© 2026 Kit Studio — Produits Numériques</p>
           </div>
         `,
       });
@@ -223,16 +223,16 @@ export class EmailService {
   private static sellerLayout(parts: { lines: string[]; button?: { label: string; url: string }; note?: string }): string {
     const paragraphs = parts.lines.map((line) => `<p>${line}</p>`).join('');
     const button = parts.button
-      ? `<p style="margin:24px 0;"><a href="${parts.button.url}" style="background:#f97316;color:#fff;
+      ? `<p style="margin:24px 0;"><a href="${parts.button.url}" style="background:#7A4DFF;color:#fff;
           padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:bold;">${parts.button.label}</a></p>`
       : '';
     const note = parts.note ? `<p style="color:#999;font-size:12px;">${parts.note}</p>` : '';
     return `
       <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;
-        background:#0a0a0a;color:#fff;padding:32px;border-radius:8px;">
-        <h1 style="color:#f97316;">BlackStore</h1>
+        background:#0B0913;color:#fff;padding:32px;border-radius:8px;">
+        <h1 style="color:#A88BFF;">Kit Studio</h1>
         ${paragraphs}${button}${note}
-        <p style="color:#999;font-size:12px;">© 2026 BlackStore — Produits Numériques</p>
+        <p style="color:#999;font-size:12px;">© 2026 Kit Studio — Produits Numériques</p>
       </div>`;
   }
 
@@ -249,11 +249,11 @@ export class EmailService {
   async sendSellerVerification(to: string, firstName: string, link: string): Promise<void> {
     await this.sendSellerMail(
       to,
-      'Confirmez votre adresse e-mail — BlackStore Vendeurs',
+      'Confirmez votre adresse e-mail — Kit Studio Vendeurs',
       EmailService.sellerLayout({
         lines: [
           `Bonjour ${EmailService.escapeHtml(firstName)},`,
-          'Merci pour votre inscription comme vendeur sur BlackStore. Confirmez votre adresse e-mail pour activer votre compte : ce lien est valable 48 heures.',
+          'Merci pour votre inscription comme vendeur sur Kit Studio. Confirmez votre adresse e-mail pour activer votre compte : ce lien est valable 48 heures.',
         ],
         button: { label: 'Confirmer mon adresse', url: link },
         note: "Si vous n'êtes pas à l'origine de cette inscription, ignorez cet e-mail.",
@@ -264,7 +264,7 @@ export class EmailService {
   async sendSellerPasswordReset(to: string, firstName: string, link: string): Promise<void> {
     await this.sendSellerMail(
       to,
-      'Réinitialisation de votre mot de passe — BlackStore Vendeurs',
+      'Réinitialisation de votre mot de passe — Kit Studio Vendeurs',
       EmailService.sellerLayout({
         lines: [
           `Bonjour ${EmailService.escapeHtml(firstName)},`,
@@ -281,14 +281,14 @@ export class EmailService {
     const what = { created: 'a été créé', changed: 'a été changé', reset: 'a été remplacé (code PIN oublié)' }[kind];
     await this.sendSellerMail(
       to,
-      'Votre code PIN — BlackStore Vendeurs',
+      'Votre code PIN — Kit Studio Vendeurs',
       EmailService.sellerLayout({
         lines: [
           `Bonjour ${EmailService.escapeHtml(firstName)},`,
           `Le code PIN de votre compte vendeur ${what}. Il vous sera demandé pour retirer vos gains et pour créer une clé d'API.`,
-          "Si ce n'est pas vous, changez tout de suite votre mot de passe puis votre code PIN, et prévenez l'équipe BlackStore.",
+          "Si ce n'est pas vous, changez tout de suite votre mot de passe puis votre code PIN, et prévenez l'équipe Kit Studio.",
         ],
-        note: "BlackStore ne vous demandera jamais votre code PIN, ni par téléphone, ni par e-mail, ni sur WhatsApp.",
+        note: "Kit Studio ne vous demandera jamais votre code PIN, ni par téléphone, ni par e-mail, ni sur WhatsApp.",
       }),
     );
   }
@@ -297,12 +297,12 @@ export class EmailService {
     const time = until.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Douala' });
     await this.sendSellerMail(
       to,
-      'Code PIN bloqué — BlackStore Vendeurs',
+      'Code PIN bloqué — Kit Studio Vendeurs',
       EmailService.sellerLayout({
         lines: [
           `Bonjour ${EmailService.escapeHtml(firstName)},`,
           `Un code PIN faux a été saisi ${attempts} fois de suite sur votre compte vendeur : il est bloqué jusqu'à ${time} (heure du Cameroun).`,
-          "Si ce n'est pas vous, quelqu'un utilise peut-être votre session : changez tout de suite votre mot de passe (cela ferme toutes les sessions ouvertes) et prévenez l'équipe BlackStore.",
+          "Si ce n'est pas vous, quelqu'un utilise peut-être votre session : changez tout de suite votre mot de passe (cela ferme toutes les sessions ouvertes) et prévenez l'équipe Kit Studio.",
         ],
         note: 'Code oublié ? Dans « Mon compte », le lien « Code PIN oublié » vous permet d’en choisir un nouveau.',
       }),
@@ -312,7 +312,7 @@ export class EmailService {
   async sendSellerPinReset(to: string, firstName: string, link: string): Promise<void> {
     await this.sendSellerMail(
       to,
-      'Choisir un nouveau code PIN — BlackStore Vendeurs',
+      'Choisir un nouveau code PIN — Kit Studio Vendeurs',
       EmailService.sellerLayout({
         lines: [
           `Bonjour ${EmailService.escapeHtml(firstName)},`,
@@ -330,9 +330,9 @@ export class EmailService {
     if (status === 'approved') {
       await this.sendSellerMail(
         to,
-        'Votre compte vendeur est validé — BlackStore',
+        'Votre compte vendeur est validé — Kit Studio',
         EmailService.sellerLayout({
-          lines: [hello, 'Bonne nouvelle : votre compte vendeur BlackStore est validé. Vous pouvez préparer votre boutique.'],
+          lines: [hello, 'Bonne nouvelle : votre compte vendeur Kit Studio est validé. Vous pouvez préparer votre boutique.'],
           button: { label: 'Accéder à mon espace vendeur', url: `${appUrl}/vendeur` },
         }),
       );
@@ -340,9 +340,9 @@ export class EmailService {
     }
     await this.sendSellerMail(
       to,
-      'Votre compte vendeur est suspendu — BlackStore',
+      'Votre compte vendeur est suspendu — Kit Studio',
       EmailService.sellerLayout({
-        lines: [hello, 'Votre compte vendeur BlackStore a été suspendu. Contactez le support BlackStore pour en savoir plus.'],
+        lines: [hello, 'Votre compte vendeur Kit Studio a été suspendu. Contactez le support Kit Studio pour en savoir plus.'],
       }),
     );
   }
@@ -352,17 +352,17 @@ export class EmailService {
     const appUrl = this.configService.get<string>('SELLER_APP_URL', 'http://localhost:3002').replace(/\/+$/, '');
     const content = {
       sans_boutique: {
-        subject: 'Il ne manque que votre boutique — BlackStore',
+        subject: 'Il ne manque que votre boutique — Kit Studio',
         line: 'Votre compte vendeur est validé, mais votre boutique n’est pas encore créée. Il suffit d’un nom et d’une courte description ; le logo peut attendre.',
         button: { label: 'Créer ma boutique', url: `${appUrl}/vendeur/boutique` },
       },
       sans_produit: {
-        subject: 'Votre boutique attend son premier produit — BlackStore',
+        subject: 'Votre boutique attend son premier produit — Kit Studio',
         line: 'Votre boutique est prête, il lui manque un produit. Commencez par un seul : un fichier que vous avez créé vous-même, une image de couverture, un prix et quelques phrases sur ce qu’il apporte.',
         button: { label: 'Ajouter un produit', url: `${appUrl}/vendeur/produits` },
       },
       produit_a_finir: {
-        subject: 'Votre produit n’est pas encore en vente — BlackStore',
+        subject: 'Votre produit n’est pas encore en vente — Kit Studio',
         line: 'Vous avez un produit commencé ou à corriger, qui n’a pas encore été envoyé pour validation. Ouvrez-le : ce qu’il reste à compléter y est indiqué.',
         button: { label: 'Terminer mon produit', url: `${appUrl}/vendeur/produits` },
       },
@@ -371,9 +371,9 @@ export class EmailService {
       to,
       content.subject,
       EmailService.sellerLayout({
-        lines: [`Bonjour ${EmailService.escapeHtml(firstName)},`, content.line, 'Une question ? Écrivez-nous depuis la page Contact de BlackStore : nous répondons.'],
+        lines: [`Bonjour ${EmailService.escapeHtml(firstName)},`, content.line, 'Une question ? Écrivez-nous depuis la page Contact de Kit Studio : nous répondons.'],
         button: content.button,
-        note: 'Vous recevez ce message une seule fois, parce que vous avez un compte vendeur sur BlackStore.',
+        note: 'Vous recevez ce message une seule fois, parce que vous avez un compte vendeur sur Kit Studio.',
       }),
     );
   }
@@ -392,7 +392,7 @@ export class EmailService {
     if (decision === 'approved') {
       await this.sendSellerMail(
         to,
-        'Votre produit est validé — BlackStore',
+        'Votre produit est validé — Kit Studio',
         EmailService.sellerLayout({
           lines: [
             hello,
@@ -406,7 +406,7 @@ export class EmailService {
     }
     await this.sendSellerMail(
       to,
-      'Votre produit doit être modifié — BlackStore',
+      'Votre produit doit être modifié — Kit Studio',
       EmailService.sellerLayout({
         lines: [
           hello,
@@ -424,7 +424,7 @@ export class EmailService {
     const appUrl = this.configService.get<string>('SELLER_APP_URL', 'http://localhost:3002').replace(/\/+$/, '');
     await this.sendSellerMail(
       to,
-      'Fichier refusé par l’antivirus — BlackStore',
+      'Fichier refusé par l’antivirus — Kit Studio',
       EmailService.sellerLayout({
         lines: [
           `Bonjour ${EmailService.escapeHtml(firstName)},`,
@@ -443,7 +443,7 @@ export class EmailService {
     if (decision === 'approved') {
       await this.sendSellerMail(
         to,
-        'Votre identité est vérifiée — BlackStore',
+        'Votre identité est vérifiée — Kit Studio',
         EmailService.sellerLayout({
           lines: [hello, 'Votre identité est vérifiée : vous pourrez retirer vos gains vers Mobile Money.'],
           button: { label: 'Accéder à mon espace vendeur', url: `${appUrl}/vendeur` },
@@ -453,7 +453,7 @@ export class EmailService {
     }
     await this.sendSellerMail(
       to,
-      'Vérification d’identité à refaire — BlackStore',
+      'Vérification d’identité à refaire — Kit Studio',
       EmailService.sellerLayout({
         lines: [
           hello,
@@ -485,12 +485,12 @@ export class EmailService {
     const date = availableAt.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Douala' });
     await this.sendSellerMail(
       to,
-      `Nouvelle vente : ${productName} — BlackStore`,
+      `Nouvelle vente : ${productName} — Kit Studio`,
       EmailService.sellerLayout({
         lines: [
           `Bonjour ${EmailService.escapeHtml(firstName)},`,
           `Bonne nouvelle : « ${EmailService.escapeHtml(productName)} » vient d'être acheté.`,
-          `<strong>${EmailService.fcfa(amount)}</strong> ont été ajoutés à votre solde (commission BlackStore déduite). Ils seront retirables à partir du ${date}.`,
+          `<strong>${EmailService.fcfa(amount)}</strong> ont été ajoutés à votre solde (commission Kit Studio déduite). Ils seront retirables à partir du ${date}.`,
         ],
         button: { label: 'Voir mes gains', url: `${this.sellerAppUrl()}/vendeur/gains` },
       }),
@@ -521,7 +521,7 @@ export class EmailService {
         : '';
     await this.sendSellerMail(
       to,
-      `Retrait de ${EmailService.fcfa(withdrawal.amount)} envoyé — BlackStore`,
+      `Retrait de ${EmailService.fcfa(withdrawal.amount)} envoyé — Kit Studio`,
       EmailService.sellerLayout({
         lines: [
           `Bonjour ${EmailService.escapeHtml(firstName)},`,
@@ -548,15 +548,15 @@ export class EmailService {
   ): Promise<void> {
     const operator = withdrawal.operator === 'orange' ? 'Orange Money' : 'MTN Mobile Money';
     const when = !withdrawal.automatic
-      ? "L'équipe BlackStore vous envoie l'argent sous 72 heures et vous écrit avec la référence de l'envoi."
+      ? "L'équipe Kit Studio vous envoie l'argent sous 72 heures et vous écrit avec la référence de l'envoi."
       : withdrawal.sendAfter === null
-        ? `${EmailService.escapeHtml(withdrawal.waitReason ?? "L'équipe BlackStore valide l'envoi.")} Vous recevrez un e-mail dès l'envoi.`
+        ? `${EmailService.escapeHtml(withdrawal.waitReason ?? "L'équipe Kit Studio valide l'envoi.")} Vous recevrez un e-mail dès l'envoi.`
         : withdrawal.sendAfter.getTime() <= Date.now() + 60_000
           ? "L'argent part tout de suite par notre prestataire de paiement SasPay : vous recevez en général un SMS de votre opérateur dans les minutes qui suivent, puis votre reçu par e-mail."
           : `${EmailService.escapeHtml(withdrawal.waitReason ?? '')} Envoi prévu le ${EmailService.frenchDateTime(withdrawal.sendAfter)} ; vous pouvez l'annuler d'ici là depuis « Mes gains ».`;
     await this.sendSellerMail(
       to,
-      `Demande de retrait de ${EmailService.fcfa(withdrawal.amount)} reçue — BlackStore`,
+      `Demande de retrait de ${EmailService.fcfa(withdrawal.amount)} reçue — Kit Studio`,
       EmailService.sellerLayout({
         lines: [
           `Bonjour ${EmailService.escapeHtml(firstName)},`,
@@ -574,25 +574,25 @@ export class EmailService {
     const operator = withdrawal.operator === 'orange' ? 'Orange Money' : 'MTN Mobile Money';
     await this.sendSellerMail(
       to,
-      "Votre retrait n'a pas pu être envoyé — BlackStore",
+      "Votre retrait n'a pas pu être envoyé — Kit Studio",
       EmailService.sellerLayout({
         lines: [
           `Bonjour ${EmailService.escapeHtml(firstName)},`,
           `L'envoi de votre retrait de <strong>${EmailService.fcfa(withdrawal.amount)}</strong> vers ${operator} (${EmailService.escapeHtml(withdrawal.phone)}) n'a pas abouti : ${EmailService.escapeHtml(withdrawal.reason)}. Aucun argent n'est parti.`,
-          "L'équipe BlackStore a été prévenue et va s'en occuper. Si le numéro est faux, annulez la demande depuis « Mes gains » (le montant revient dans votre solde) et refaites-la avec le bon numéro.",
+          "L'équipe Kit Studio a été prévenue et va s'en occuper. Si le numéro est faux, annulez la demande depuis « Mes gains » (le montant revient dans votre solde) et refaites-la avec le bon numéro.",
         ],
         button: { label: 'Voir mes gains', url: `${this.sellerAppUrl()}/vendeur/gains` },
       }),
     );
   }
 
-  /** Alerte de l'équipe BlackStore sur un envoi d'argent (échec, pause, envoi bloqué). Renvoie false si l'e-mail n'est pas parti. */
+  /** Alerte de l'équipe Kit Studio sur un envoi d'argent (échec, pause, envoi bloqué). Renvoie false si l'e-mail n'est pas parti. */
   async sendAdminPayoutAlert(to: string, subject: string, lines: string[], page: '/retraits' | '/litiges' | '/paiement-en-ligne'): Promise<boolean> {
     try {
       await this.transporter.sendMail({
         from: this.fromAddress,
         to,
-        subject: `${subject} — BlackStore Admin`,
+        subject: `${subject} — Kit Studio Admin`,
         html: EmailService.sellerLayout({
           lines: ['Bonjour,', ...lines.map((line) => EmailService.escapeHtml(line))],
           button: { label: "Ouvrir l'admin", url: `${this.sellerAppUrl()}${page}` },
@@ -610,7 +610,7 @@ export class EmailService {
   async sendSellerWithdrawalRejected(to: string, firstName: string, amount: number, note: string): Promise<void> {
     await this.sendSellerMail(
       to,
-      'Retrait refusé — BlackStore',
+      'Retrait refusé — Kit Studio',
       EmailService.sellerLayout({
         lines: [
           `Bonjour ${EmailService.escapeHtml(firstName)},`,
@@ -632,11 +632,11 @@ export class EmailService {
    * Renvoie false si l'e-mail n'a pas pu partir : sans ce code, l'admin ne peut pas se connecter.
    */
   async sendAdminPasswordCode(to: string, code: string, minutes: number, reason: 'replace' | 'forgot' = 'replace'): Promise<boolean> {
-    const subject = 'Votre code de sécurité — BlackStore Admin';
+    const subject = 'Votre code de sécurité — Kit Studio Admin';
     const intro =
       reason === 'forgot'
-        ? "Vous avez demandé un nouveau mot de passe pour l'admin BlackStore (« Mot de passe oublié »). Saisissez ce code sur la page de connexion, puis choisissez votre nouveau mot de passe."
-        : "Quelqu'un vient de se connecter à l'admin BlackStore avec le bon mot de passe. Par sécurité, ce mot de passe doit être remplacé : saisissez ce code sur la page de connexion, puis choisissez votre nouveau mot de passe.";
+        ? "Vous avez demandé un nouveau mot de passe pour l'admin Kit Studio (« Mot de passe oublié »). Saisissez ce code sur la page de connexion, puis choisissez votre nouveau mot de passe."
+        : "Quelqu'un vient de se connecter à l'admin Kit Studio avec le bon mot de passe. Par sécurité, ce mot de passe doit être remplacé : saisissez ce code sur la page de connexion, puis choisissez votre nouveau mot de passe.";
     const warning =
       reason === 'forgot'
         ? "Si ce n'est pas vous qui l'avez demandé, ignorez cet e-mail : sans ce code, personne ne peut changer votre mot de passe. Ne le transmettez à personne."
@@ -647,7 +647,7 @@ export class EmailService {
         to,
         subject,
         html: EmailService.sellerLayout({
-          lines: ['Bonjour,', intro, `<span style="font-size:32px;font-weight:bold;letter-spacing:6px;color:#f97316;">${code}</span>`],
+          lines: ['Bonjour,', intro, `<span style="font-size:32px;font-weight:bold;letter-spacing:6px;color:#A88BFF;">${code}</span>`],
           note: `Ce code est valable ${minutes} minutes. ${warning}`,
         }),
       });
@@ -685,16 +685,16 @@ export class EmailService {
     const name = EmailService.escapeHtml(data.productName);
     const subject = `Mise à jour disponible : ${data.productName}`;
     const version = data.version?.trim() ? ` (version ${EmailService.escapeHtml(data.version.trim())})` : '';
-    const lines = ['Bonjour,', `Une nouvelle version de <strong>${name}</strong>${version} est disponible sur BlackStore.`];
+    const lines = ['Bonjour,', `Une nouvelle version de <strong>${name}</strong>${version} est disponible sur Kit Studio.`];
     if (data.message) {
       lines.push(
-        `<span style="display:block;border-left:3px solid #f97316;padding-left:12px;color:#ddd;">${EmailService.multiline(data.message)}</span>`,
+        `<span style="display:block;border-left:3px solid #7A4DFF;padding-left:12px;color:#ddd;">${EmailService.multiline(data.message)}</span>`,
       );
     }
     lines.push(
       data.download
         ? `Vous avez déjà ce produit : téléchargez la nouvelle version avec le bouton ci-dessous (lien personnel valable ${data.download.hours} heures, ${data.download.maxDownloads} téléchargements).`
-        : 'Découvrez-la sur BlackStore.',
+        : 'Découvrez-la sur Kit Studio.',
     );
     try {
       await this.transporter.sendMail({
@@ -709,7 +709,7 @@ export class EmailService {
           button: data.download
             ? { label: 'Télécharger la nouvelle version', url: data.download.url }
             : { label: `Voir ${name}`, url: data.productUrl },
-          note: `Vous recevez cet e-mail parce que vous avez déjà commandé sur BlackStore. <a href="${data.unsubscribeUrl}" style="color:#999;">Ne plus recevoir ces annonces</a>.`,
+          note: `Vous recevez cet e-mail parce que vous avez déjà commandé sur Kit Studio. <a href="${data.unsubscribeUrl}" style="color:#999;">Ne plus recevoir ces annonces</a>.`,
         }),
       });
       this.logger.log(`Annonce « ${subject} » envoyée à ${to}`);
@@ -722,9 +722,9 @@ export class EmailService {
   }
 
   /**
-   * E-mail automatique d'une boutique (ou de BlackStore) : après un achat, ou relance d'une commande non
+   * E-mail automatique d'une boutique (ou de Kit Studio) : après un achat, ou relance d'une commande non
    * payée. Le texte du vendeur est envoyé comme du texte (échappé), paragraphe par paragraphe. Expéditeur
-   * affiché : « Boutique via BlackStore », toujours depuis l'adresse de BlackStore.
+   * affiché : « Boutique via Kit Studio », toujours depuis l'adresse de Kit Studio.
    */
   async sendAutomation(
     to: string,
@@ -740,7 +740,7 @@ export class EmailService {
     },
   ): Promise<boolean> {
     const address = /<([^>]+)>/.exec(this.fromAddress)?.[1] ?? this.fromAddress;
-    const name = data.senderName ? `${data.senderName.replace(/["\r\n<>]/g, '').slice(0, 60)} via BlackStore` : 'BlackStore';
+    const name = data.senderName ? `${data.senderName.replace(/["\r\n<>]/g, '').slice(0, 60)} via Kit Studio` : 'Kit Studio';
     const lines = data.message
       .split(/\n\s*\n/)
       .map((paragraph) => paragraph.trim())
@@ -748,7 +748,7 @@ export class EmailService {
       .map((paragraph) => EmailService.multiline(paragraph));
     if (data.test) {
       lines.unshift(
-        '<span style="display:block;border:1px dashed #f97316;padding:8px 12px;color:#fdba74;">Essai : vos clients recevront ce même e-mail, avec leur prénom et le produit commandé.</span>',
+        '<span style="display:block;border:1px dashed #7A4DFF;padding:8px 12px;color:#C3B0FF;">Essai : vos clients recevront ce même e-mail, avec leur prénom et le produit commandé.</span>',
       );
     }
     const unsubscribe = data.unsubscribeUrl
@@ -786,7 +786,7 @@ export class EmailService {
   async sendClientLoginLink(to: string, link: string, minutes: number): Promise<void> {
     await this.sendBuyerMail(
       to,
-      'Votre lien de connexion à votre espace — BlackStore',
+      'Votre lien de connexion à votre espace — Kit Studio',
       EmailService.sellerLayout({
         lines: [
           'Bonjour,',
@@ -837,7 +837,7 @@ export class EmailService {
   ): Promise<void> {
     await this.sendBuyerMail(
       to,
-      `Demande de remboursement ${dispute.reference} enregistrée — BlackStore`,
+      `Demande de remboursement ${dispute.reference} enregistrée — Kit Studio`,
       EmailService.sellerLayout({
         lines: [
           `Bonjour ${EmailService.escapeHtml(name)},`,
@@ -861,7 +861,7 @@ export class EmailService {
   ): Promise<void> {
     await this.sendSellerMail(
       to,
-      `Litige ${dispute.reference} sur « ${dispute.productName} » : répondez sous 5 jours — BlackStore`,
+      `Litige ${dispute.reference} sur « ${dispute.productName} » : répondez sous 5 jours — Kit Studio`,
       EmailService.sellerLayout({
         lines: [
           `Bonjour ${EmailService.escapeHtml(firstName)},`,
@@ -912,7 +912,7 @@ export class EmailService {
         });
     await this.sendBuyerMail(
       to,
-      decision.accepted ? `Remboursement accordé (${decision.reference}) — BlackStore` : `Demande de remboursement ${decision.reference} refusée — BlackStore`,
+      decision.accepted ? `Remboursement accordé (${decision.reference}) — Kit Studio` : `Demande de remboursement ${decision.reference} refusée — Kit Studio`,
       html,
     );
   }
@@ -928,7 +928,7 @@ export class EmailService {
     const note = decision.note ? [`<em>${EmailService.multiline(decision.note)}</em>`] : [];
     await this.sendSellerMail(
       to,
-      decision.accepted ? `Litige ${decision.reference} : acheteur remboursé — BlackStore` : `Litige ${decision.reference} clos sans remboursement — BlackStore`,
+      decision.accepted ? `Litige ${decision.reference} : acheteur remboursé — Kit Studio` : `Litige ${decision.reference} clos sans remboursement — Kit Studio`,
       EmailService.sellerLayout({
         lines: decision.accepted
           ? [
@@ -956,7 +956,7 @@ export class EmailService {
   ): Promise<void> {
     await this.sendBuyerMail(
       to,
-      `Remboursement envoyé (${refund.reference}) — BlackStore`,
+      `Remboursement envoyé (${refund.reference}) — Kit Studio`,
       EmailService.sellerLayout({
         lines: [
           `Bonjour ${EmailService.escapeHtml(name)},`,
@@ -978,7 +978,7 @@ export class EmailService {
   async sendBackupAlert(to: string, what: string, reason: string, adminUrl: string): Promise<void> {
     await this.sendSellerMail(
       to,
-      'Sauvegarde en échec — BlackStore',
+      'Sauvegarde en échec — Kit Studio',
       EmailService.sellerLayout({
         lines: [
           `La sauvegarde automatique de cette nuit n'a pas fonctionné : échec de ${EmailService.escapeHtml(what)}.`,
@@ -994,7 +994,7 @@ export class EmailService {
   async sendIntegrationPaused(to: string, firstName: string | null, name: string, reason: string, url: string): Promise<void> {
     await this.sendSellerMail(
       to,
-      `Intégration en pause : ${name} — BlackStore`,
+      `Intégration en pause : ${name} — Kit Studio`,
       EmailService.sellerLayout({
         lines: [
           firstName ? `Bonjour ${EmailService.escapeHtml(firstName)},` : 'Bonjour,',
@@ -1040,7 +1040,7 @@ export class EmailService {
       await this.transporter.sendMail({
         from: this.fromAddress,
         to: params.to,
-        subject: 'Réponse à votre message — BlackStore',
+        subject: 'Réponse à votre message — Kit Studio',
         html,
         ...(params.replyTo ? { replyTo: params.replyTo } : {}),
       });

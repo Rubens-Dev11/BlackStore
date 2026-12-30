@@ -129,7 +129,7 @@ export function SellerStatsView({ statsPath, reportPath, reportHref, title, intr
               change={trend(totals.revenue, data.previous.revenue)}
               detail={totals.discounts > 0 ? `après ${formatFcfa(totals.discounts)} de réductions (codes promo)` : 'prix payés par les clients'}
             />
-            <Kpi label="Gains du vendeur" value={formatFcfa(totals.net)} detail={`commission BlackStore : ${formatFcfa(totals.commission)}`} />
+            <Kpi label="Gains du vendeur" value={formatFcfa(totals.net)} detail={`commission Kit Studio : ${formatFcfa(totals.commission)}`} />
             <Kpi
               label="Taux de conversion"
               value={`${totals.conversionRate.toLocaleString('fr-FR')} %`}
@@ -158,7 +158,7 @@ export function SellerStatsView({ statsPath, reportPath, reportHref, title, intr
                     labelFormatter={(label: string) => label}
                   />
                   <Legend wrapperStyle={{ fontSize: 12 }} />
-                  <Bar yAxisId="fcfa" dataKey="revenue" name="Chiffre d'affaires" fill="#f97316" radius={[3, 3, 0, 0]} />
+                  <Bar yAxisId="fcfa" dataKey="revenue" name="Chiffre d'affaires" fill="#7A4DFF" radius={[3, 3, 0, 0]} />
                   <Line yAxisId="views" dataKey="views" name="Visites" stroke="#2563eb" strokeWidth={2} dot={false} type="monotone" />
                 </ComposedChart>
               </ResponsiveContainer>
@@ -222,7 +222,7 @@ export function SellerStatsView({ statsPath, reportPath, reportHref, title, intr
                       </span>
                     </div>
                     <div className="mt-1 h-2 rounded-full bg-muted">
-                      <div className="h-2 rounded-full bg-orange-500" style={{ width: `${Math.max(source.share, 2)}%` }} />
+                      <div className="h-2 rounded-full bg-brand-500" style={{ width: `${Math.max(source.share, 2)}%` }} />
                     </div>
                   </li>
                 ))}

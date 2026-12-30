@@ -10,7 +10,7 @@ import { useAuthStore } from '@/stores/use-auth-store';
 const STATUS_BANNERS: Partial<Record<SellerStatus, { className: string; text: string }>> = {
   pending: {
     className: 'border-yellow-300 bg-yellow-50 text-yellow-800',
-    text: "Votre compte est en attente de validation par l'équipe BlackStore. Vous recevrez un e-mail dès qu'il sera validé ; vous pouvez déjà préparer votre boutique et vos produits.",
+    text: "Votre compte est en attente de validation par l'équipe Kit Studio. Vous recevrez un e-mail dès qu'il sera validé ; vous pouvez déjà préparer votre boutique et vos produits.",
   },
   suspended: {
     className: 'border-red-300 bg-red-50 text-red-800',
@@ -68,7 +68,7 @@ export function SellerDashboardPage() {
     { label: 'Ajouter votre premier produit', detail: 'Fichier, prix, image et description', done: hasProduct, to: store ? '/vendeur/produits/nouveau' : '/vendeur/boutique' },
     {
       label: 'Faire valider un produit',
-      detail: hasPublicProduct ? 'En vente sur BlackStore' : inReview ? "En cours de vérification par l'équipe BlackStore" : 'Envoyez un produit à la validation',
+      detail: hasPublicProduct ? 'En vente sur Kit Studio' : inReview ? "En cours de vérification par l'équipe Kit Studio" : 'Envoyez un produit à la validation',
       done: hasPublicProduct,
       to: '/vendeur/produits',
     },
@@ -81,7 +81,7 @@ export function SellerDashboardPage() {
   let next: { eyebrow: string; title: string; text: string; action: string; to: string } | null = null;
   if (!store) {
     next = {
-      eyebrow: 'Bienvenue sur BlackStore',
+      eyebrow: 'Bienvenue sur Kit Studio',
       title: 'Créez votre boutique 🏪',
       text: "Choisissez un nom, un logo et une description : c'est la vitrine de tous vos produits.",
       action: 'Créer ma boutique',
@@ -91,7 +91,7 @@ export function SellerDashboardPage() {
     next = {
       eyebrow: 'Votre boutique est prête',
       title: 'Ajoutez votre premier produit 🚀',
-      text: 'Formation, e-book, logiciel, modèle… Déposez le fichier et fixez le prix : BlackStore encaisse le paiement et livre le client pour vous.',
+      text: 'Formation, e-book, logiciel, modèle… Déposez le fichier et fixez le prix : Kit Studio encaisse le paiement et livre le client pour vous.',
       action: 'Continuer',
       to: '/vendeur/produits/nouveau',
     };
@@ -121,7 +121,7 @@ export function SellerDashboardPage() {
           <h2 className="text-lg font-semibold">Les 30 derniers jours</h2>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard label="Ventes" value={totals?.sales ?? '…'} hint={totals && totals.freeItems > 0 ? `+ ${totals.freeItems} téléchargement(s) gratuit(s)` : undefined} icon={ShoppingBag} />
-            <StatCard label="Gains nets" value={totals ? formatFcfa(totals.net) : '…'} hint="Après la commission de BlackStore" icon={Wallet} />
+            <StatCard label="Gains nets" value={totals ? formatFcfa(totals.net) : '…'} hint="Après la commission de Kit Studio" icon={Wallet} />
             <StatCard label="Visites" value={totals?.views ?? '…'} hint={totals ? `${totals.visitors} visiteur(s), ${totals.conversionRate} % d'achat` : undefined} icon={Eye} />
             <StatCard
               label="Disponible au retrait"

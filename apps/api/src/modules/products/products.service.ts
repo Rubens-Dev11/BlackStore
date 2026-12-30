@@ -257,7 +257,7 @@ export class ProductsService {
         category: {
           select: { id: true, name: true, slug: true },
         },
-        // « Vendu par » : absent pour les produits de BlackStore.
+        // « Vendu par » : absent pour les produits de Kit Studio.
         store: {
           select: { name: true, slug: true },
         },

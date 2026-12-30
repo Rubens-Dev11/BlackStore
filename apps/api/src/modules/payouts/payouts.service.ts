@@ -246,7 +246,7 @@ export class PayoutsService implements OnApplicationBootstrap {
   // Remboursements des clients
   // ─────────────────────────────────────────────
 
-  /** Remboursement accordé renvoyé au client par SasPay ; les frais sont à la charge de BlackStore. */
+  /** Remboursement accordé renvoyé au client par SasPay ; les frais sont à la charge de Kit Studio. */
   async refundDispute(disputeId: string): Promise<void> {
     if (!this.saspay.configured) throw new ServiceUnavailableException("SasPay n'est pas installé sur le serveur : renvoyez l'argent à la main.");
     const payout = await this.prisma.$transaction(async (tx) => {
@@ -266,7 +266,7 @@ export class PayoutsService implements OnApplicationBootstrap {
           amount: dispute.orderItem.priceAtPurchase,
           operator: dispute.refundOperator,
           phone: dispute.refundPhone,
-          // Le client récupère tout ce qu'il a payé : les frais d'envoi s'ajoutent, payés par BlackStore.
+          // Le client récupère tout ce qu'il a payé : les frais d'envoi s'ajoutent, payés par Kit Studio.
           feeMode: 'ADD_ON',
           trigger: 'admin',
         },
@@ -294,8 +294,8 @@ export class PayoutsService implements OnApplicationBootstrap {
     if (current.status !== 'sending') return;
     const label =
       current.kind === 'withdrawal'
-        ? `Retrait BlackStore ${current.withdrawalId?.slice(0, 8).toUpperCase()}`
-        : `Remboursement BlackStore ${current.disputeId?.slice(0, 8).toUpperCase()}`;
+        ? `Retrait Kit Studio ${current.withdrawalId?.slice(0, 8).toUpperCase()}`
+        : `Remboursement Kit Studio ${current.disputeId?.slice(0, 8).toUpperCase()}`;
     let response: { id?: string };
     try {
       response = await this.saspay.initializePayout(
@@ -456,7 +456,7 @@ export class PayoutsService implements OnApplicationBootstrap {
         data: {
           status: 'pending',
           sendAfter: null,
-          waitReason: `L'envoi par SasPay n'a pas abouti (${reason}) : l'équipe BlackStore va le traiter. Si le numéro est faux, annulez la demande et refaites-la.`.slice(0, 300),
+          waitReason: `L'envoi par SasPay n'a pas abouti (${reason}) : l'équipe Kit Studio va le traiter. Si le numéro est faux, annulez la demande et refaites-la.`.slice(0, 300),
         },
       });
       if (moved.count > 0) {

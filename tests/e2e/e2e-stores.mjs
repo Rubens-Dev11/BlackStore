@@ -140,7 +140,7 @@ check('fiche produit : « Vendu par » la boutique', r.json.store?.slug === slug
 const blackstoreSlug = sql("SELECT slug FROM products WHERE store_id IS NULL ORDER BY created_at LIMIT 1");
 sql(`UPDATE products SET is_active = true WHERE slug = '${blackstoreSlug}'`);
 r = await call('GET', `/products/${blackstoreSlug}`);
-check('produit BlackStore : pas de boutique (store null)', r.status === 200 && r.json.store === null, JSON.stringify(r.json.store));
+check('produit Kit Studio : pas de boutique (store null)', r.status === 200 && r.json.store === null, JSON.stringify(r.json.store));
 
 section('6. Suspension et administration');
 r = await call('GET', '/admin/sellers', { token: adminToken });

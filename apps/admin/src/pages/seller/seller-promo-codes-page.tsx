@@ -14,7 +14,7 @@ export function SellerPromoCodesPage() {
             les produits de votre boutique. Un seul code par commande.
           </p>
           <p>
-            La réduction est déduite du prix de vente : vos gains et la commission de BlackStore sont calculés sur le prix réellement payé.
+            La réduction est déduite du prix de vente : vos gains et la commission de Kit Studio sont calculés sur le prix réellement payé.
           </p>
         </>
       }

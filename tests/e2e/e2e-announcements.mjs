@@ -95,7 +95,7 @@ const B = `curieux.${run}@test.local`;
 const D = `attente.${run}@test.local`;
 const order = (productId, email) =>
   call('POST', '/orders', { body: { customerName: 'Client Annonces', customerEmail: email, customerPhone: '699000077', items: [{ productId, quantity: 1 }], acceptTerms: true } });
-check('produits BlackStore prêts (fichier envoyé)', !!app.id && !!other.id && !!paid.id);
+check('produits Kit Studio prêts (fichier envoyé)', !!app.id && !!other.id && !!paid.id);
 
 // Le produit annoncé est encore hors ligne : on prépare d'abord les commandes sur les autres.
 await order(other.id, B);

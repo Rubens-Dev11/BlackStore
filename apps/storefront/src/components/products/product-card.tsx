@@ -55,7 +55,7 @@ export function ProductCard({ product }: ProductCardProps) {
   return (
     <Link
       href={`/produits/${product.slug}`}
-      className="group flex flex-col overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900 transition-all duration-200 hover:-translate-y-1 hover:border-orange-500/50 hover:shadow-lg hover:shadow-orange-500/10"
+      className="group flex flex-col overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900 transition-all duration-200 hover:-translate-y-1 hover:border-brand-500/50 hover:shadow-lg hover:shadow-brand-500/10"
     >
       {/* Image */}
       <div className="relative aspect-video w-full overflow-hidden bg-zinc-800">
@@ -78,14 +78,14 @@ export function ProductCard({ product }: ProductCardProps) {
         </span>
         {/* Badge featured */}
         {product.isFeatured && (
-          <span className="absolute right-2 top-2 rounded-full bg-orange-500 px-2 py-0.5 text-xs font-semibold text-white">
+          <span className="absolute right-2 top-2 rounded-full bg-brand-500 px-2 py-0.5 text-xs font-semibold text-white">
             ⭐ Vedette
           </span>
         )}
       </div>
       {/* Contenu */}
       <div className="flex flex-1 flex-col gap-2 p-4">
-        <h3 className="line-clamp-2 text-base font-semibold text-white group-hover:text-orange-400">
+        <h3 className="line-clamp-2 text-base font-semibold text-white group-hover:text-brand-400">
           {product.name}
         </h3>
         {product.shortDescription && (
@@ -97,7 +97,7 @@ export function ProductCard({ product }: ProductCardProps) {
         <div className="mt-auto flex items-center gap-3 pt-2 text-sm text-zinc-500">
           {(parseInt(String(product.ratingCount ?? '0'))) > 0 && (
             <span className="flex items-center gap-1">
-              <Star className="h-3 w-3 fill-orange-400 text-orange-400" />
+              <Star className="h-3 w-3 fill-brand-400 text-brand-400" />
               {(parseFloat(String(product.ratingAvg ?? '0'))).toFixed(1)} ({parseInt(String(product.ratingCount ?? '0'))})
             </span>
           )}
@@ -108,7 +108,7 @@ export function ProductCard({ product }: ProductCardProps) {
         </div>
         {/* Prix */}
         <div className="flex items-baseline gap-2 pt-1">
-          <span className="text-xl font-bold text-orange-400">
+          <span className="text-xl font-bold text-brand-400">
             {formatFcfa(product.price)}
           </span>
           {hasDiscount && (
@@ -122,7 +122,7 @@ export function ProductCard({ product }: ProductCardProps) {
         <div className="mt-4 flex flex-col gap-2 sm:flex-row">
           <button
             onClick={handleBuyNow}
-            className="w-full sm:w-auto sm:flex-1 flex items-center justify-center gap-2 rounded-lg bg-orange-500 px-4 py-2 font-semibold text-sm text-white transition-colors hover:bg-orange-600"
+            className="w-full sm:w-auto sm:flex-1 flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2 font-semibold text-sm text-white transition-colors hover:bg-brand-600"
           >
             <Zap className="h-3 w-3" />
             Acheter maintenant
@@ -132,7 +132,7 @@ export function ProductCard({ product }: ProductCardProps) {
             className={`w-full sm:w-auto sm:flex-1 flex items-center justify-center gap-2 rounded-lg border px-4 py-2 font-semibold text-sm transition-all ${
               addedToCart
                 ? 'border-green-500 bg-green-900/30 text-green-400'
-                : 'border-zinc-600 text-zinc-300 hover:border-orange-500 hover:text-white'
+                : 'border-zinc-600 text-zinc-300 hover:border-brand-500 hover:text-white'
             }`}
           >
             {addedToCart ? (

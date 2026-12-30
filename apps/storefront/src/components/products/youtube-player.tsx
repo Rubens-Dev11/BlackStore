@@ -40,7 +40,7 @@ export function YouTubePlayer({ videoId, title, label }: Props) {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={youTubeThumbnail(videoId)} alt="" className="h-full w-full object-cover" />
       <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/20" />
-      <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-orange-500 shadow-lg shadow-black/40 transition-transform group-hover:scale-110 group-focus-visible:scale-110">
+      <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-brand-500 shadow-lg shadow-black/40 transition-transform group-hover:scale-110 group-focus-visible:scale-110">
         <Play className="ml-1 h-7 w-7 fill-white text-white" />
       </span>
       {label && (

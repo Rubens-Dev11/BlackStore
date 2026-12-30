@@ -96,7 +96,7 @@ export function DisputesPage() {
     onError: (err) => notify.error(apiErrorMessage(err)),
   });
 
-  // Remboursement envoyé par SasPay : les frais d'envoi sont payés par BlackStore, le client reçoit tout le prix.
+  // Remboursement envoyé par SasPay : les frais d'envoi sont payés par Kit Studio, le client reçoit tout le prix.
   const refundSaspay = useMutation({
     mutationFn: (id: string) => api.post<{ ok: boolean }>(`/admin/disputes/${id}/saspay-refund`, {}, accessToken),
     onSuccess: () => {
@@ -165,7 +165,7 @@ export function DisputesPage() {
                     {formatFcfa(d.amount)} <span className="text-sm font-normal text-muted-foreground">· {d.reference}</span>
                   </p>
                   <p>
-                    <strong>{d.product.name}</strong> · {d.store ? <>boutique {d.store.name}</> : 'produit BlackStore'} · commande {d.orderNumber} (payée le{' '}
+                    <strong>{d.product.name}</strong> · {d.store ? <>boutique {d.store.name}</> : 'produit Kit Studio'} · commande {d.orderNumber} (payée le{' '}
                     {formatDate(d.paidAt)})
                   </p>
                   <p className="text-muted-foreground">
@@ -244,7 +244,7 @@ export function DisputesPage() {
                   {d.refund.saspay?.status === 'success' && (
                     <span className="text-muted-foreground">
                       {' '}
-                      — par SasPay{d.refund.saspay.fee !== null && <>, frais de {formatFcfa(d.refund.saspay.fee)} payés par BlackStore</>}
+                      — par SasPay{d.refund.saspay.fee !== null && <>, frais de {formatFcfa(d.refund.saspay.fee)} payés par Kit Studio</>}
                     </span>
                   )}
                 </p>
@@ -270,7 +270,7 @@ export function DisputesPage() {
                           type="button"
                           disabled={sending || refundSaspay.isPending}
                           onClick={() => {
-                            if (window.confirm(`Rembourser ${formatFcfa(d.amount)} par SasPay vers ${d.refund.operatorLabel} ${d.refund.phone} (${d.refund.accountName}) ? L'argent part tout de suite ; les frais d'envoi sont payés par BlackStore.`)) {
+                            if (window.confirm(`Rembourser ${formatFcfa(d.amount)} par SasPay vers ${d.refund.operatorLabel} ${d.refund.phone} (${d.refund.accountName}) ? L'argent part tout de suite ; les frais d'envoi sont payés par Kit Studio.`)) {
                               refundSaspay.mutate(d.id);
                             }
                           }}

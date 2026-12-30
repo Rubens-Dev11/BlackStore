@@ -339,7 +339,7 @@ export function SellerProductFormPage() {
         )}
         {!form.isFree && (
           <p className="text-xs text-muted-foreground">
-            200 FCFA minimum (le paiement en ligne n’accepte pas moins), multiple de 5. BlackStore prélève une commission de {wallet?.settings.commissionRate ?? 10} % sur chaque
+            200 FCFA minimum (le paiement en ligne n’accepte pas moins), multiple de 5. Kit Studio prélève une commission de {wallet?.settings.commissionRate ?? 10} % sur chaque
             vente.
           </p>
         )}
@@ -463,7 +463,7 @@ export function SellerProductFormPage() {
                 {submitting ? 'Envoi...' : 'Soumettre le produit'}
               </button>
               <p className="text-xs text-muted-foreground">
-                Votre premier produit est vérifié par l'équipe BlackStore avant sa mise en ligne. Ensuite, vos produits sont publiés
+                Votre premier produit est vérifié par l'équipe Kit Studio avant sa mise en ligne. Ensuite, vos produits sont publiés
                 directement.
               </p>
             </section>
@@ -475,7 +475,7 @@ export function SellerProductFormPage() {
             name={product!.name}
             price={product!.price}
             available={product!.isPublic}
-            unavailableText="Les codes pour vendre ce produit sur un autre site apparaîtront dès qu'il sera en vente sur BlackStore."
+            unavailableText="Les codes pour vendre ce produit sur un autre site apparaîtront dès qu'il sera en vente sur Kit Studio."
           />
         </>
       )}
@@ -491,7 +491,7 @@ function StatusBanner({ product }: { product: SellerProduct }) {
     text = 'Brouillon : complétez les informations, ajoutez la couverture et le fichier, puis soumettez le produit.';
   } else if (product.reviewStatus === 'pending') {
     tone = 'yellow';
-    text = "En attente de validation par l'équipe BlackStore. Vous recevrez un e-mail dès qu'il aura été examiné.";
+    text = "En attente de validation par l'équipe Kit Studio. Vous recevrez un e-mail dès qu'il aura été examiné.";
   } else if (product.reviewStatus === 'rejected') {
     tone = 'red';
     text = (
@@ -536,7 +536,7 @@ function FileStatus({ product }: { product: SellerProduct }) {
   const scan: Record<string, { text: string; className: string }> = {
     pending: { text: 'Analyse antivirus en cours…', className: 'text-blue-700 dark:text-blue-300' },
     clean: { text: 'Vérifié par l’antivirus ✓', className: 'text-green-700 dark:text-green-400' },
-    failed: { text: "Analyse impossible pour le moment : l'équipe BlackStore relancera l'analyse.", className: 'text-yellow-700 dark:text-yellow-300' },
+    failed: { text: "Analyse impossible pour le moment : l'équipe Kit Studio relancera l'analyse.", className: 'text-yellow-700 dark:text-yellow-300' },
   };
   const status = scan[product.scanStatus ?? 'pending'];
   return (

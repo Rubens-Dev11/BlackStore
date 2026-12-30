@@ -1,6 +1,6 @@
 import { AutomationTrigger } from '@prisma/client';
 
-/** Plafond d'automatisations par boutique (et pour BlackStore), en pause comprises. */
+/** Plafond d'automatisations par boutique (et pour Kit Studio), en pause comprises. */
 export const MAX_AUTOMATIONS_PER_OWNER = 10;
 export const SUBJECT_MAX = 120;
 export const MESSAGE_MAX = 2000;

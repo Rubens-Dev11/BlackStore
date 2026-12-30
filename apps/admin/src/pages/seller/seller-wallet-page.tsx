@@ -28,7 +28,7 @@ const formatDateTime = (iso: string) =>
 /** Où en est un retrait en cours, en une phrase. */
 function withdrawalProgress(w: Withdrawal): string {
   if (w.status === 'processing') return 'envoi en cours par SasPay : l’argent arrive en général en quelques minutes.';
-  if (w.sendAfter === null) return w.waitReason ?? 'l’équipe BlackStore vérifie la demande et vous paie sous 72 heures.';
+  if (w.sendAfter === null) return w.waitReason ?? 'l’équipe Kit Studio vérifie la demande et vous paie sous 72 heures.';
   if (new Date(w.sendAfter).getTime() > Date.now()) return `envoi automatique par SasPay le ${formatDateTime(w.sendAfter)}.${w.waitReason ? ` ${w.waitReason}` : ''}`;
   return 'envoi automatique par SasPay dans quelques instants.';
 }
@@ -170,14 +170,14 @@ export function SellerWalletPage() {
       {balance.blocked > 0 && (
         <p className="rounded-md border border-yellow-300 bg-yellow-50 px-3 py-2 text-sm text-yellow-900 dark:border-yellow-800 dark:bg-yellow-950 dark:text-yellow-200">
           <strong>{formatFcfa(balance.blocked)}</strong> sont bloqués par {wallet.openDisputes > 1 ? `${wallet.openDisputes} litiges` : 'un litige'} en
-          cours, jusqu'à la décision de BlackStore.{' '}
+          cours, jusqu'à la décision de Kit Studio.{' '}
           <Link to="/vendeur/litiges" className="font-medium underline">
             Voir mes litiges
           </Link>
         </p>
       )}
       <p className="text-sm text-muted-foreground">
-        {stats.salesCount} vente{stats.salesCount > 1 ? 's' : ''} pour {formatFcfa(stats.grossSales)} ; commissions BlackStore :{' '}
+        {stats.salesCount} vente{stats.salesCount > 1 ? 's' : ''} pour {formatFcfa(stats.grossSales)} ; commissions Kit Studio :{' '}
         {formatFcfa(stats.commissions)} ; vos gains : <strong className="text-foreground">{formatFcfa(stats.netEarnings)}</strong>. Commission
         actuelle : {settings.commissionRate} % par vente.
       </p>
@@ -248,7 +248,7 @@ export function SellerWalletPage() {
                     Le compte Mobile Money doit être à votre nom, celui de votre pièce d'identité.{' '}
                     {payoutInfo?.automatic
                       ? 'L’argent part automatiquement par SasPay, en général en quelques minutes.'
-                      : 'L’équipe BlackStore vérifie la demande et envoie l’argent sous 72 heures.'}
+                      : 'L’équipe Kit Studio vérifie la demande et envoie l’argent sous 72 heures.'}
                   </p>
                   {fee !== null && amount > fee && (
                     <p>

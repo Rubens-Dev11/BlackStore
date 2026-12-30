@@ -121,7 +121,7 @@ export function reportCsv(report: MonthlyReport): string {
   };
   const line = (...values: (string | number | null | undefined)[]) => values.map(cell).join(';');
   const lines = [
-    line('Relevé BlackStore', monthLabel(report.month)),
+    line('Relevé Kit Studio', monthLabel(report.month)),
     line('Boutique', report.store?.name ?? ''),
     line('Vendeur', `${report.seller.firstName} ${report.seller.lastName}`),
     '',
@@ -142,7 +142,7 @@ export function reportCsv(report: MonthlyReport): string {
     line('Ventes', report.totals.sales),
     line('Payé par les clients (FCFA)', report.totals.paid),
     line('dont réductions des codes promo (FCFA)', report.totals.discounts),
-    line('Commission BlackStore (FCFA)', report.totals.commission),
+    line('Commission Kit Studio (FCFA)', report.totals.commission),
     line('Vos gains sur les ventes (FCFA)', report.totals.net),
     line('Remboursements retirés de vos gains (FCFA)', report.totals.refundedNet),
     line('Retraits payés (FCFA)', report.totals.withdrawn),

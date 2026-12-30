@@ -89,7 +89,7 @@ async function publishedProduct(name) {
 const p1 = await publishedProduct(`Guide signalable ${run}`);
 check('produit de vendeur en ligne', p1.isPublic === true, p1);
 const blackstore = (await call('GET', '/products/app-demo-android-v1')).json;
-check('produit BlackStore en ligne', !!blackstore.id, blackstore);
+check('produit Kit Studio en ligne', !!blackstore.id, blackstore);
 const draft = (await call('POST', '/seller/products', { token: sellerToken, body: { name: `Brouillon ${run}`, price: 0, categoryId } })).json;
 
 section('Signalement depuis le site');
@@ -118,9 +118,9 @@ check('même visiteur, même produit : accepté sans doublon', r.status === 201,
 r = await call('POST', '/reports', { ip: `${NET}.0.3`, body: { productId: p1.id, reason: 'malware' } });
 check('second visiteur : signalement reçu', r.status === 201, r);
 r = await call('POST', '/reports', { ip: `${NET}.0.4`, body: { productId: blackstore.id, reason: 'broken', details: 'Le fichier ne s’ouvre pas.' } });
-check('signalement d’un produit BlackStore', r.status === 201, r);
+check('signalement d’un produit Kit Studio', r.status === 201, r);
 r = await call('POST', '/reports', { ip: `${NET}.0.5`, body: { productId: blackstore.id, reason: 'other', details: 'La description est fausse.' } });
-check('second signalement du produit BlackStore', r.status === 201, r);
+check('second signalement du produit Kit Studio', r.status === 201, r);
 
 let statuses = [];
 for (let i = 0; i < 6; i++) {
@@ -143,7 +143,7 @@ check('e-mail du visiteur normalisé', withEmail?.reporterEmail === 'client@test
 check('vendeur et boutique présentés', withEmail?.product.seller?.email === email && withEmail?.product.store?.slug === `koffi-${run}`, withEmail?.product);
 check('lien vers la fiche', withEmail?.product.publicUrl.endsWith(`/produits/${p1.slug}`), withEmail?.product.publicUrl);
 const bsReports = open.filter((x) => x.product.id === blackstore.id);
-check('signalements du produit BlackStore (sans vendeur)', bsReports.length >= 3 && bsReports[0].product.seller === null, bsReports.length);
+check('signalements du produit Kit Studio (sans vendeur)', bsReports.length >= 3 && bsReports[0].product.seller === null, bsReports.length);
 
 r = await call('PATCH', `/admin/reports/${withEmail.id}`, { token: adminToken, body: { action: 'remove-product' } });
 check('retrait sans motif : 400', r.status === 400, msg(r));
@@ -174,9 +174,9 @@ r = await call('POST', `/seller/products/${p1.id}/submit`, { token: sellerToken,
 check('resoumis par le vendeur : repasse par l’admin', r.json.reviewStatus === 'pending', r.json);
 
 r = await call('PATCH', `/admin/reports/${bsReports[1].id}`, { token: adminToken, body: { action: 'remove-product', note: 'Fichier corrompu, à remplacer.' } });
-check('produit BlackStore retiré', r.status === 200 && r.json.status === 'resolved', r.json);
+check('produit Kit Studio retiré', r.status === 200 && r.json.status === 'resolved', r.json);
 r = await call('GET', '/products/app-demo-android-v1');
-check('produit BlackStore invisible', r.status === 404, r.status);
+check('produit Kit Studio invisible', r.status === 404, r.status);
 r = await call('GET', '/admin/reports', { token: adminToken });
 check('plus aucun signalement ouvert sur ces produits', !r.json.some((x) => x.product.id === blackstore.id || x.product.id === p1.id), r.json.length);
 

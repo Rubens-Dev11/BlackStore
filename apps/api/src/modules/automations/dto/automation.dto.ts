@@ -46,7 +46,7 @@ export class UpdateAutomationDto {
   @MaxLength(MESSAGE_MAX, { message: `Le message compte ${MESSAGE_MAX} caractères au plus.` })
   message?: string;
 
-  @ApiPropertyOptional({ description: 'Texte du bouton (vide : texte proposé par BlackStore)', maxLength: BUTTON_MAX, nullable: true })
+  @ApiPropertyOptional({ description: 'Texte du bouton (vide : texte proposé par Kit Studio)', maxLength: BUTTON_MAX, nullable: true })
   @IsOptional()
   @Transform(emptyToNull)
   @ValidateIf((o) => o.buttonLabel !== null)
@@ -68,7 +68,7 @@ export class CreateAutomationDto extends UpdateAutomationDto {
 }
 
 export class ModerateAutomationDto {
-  @ApiProperty({ description: 'true : retirée par BlackStore ; false : rétablie' })
+  @ApiProperty({ description: 'true : retirée par Kit Studio ; false : rétablie' })
   @Transform(strictBoolean('disabledByAdmin'))
   @IsBoolean({ message: 'Valeur invalide.' })
   disabledByAdmin!: boolean;

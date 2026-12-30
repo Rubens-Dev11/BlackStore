@@ -47,7 +47,7 @@ function statusOf(code: PromoCodeView): { label: string; tone: keyof typeof TONE
 
 /**
  * Création et suivi des codes promo, partagés par l'espace vendeur (codes de sa boutique) et l'admin
- * (codes de BlackStore).
+ * (codes de Kit Studio).
  */
 export function PromoCodesManager({ basePath, intro }: { basePath: '/seller/promo-codes' | '/admin/promo-codes'; intro: ReactNode }) {
   const { accessToken } = useAuthStore();

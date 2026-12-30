@@ -149,7 +149,7 @@ export function OrdersPage() {
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="font-semibold text-orange-600">{formatFcfa(order.totalAmount)}</p>
+                      <p className="font-semibold text-brand-600">{formatFcfa(order.totalAmount)}</p>
                       {order.promoCodeText && <p className="text-xs text-muted-foreground">code {order.promoCodeText}</p>}
                     </div>
                   </div>
@@ -180,7 +180,7 @@ export function OrdersPage() {
                       <div className="font-medium">{order.buyerName}</div>
                       <div className="text-xs text-muted-foreground">{order.buyerEmail}</div>
                     </td>
-                    <td className="py-3 px-4 font-semibold text-orange-600">
+                    <td className="py-3 px-4 font-semibold text-brand-600">
                       {formatFcfa(order.totalAmount)}
                       {order.promoCodeText && (
                         <div className="text-xs font-normal text-muted-foreground">code {order.promoCodeText}</div>
@@ -267,7 +267,7 @@ export function OrdersPage() {
                   {selectedOrder.items.map((item) => (
                     <div key={item.id} className="flex items-center justify-between p-2">
                       <span>{item.product.name}</span>
-                      <span className="text-orange-600 font-medium">
+                      <span className="text-brand-600 font-medium">
                         {formatFcfa(item.priceAtPurchase)}
                       </span>
                     </div>

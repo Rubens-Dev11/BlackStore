@@ -46,9 +46,9 @@ export function HomePageClient() {
       <div className="mx-auto max-w-7xl px-4 py-8">
         {/* Hero */}
         <section className="mb-10 text-center animate-fade-in">
-          <h1 className="mb-3 text-4xl font-bold tracking-tight text-white">
+          <h1 className="mb-3 text-4xl font-bold text-white">
             Applications & Logiciels
-            <span className="text-orange-500"> Premium</span>
+            <span className="text-brand-400"> Premium</span>
           </h1>
           <p className="text-zinc-400">
             La meilleure sélection d'outils numériques au Cameroun.
@@ -63,7 +63,7 @@ export function HomePageClient() {
             value={search}
             onChange={(e) => handleSearchChange(e.target.value)}
             placeholder="Rechercher une application, un logiciel..."
-            className="w-full rounded-xl border border-zinc-800 bg-zinc-900 py-3 pl-10 pr-4 text-white placeholder-zinc-500 outline-none focus:border-orange-500 transition-colors"
+            className="w-full rounded-xl border border-zinc-800 bg-zinc-900 py-3 pl-10 pr-4 text-white placeholder-zinc-500 outline-none focus:border-brand-500 transition-colors"
           />
         </div>
 
@@ -74,8 +74,8 @@ export function HomePageClient() {
               onClick={() => setSelectedCategoryId(null)}
               className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
                 selectedCategoryId === null
-                  ? 'bg-orange-500 text-white'
-                  : 'border border-zinc-700 text-zinc-400 hover:border-orange-500 hover:text-white'}`}
+                  ? 'bg-brand-500 text-white'
+                  : 'border border-zinc-700 text-zinc-400 hover:border-brand-500 hover:text-white'}`}
             >
               Tous
             </button>
@@ -85,8 +85,8 @@ export function HomePageClient() {
                 onClick={() => setSelectedCategoryId(cat.id)}
                 className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
                   selectedCategoryId === cat.id
-                    ? 'bg-orange-500 text-white'
-                    : 'border border-zinc-700 text-zinc-400 hover:border-orange-500 hover:text-white'}`}
+                    ? 'bg-brand-500 text-white'
+                    : 'border border-zinc-700 text-zinc-400 hover:border-brand-500 hover:text-white'}`}
               >
                 {cat.name}
               </button>
@@ -97,7 +97,7 @@ export function HomePageClient() {
         {/* Grille produits */}
         {isLoading ? (
           <div className="flex items-center justify-center py-24">
-            <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
+            <Loader2 className="h-8 w-8 animate-spin text-brand-400" />
           </div>
         ) : productsFailed && !productsData ? (
           // Catalogue injoignable : ne pas laisser croire qu'il est vide.
@@ -107,13 +107,13 @@ export function HomePageClient() {
             </div>
             <p className="mt-5 text-lg font-semibold text-white">Le catalogue n&apos;a pas pu se charger</p>
             <p className="mt-2 text-sm text-zinc-400">
-              Vérifiez votre connexion internet. Si elle fonctionne, BlackStore est peut-être en cours de mise à jour : réessayez dans un instant.
+              Vérifiez votre connexion internet. Si elle fonctionne, Kit Studio est peut-être en cours de mise à jour : réessayez dans un instant.
             </p>
             <button
               type="button"
               onClick={() => retryProducts()}
               disabled={productsFetching}
-              className="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-orange-500 px-6 text-sm font-semibold text-white transition-colors hover:bg-orange-600 disabled:opacity-60"
+              className="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-brand-500 px-6 text-sm font-semibold text-white transition-colors hover:bg-brand-600 disabled:opacity-60"
             >
               <RotateCw className={`h-4 w-4 ${productsFetching ? 'animate-spin' : ''}`} aria-hidden="true" />
               {productsFetching ? 'Nouvel essai…' : 'Réessayer'}
@@ -129,7 +129,7 @@ export function HomePageClient() {
                   setSearch('');
                   setDebouncedSearch('');
                 }}
-                className="mt-3 text-sm text-orange-400 hover:underline"
+                className="mt-3 text-sm text-brand-400 hover:underline"
               >
                 Effacer les filtres
               </button>

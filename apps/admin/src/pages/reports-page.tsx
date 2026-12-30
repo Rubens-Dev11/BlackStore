@@ -133,7 +133,7 @@ export function ReportsPage() {
                     </a>
                     <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${TONE_CLASSES[reason.tone]}`}>{reason.label}</span>
                     {r.status === 'open' && r.openReportsOnProduct > 1 && (
-                      <span className="rounded-full bg-orange-500 px-2 py-0.5 text-xs font-semibold text-white">
+                      <span className="rounded-full bg-brand-500 px-2 py-0.5 text-xs font-semibold text-white">
                         {r.openReportsOnProduct} signalements sur ce produit
                       </span>
                     )}
@@ -145,7 +145,7 @@ export function ReportsPage() {
                         {r.product.seller?.lastName}, {r.product.seller?.email}
                       </>
                     ) : (
-                      'Produit BlackStore'
+                      'Produit Kit Studio'
                     )}
                     {!r.product.onSale && <> · <span className="text-red-600">déjà retiré du site</span></>}
                   </p>

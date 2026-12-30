@@ -74,7 +74,7 @@ async function main(): Promise<void> {
       slug: 'app-demo-android-v1',
       shortDescription: 'Application Android de démonstration pour tester la plateforme.',
       description:
-        '<h2>App Demo Android</h2><p>Cette application est un produit de démonstration pour tester le flux complet de BlackStore : ajout au panier, paiement en ligne, et téléchargement sécurisé.</p><h3>Fonctionnalités</h3><ul><li>Interface Material Design</li><li>Mode hors-ligne</li><li>Notifications push</li></ul>',
+        '<h2>App Demo Android</h2><p>Cette application est un produit de démonstration pour tester le flux complet de Kit Studio : ajout au panier, paiement en ligne, et téléchargement sécurisé.</p><h3>Fonctionnalités</h3><ul><li>Interface Material Design</li><li>Mode hors-ligne</li><li>Notifications push</li></ul>',
       price: 5000,
       originalPrice: 7500,
       categoryId: categories[0].id,
@@ -94,8 +94,8 @@ async function main(): Promise<void> {
       downloadExpiryHours: 72,
       isActive: false,
       isFeatured: true,
-      seoTitle: 'App Demo Android — BlackStore',
-      seoDescription: 'Téléchargez App Demo Android v1.0 sur BlackStore. Application de démonstration sécurisée.',
+      seoTitle: 'App Demo Android — Kit Studio',
+      seoDescription: 'Téléchargez App Demo Android v1.0 sur Kit Studio. Application de démonstration sécurisée.',
     },
     {
       name: 'Logiciel Demo Desktop v2.1',
@@ -124,8 +124,8 @@ async function main(): Promise<void> {
       downloadExpiryHours: 72,
       isActive: false,
       isFeatured: false,
-      seoTitle: 'Logiciel Demo Desktop — BlackStore',
-      seoDescription: 'Téléchargez Logiciel Demo Desktop v2.1 sur BlackStore. Compatible Windows et macOS.',
+      seoTitle: 'Logiciel Demo Desktop — Kit Studio',
+      seoDescription: 'Téléchargez Logiciel Demo Desktop v2.1 sur Kit Studio. Compatible Windows et macOS.',
     },
   ];
 

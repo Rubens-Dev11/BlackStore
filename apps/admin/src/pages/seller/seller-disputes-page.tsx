@@ -11,7 +11,7 @@ import { useSellerPageTitle } from '@/layouts/seller-auth-card';
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
-/** Litiges sur les produits du vendeur : demande de l'acheteur, réponse (une fois), décision de BlackStore. */
+/** Litiges sur les produits du vendeur : demande de l'acheteur, réponse (une fois), décision de Kit Studio. */
 export function SellerDisputesPage() {
   useSellerPageTitle('Litiges');
   const { accessToken } = useAuthStore();
@@ -34,8 +34,8 @@ export function SellerDisputesPage() {
       setAcceptRefund(false);
       notify.success(
         updated.sellerAcceptsRefund
-          ? 'Réponse envoyée : BlackStore va rembourser l’acheteur.'
-          : 'Réponse envoyée : BlackStore va examiner le litige et vous tiendra informé par e-mail.',
+          ? 'Réponse envoyée : Kit Studio va rembourser l’acheteur.'
+          : 'Réponse envoyée : Kit Studio va examiner le litige et vous tiendra informé par e-mail.',
       );
     },
     onError: (err) => notify.error(apiErrorMessage(err)),
@@ -53,7 +53,7 @@ export function SellerDisputesPage() {
         <h1 className="text-2xl font-bold">Litiges</h1>
         <p className="text-sm text-muted-foreground">
           Quand un acheteur demande le remboursement d'un de vos produits, vous avez 5 jours pour répondre : expliquer la situation, corriger votre
-          produit (le nouveau fichier est analysé puis livré) ou accepter le remboursement. BlackStore décide ensuite. Pendant le litige, le montant
+          produit (le nouveau fichier est analysé puis livré) ou accepter le remboursement. Kit Studio décide ensuite. Pendant le litige, le montant
           de la vente reste bloqué dans votre solde.
         </p>
       </div>
@@ -95,7 +95,7 @@ export function SellerDisputesPage() {
               {d.status === 'open' && d.sellerDeadline && (
                 <p className={`text-sm ${d.late ? 'font-medium text-red-600' : ''}`}>
                   {d.late
-                    ? `Délai dépassé (${formatDate(d.sellerDeadline)}) : vous pouvez encore répondre tant que BlackStore n'a pas décidé.`
+                    ? `Délai dépassé (${formatDate(d.sellerDeadline)}) : vous pouvez encore répondre tant que Kit Studio n'a pas décidé.`
                     : `Répondez avant le ${formatDate(d.sellerDeadline)}.`}
                 </p>
               )}
@@ -129,7 +129,7 @@ export function SellerDisputesPage() {
               {answering === d.id && (
                 <div className="space-y-3 rounded-md border p-3">
                   <label htmlFor={`message-${d.id}`} className="block text-sm font-medium">
-                    Votre réponse (transmise à BlackStore, pas à l'acheteur)
+                    Votre réponse (transmise à Kit Studio, pas à l'acheteur)
                   </label>
                   <textarea
                     id={`message-${d.id}`}

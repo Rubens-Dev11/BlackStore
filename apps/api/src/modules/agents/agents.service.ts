@@ -177,7 +177,7 @@ export class AgentsService {
         nom: p.name,
         resume: p.shortDescription,
         prix: p.price,
-        boutique: p.store?.name ?? 'BlackStore',
+        boutique: p.store?.name ?? 'Kit Studio',
         adresse: `${storefront}/produits/${p.slug}`,
         depuis: p.reviewedAt ?? p.createdAt,
       })),
@@ -196,7 +196,7 @@ export class AgentsService {
       this.prisma.review.count({ where: { isApproved: false } }),
     ]);
     return {
-      signalements: reports.map((r) => ({ id: r.id, motif: r.reason, produit: r.product.name, boutique: r.product.store?.name ?? 'BlackStore', recuLe: r.createdAt })),
+      signalements: reports.map((r) => ({ id: r.id, motif: r.reason, produit: r.product.name, boutique: r.product.store?.name ?? 'Kit Studio', recuLe: r.createdAt })),
       avisAValider: reviews,
     };
   }
@@ -326,7 +326,7 @@ export class AgentsService {
   }
 
   // ─────────────────────────────────────────────
-  // Forge : produits de BlackStore
+  // Forge : produits de Kit Studio
   // ─────────────────────────────────────────────
 
   /** Brouillon invisible sur le site ; il n'est mis en vente qu'après l'accord de l'administrateur. */

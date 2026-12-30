@@ -382,7 +382,7 @@ const refunded = await until(
 );
 check('litige « remboursé » avec la référence SasPay', refunded?.status === 'refunded' && /^TXN-RETRAIT-/.test(refunded.refund.reference ?? '') && refunded.refund.saspay?.status === 'success', refunded?.refund);
 const pRefund = (await fakeSaspay('/_payouts')).payouts.find((p) => p.metadata?.dispute_id === dispute.id);
-check('le client récupère tout le prix : frais en plus, payés par BlackStore', pRefund?.fee_charge_mode === 'ADD_ON' && pRefund?.net_amount === '20000.00' && pRefund?.method === 'mtn_cm', pRefund);
+check('le client récupère tout le prix : frais en plus, payés par Kit Studio', pRefund?.fee_charge_mode === 'ADD_ON' && pRefund?.net_amount === '20000.00' && pRefund?.method === 'mtn_cm', pRefund);
 await wait(800);
 check('e-mail « Remboursement envoyé » au client avec la référence', (await mails(buyer)).some((m) => /Remboursement envoyé/.test(m.subject) && m.body.includes(refunded.refund.reference)));
 r = await call('PATCH', `/admin/disputes/${dispute.id}`, { token: adminToken, body: { action: 'refunded', reference: 'MP-MAIN' } });

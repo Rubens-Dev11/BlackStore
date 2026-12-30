@@ -48,7 +48,7 @@ const productFile = FileInterceptor('file', {
   limits: { fileSize: AGENT_FILE_MAX_BYTES, files: 1 },
 });
 
-@ApiTags('Agents de BlackStore')
+@ApiTags('Agents de Kit Studio')
 @ApiHeader({ name: 'Authorization', description: 'Bearer bs_… (clé « agents » créée par l’administrateur)' })
 @Controller('agents/v1')
 @UseGuards(AgentKeyGuard)
@@ -76,7 +76,7 @@ export class AgentsController {
   }
 
   @Post('produits')
-  @ApiOperation({ summary: 'Déposer un brouillon de produit BlackStore, invisible sur le site' })
+  @ApiOperation({ summary: 'Déposer un brouillon de produit Kit Studio, invisible sur le site' })
   createDraft(@Body() dto: CreateAgentProductDto) {
     return this.agents.createDraft(dto);
   }

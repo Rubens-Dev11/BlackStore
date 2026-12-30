@@ -179,7 +179,7 @@ export function AutoPayoutsSection() {
         <ol className="mt-2 list-decimal space-y-1 pl-5 text-muted-foreground">
           <li>Faire activer les envois d'argent (« payouts ») sur votre compte marchand.</li>
           <li>Vérifier que la clé installée sur le serveur a le droit d'envoyer (droit PAYOUT ou BOTH).</li>
-          <li>Autoriser l'adresse IP du serveur BlackStore dans la liste blanche des envois (rubrique IP du tableau de bord).</li>
+          <li>Autoriser l'adresse IP du serveur Kit Studio dans la liste blanche des envois (rubrique IP du tableau de bord).</li>
         </ol>
       </details>
 

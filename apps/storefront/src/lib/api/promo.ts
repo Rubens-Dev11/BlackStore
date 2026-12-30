@@ -7,7 +7,7 @@ export interface PromoPreview {
   code: string;
   /** « −20 % » ou « −1 500 FCFA ». */
   label: string;
-  /** Boutique du code, ou null pour un code de BlackStore. */
+  /** Boutique du code, ou null pour un code de Kit Studio. */
   storeName: string | null;
   oncePerCustomer: boolean;
   subtotal: number;

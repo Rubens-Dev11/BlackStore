@@ -103,8 +103,8 @@ export function ThankYouFields({ values, from, onChange, title = true }: Props) 
         <div>
           <p className="mb-1 text-xs font-medium text-muted-foreground">Aperçu pour l'acheteur</p>
           <div className="rounded-lg bg-zinc-950 p-4" data-testid="thank-you-preview">
-            <div className="rounded-lg border border-orange-500/40 bg-orange-500/5 p-4">
-              <p className="flex items-center gap-2 text-sm font-semibold text-orange-300">
+            <div className="rounded-lg border border-brand-500/40 bg-brand-500/5 p-4">
+              <p className="flex items-center gap-2 text-sm font-semibold text-brand-300">
                 <MessageCircleHeart className="h-4 w-4" aria-hidden="true" />
                 Message de {from}
               </p>
@@ -112,7 +112,7 @@ export function ThankYouFields({ values, from, onChange, title = true }: Props) 
                 <p className="mt-2 whitespace-pre-line break-words text-sm text-zinc-100">{values.thankYouMessage.trim()}</p>
               )}
               {label && isHttpsUrl(url) && (
-                <span className="mt-3 inline-flex items-center gap-2 rounded-md bg-orange-500 px-4 py-2 text-sm font-semibold text-white">
+                <span className="mt-3 inline-flex items-center gap-2 rounded-md bg-brand-500 px-4 py-2 text-sm font-semibold text-white">
                   {label}
                   <ExternalLink className="h-4 w-4" aria-hidden="true" />
                 </span>

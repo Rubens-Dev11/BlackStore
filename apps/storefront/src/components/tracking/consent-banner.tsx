@@ -18,7 +18,7 @@ function toolsOf(config: TrackingConfig | null): string[] {
 const listFr = (items: string[]) =>
   items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} et ${items[items.length - 1]}`;
 
-const BUTTON = 'min-w-[8.5rem] rounded-lg px-4 py-2 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400';
+const BUTTON = 'min-w-[8.5rem] rounded-lg px-4 py-2 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400';
 
 /**
  * Bandeau d'accord : « Refuser » est aussi visible et aussi simple que « Accepter ». Il ne cache pas la page ;
@@ -61,7 +61,7 @@ export function ConsentBanner({
         </h2>
         {tools.length > 0 ? (
           <p className="mt-2">
-            {withSeller ? 'BlackStore et le vendeur de cette page aimeraient' : 'BlackStore aimerait'} utiliser les outils de{' '}
+            {withSeller ? 'Kit Studio et le vendeur de cette page aimeraient' : 'Kit Studio aimerait'} utiliser les outils de{' '}
             {listFr(tools)} pour savoir d’où viennent les visiteurs et mesurer leurs publicités. Ces outils déposent des
             cookies et reçoivent les pages vues, les produits consultés et les achats (montants), sans votre nom ni votre
             e-mail.
@@ -75,7 +75,7 @@ export function ConsentBanner({
         <p className="mt-2 text-xs text-zinc-500">
           Le site fonctionne de la même façon si vous refusez. Vous pouvez changer d’avis à tout moment avec le lien
           « Cookies » en bas de page.{' '}
-          <Link href="/confidentialite#cookies" className="text-orange-400 underline hover:text-orange-300">
+          <Link href="/confidentialite#cookies" className="text-brand-400 underline hover:text-brand-300">
             En savoir plus
           </Link>
           {current && <> · Choix actuel : {current === 'accepted' ? 'accepté' : 'refusé'}.</>}
@@ -84,7 +84,7 @@ export function ConsentBanner({
           <button type="button" onClick={() => onChoose('refused')} className={`${BUTTON} border border-zinc-500 text-white hover:bg-zinc-800`}>
             Refuser
           </button>
-          <button type="button" onClick={() => onChoose('accepted')} className={`${BUTTON} border border-orange-500 bg-orange-500 text-white hover:bg-orange-600`}>
+          <button type="button" onClick={() => onChoose('accepted')} className={`${BUTTON} border border-brand-500 bg-brand-500 text-white hover:bg-brand-600`}>
             Accepter
           </button>
         </div>

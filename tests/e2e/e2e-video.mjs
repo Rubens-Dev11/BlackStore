@@ -44,7 +44,7 @@ const admin = (await call('POST', '/auth/login', { body: { email: 'admin@blackst
 check('connexion admin', !!admin);
 const categoryId = (await call('GET', '/categories')).json[0].id;
 
-section('Fiche produit de BlackStore : tous les champs du formulaire sont enregistrés');
+section('Fiche produit de Kit Studio : tous les champs du formulaire sont enregistrés');
 let r = await call('POST', '/products', {
   token: admin,
   body: {
@@ -59,7 +59,7 @@ let r = await call('POST', '/products', {
     installGuide: '<ol><li>Téléchargez</li><li>Installez</li></ol>',
     demoVideoUrl: 'https://youtu.be/dQw4w9WgXcQ?si=partage123',
     installVideoUrl: 'https://www.youtube.com/shorts/aBcDeFgHiJk',
-    seoTitle: 'Montage vidéo facile — BlackStore',
+    seoTitle: 'Montage vidéo facile — Kit Studio',
     seoDescription: 'Le montage vidéo simple, payable en Mobile Money.',
   },
 });
@@ -68,7 +68,7 @@ check('produit créé', r.status === 201 && !!created.id, r.json);
 check('vidéo de présentation ramenée à la forme youtube.com/watch', created.demoVideoUrl === WATCH('dQw4w9WgXcQ'), created.demoVideoUrl);
 check('Short YouTube accepté pour le guide', created.installVideoUrl === WATCH('aBcDeFgHiJk'), created.installVideoUrl);
 check('accroche nettoyée, prix barré, tags dédoublonnés', created.shortDescription === 'Montez vos vidéos en 5 minutes' && created.originalPrice === 6000 && JSON.stringify(created.tags) === '["montage","vidéo"]', [created.shortDescription, created.originalPrice, created.tags]);
-check('guide et SEO enregistrés', created.installGuide.includes('Installez') && created.seoTitle === 'Montage vidéo facile — BlackStore' && !!created.seoDescription, created);
+check('guide et SEO enregistrés', created.installGuide.includes('Installez') && created.seoTitle === 'Montage vidéo facile — Kit Studio' && !!created.seoDescription, created);
 
 const badLinks = [
   ['lien Vimeo', 'https://vimeo.com/123456789'],

@@ -7,11 +7,11 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Politique de confidentialité',
-  description: 'Quelles données BlackStore collecte, pourquoi, combien de temps, et comment exercer vos droits.',
+  description: 'Quelles données Kit Studio collecte, pourquoi, combien de temps, et comment exercer vos droits.',
 };
 
 const LIST = 'list-disc space-y-1 pl-5';
-const LINK = 'text-orange-400 hover:underline';
+const LINK = 'text-brand-400 hover:underline';
 const CELL = 'border-b border-zinc-800 py-2 pr-4 align-top';
 
 export default async function PrivacyPage() {
@@ -22,7 +22,7 @@ export default async function PrivacyPage() {
       title="Politique de confidentialité"
       version={info.version}
       current="/confidentialite"
-      intro="BlackStore collecte seulement les données nécessaires pour vendre, livrer et payer, ne les vend à personne et n'utilise d'outils de mesure publicitaire qu'avec votre accord. Voici le détail, conformément à la loi n° 2024/017 du 23 décembre 2024 relative à la protection des données à caractère personnel au Cameroun."
+      intro="Kit Studio collecte seulement les données nécessaires pour vendre, livrer et payer, ne les vend à personne et n'utilise d'outils de mesure publicitaire qu'avec votre accord. Voici le détail, conformément à la loi n° 2024/017 du 23 décembre 2024 relative à la protection des données à caractère personnel au Cameroun."
     >
       <LegalSection title="1. Responsable du traitement">
         <p>
@@ -66,7 +66,7 @@ export default async function PrivacyPage() {
           </li>
           <li>Mesurer l'audience de façon anonymisée pour améliorer le catalogue (intérêt légitime).</li>
           <li>
-            Mesurer l'efficacité des publicités de BlackStore et des vendeurs avec les outils de Meta, TikTok et Google, seulement si vous l'acceptez
+            Mesurer l'efficacité des publicités de Kit Studio et des vendeurs avec les outils de Meta, TikTok et Google, seulement si vous l'acceptez
             dans le bandeau du site (votre accord, que vous pouvez retirer à tout moment : voir la section 9).
           </li>
           <li>
@@ -75,35 +75,35 @@ export default async function PrivacyPage() {
           </li>
           <li>
             Vous écrire de la part d'une boutique où vous avez commandé : un message après votre achat (remerciements, conseils, offre), ou un
-            rappel si votre commande n'a pas été payée (intérêt légitime de la boutique). Ces e-mails partent de l'adresse de BlackStore, au plus
+            rappel si votre commande n'a pas été payée (intérêt légitime de la boutique). Ces e-mails partent de l'adresse de Kit Studio, au plus
             3 par jour pour une même boutique, et contiennent le même lien de désinscription, valable aussi pour nos annonces.
           </li>
           <li>
             Si vous cochez la case prévue à la commande (elle est décochée par défaut) : transmettre votre nom et votre e-mail à la boutique qui
             vend vos produits, pour qu'elle vous envoie ses nouveautés et ses offres (votre accord). Vous pouvez retirer cet accord à tout moment
-            avec le lien de désinscription de ses e-mails, ou en écrivant à la boutique ou à BlackStore.
+            avec le lien de désinscription de ses e-mails, ou en écrivant à la boutique ou à Kit Studio.
           </li>
           <li>Répondre à vos messages, et respecter nos obligations légales, notamment comptables.</li>
         </ul>
-        <p>Vos données ne sont jamais vendues. Les outils publicitaires ne servent qu'avec votre accord, et BlackStore ne leur transmet ni votre nom, ni votre e-mail, ni votre numéro.</p>
+        <p>Vos données ne sont jamais vendues. Les outils publicitaires ne servent qu'avec votre accord, et Kit Studio ne leur transmet ni votre nom, ni votre e-mail, ni votre numéro.</p>
       </LegalSection>
 
       <LegalSection title="4. Qui peut y accéder">
         <ul className={LIST}>
-          <li>L'équipe BlackStore, pour ce qui relève de sa mission.</li>
+          <li>L'équipe Kit Studio, pour ce qui relève de sa mission.</li>
           <li>
             Notre prestataire de paiement (SasPay), pour les paiements Mobile Money : il reçoit votre nom et votre adresse e-mail. Pour envoyer un
             retrait à un vendeur ou un remboursement à un acheteur, il reçoit le numéro Mobile Money qui recevra l'argent.
           </li>
           <li>Notre hébergeur : les données sont stockées sur un serveur situé à Douala, au Cameroun ; les e-mails partent de notre propre serveur de messagerie.</li>
           <li>
-            Si vous l'acceptez : Meta, TikTok et Google, pour les outils de mesure de BlackStore et ceux du vendeur de la boutique visitée. Ils
+            Si vous l'acceptez : Meta, TikTok et Google, pour les outils de mesure de Kit Studio et ceux du vendeur de la boutique visitée. Ils
             reçoivent les pages vues, les produits consultés, les achats (montant, numéro de commande) et des données techniques (cookies, adresse
             IP, navigateur).
           </li>
           <li>
             Si vous cochez la case de partage à la commande : la boutique qui vend vos produits reçoit votre nom, votre e-mail et votre commande,
-            directement ou dans les outils qu'elle a reliés à BlackStore (par exemple Brevo, Mailchimp, Zapier, Make ou n8n). La boutique en devient
+            directement ou dans les outils qu'elle a reliés à Kit Studio (par exemple Brevo, Mailchimp, Zapier, Make ou n8n). La boutique en devient
             responsable, selon sa propre politique, et doit respecter votre désinscription. Votre numéro de téléphone n'est jamais transmis.
           </li>
           <li>Les autorités, uniquement quand la loi l'exige.</li>
@@ -175,7 +175,7 @@ export default async function PrivacyPage() {
           <li>
             Outils de mesure publicitaire (Meta, TikTok, Google) : ils ne se chargent que si vous appuyez sur « Accepter » dans le bandeau. Ils
             déposent alors leurs propres cookies (par exemple _fbp, _ttp ou _ga) et reçoivent les pages vues, les produits consultés et les
-            achats (montant, numéro de commande) ; BlackStore ne leur transmet ni votre nom, ni votre e-mail, ni votre numéro.
+            achats (montant, numéro de commande) ; Kit Studio ne leur transmet ni votre nom, ni votre e-mail, ni votre numéro.
           </li>
           <li>
             Un vendeur peut ajouter ses propres outils : ils ne se chargent que sur sa page boutique, ses fiches produit et vos commandes de ses

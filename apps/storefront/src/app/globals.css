@@ -36,10 +36,16 @@
   }
 }
 
+/* Titres dans la police de la marque */
+h1,
+h2 {
+  font-family: var(--font-display), system-ui, sans-serif;
+}
+
 /* Couleurs spécifiques pour le layout */
 body {
-  background-color: rgb(9 9 11); /* zinc-950 */
-  color: rgb(244 244 245); /* zinc-100 */
+  background-color: #0b0913; /* noir Kit Studio */
+  color: #f4f2f8;
 }
 
 /* Widget d'achat : la page intégrée laisse voir le fond du site qui l'accueille. */

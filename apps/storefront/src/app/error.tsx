@@ -59,7 +59,7 @@ export default function Error({
       secondary={{ label: "Retour à l'accueil", href: '/' }}
       details={error.digest ? [{ label: "Code de l'erreur", value: error.digest }] : undefined}
     >
-      <p>BlackStore est peut-être en cours de mise à jour, ou momentanément surchargé. Réessayez dans un instant.</p>
+      <p>Kit Studio est peut-être en cours de mise à jour, ou momentanément surchargé. Réessayez dans un instant.</p>
       {error.digest && <p className="text-sm">Si le problème continue, écrivez-nous en indiquant le code ci-dessous.</p>}
     </ErrorPanel>
   );

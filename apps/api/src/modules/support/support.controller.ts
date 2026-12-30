@@ -23,7 +23,7 @@ export class SupportController {
   @Post()
   // 5 messages par heure et par visiteur : assez pour un client, trop peu pour inonder la boîte.
   @Throttle({ default: { limit: 5, ttl: 3_600_000 } })
-  @ApiOperation({ summary: 'Envoyer un message à l’équipe BlackStore (remboursement, commande, données…)' })
+  @ApiOperation({ summary: 'Envoyer un message à l’équipe Kit Studio (remboursement, commande, données…)' })
   @ApiResponse({ status: 201, description: 'Message reçu' })
   @ApiResponse({ status: 429, description: 'Trop de messages depuis cette adresse' })
   create(@Body() dto: CreateSupportRequestDto, @Req() req: Request) {

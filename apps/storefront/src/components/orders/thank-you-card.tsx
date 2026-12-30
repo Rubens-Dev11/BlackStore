@@ -2,7 +2,7 @@ import { ExternalLink, MessageCircleHeart } from 'lucide-react';
 
 /** Page de remerciement d'un produit : message et bouton choisis par la boutique, après l'achat payé. */
 export interface ThankYou {
-  /** Boutique qui parle à l'acheteur (BlackStore pour ses propres produits). */
+  /** Boutique qui parle à l'acheteur (Kit Studio pour ses propres produits). */
   from: string;
   message: string | null;
   button: { label: string; url: string } | null;
@@ -15,8 +15,8 @@ export function ThankYouCard({ thankYou, compact = false }: { thankYou: ThankYou
   const button = thankYou.button && isSafeUrl(thankYou.button.url) ? thankYou.button : null;
   if (!thankYou.message && !button) return null;
   return (
-    <div className={`rounded-lg border border-orange-500/40 bg-orange-500/5 ${compact ? 'mt-2 p-3' : 'mb-4 p-4'}`} data-testid="thank-you">
-      <p className={`flex items-center gap-2 font-semibold text-orange-300 ${compact ? 'text-xs' : 'text-sm'}`}>
+    <div className={`rounded-lg border border-brand-500/40 bg-brand-500/5 ${compact ? 'mt-2 p-3' : 'mb-4 p-4'}`} data-testid="thank-you">
+      <p className={`flex items-center gap-2 font-semibold text-brand-300 ${compact ? 'text-xs' : 'text-sm'}`}>
         <MessageCircleHeart className="h-4 w-4" aria-hidden="true" />
         Message de {thankYou.from}
       </p>
@@ -28,7 +28,7 @@ export function ThankYouCard({ thankYou, compact = false }: { thankYou: ThankYou
           href={button.url}
           target="_blank"
           rel="noopener noreferrer nofollow"
-          className={`inline-flex items-center gap-2 rounded-md bg-orange-500 font-semibold text-white hover:bg-orange-600 ${compact ? 'mt-2 px-3 py-1.5 text-sm' : 'mt-3 px-4 py-2'}`}
+          className={`inline-flex items-center gap-2 rounded-md bg-brand-500 font-semibold text-white hover:bg-brand-600 ${compact ? 'mt-2 px-3 py-1.5 text-sm' : 'mt-3 px-4 py-2'}`}
         >
           {button.label}
           <ExternalLink className="h-4 w-4" aria-hidden="true" />

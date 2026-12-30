@@ -71,7 +71,7 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-8">
-      <HomeGreeting subtitle="Voici l'essentiel de BlackStore aujourd'hui." />
+      <HomeGreeting subtitle="Voici l'essentiel de Kit Studio aujourd'hui." />
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">À traiter</h2>
@@ -139,7 +139,7 @@ export function DashboardPage() {
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">Raccourcis</h2>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          <ShortcutCard title="Ajouter un produit" text="Un produit vendu directement par BlackStore." to="/produits/nouveau" icon={PackagePlus} />
+          <ShortcutCard title="Ajouter un produit" text="Un produit vendu directement par Kit Studio." to="/produits/nouveau" icon={PackagePlus} />
           <ShortcutCard title="Commandes" text="Suivre les paiements et exporter en CSV." to="/commandes" icon={ShoppingBag} />
           <ShortcutCard title="Vendeurs" text="Valider les comptes et voir leurs statistiques." to="/vendeurs" icon={Users} />
           <ShortcutCard title="Codes promo" text="Créer une réduction pour une campagne." to="/codes-promo" icon={Tag} />

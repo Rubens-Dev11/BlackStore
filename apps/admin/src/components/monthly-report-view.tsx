@@ -31,7 +31,7 @@ export function MonthlyReportView({ apiPath, month, backHref, backLabel }: { api
     ['Solde au début du mois', formatFcfa(report.balance.opening)],
     [`Ventes (${report.totals.sales})`, `${formatFcfa(report.totals.paid)} payés par les clients`],
     ...(report.totals.discounts > 0 ? [['dont réductions des codes promo', formatFcfa(report.totals.discounts)] as [string, string]] : []),
-    ['Commission BlackStore', `− ${formatFcfa(report.totals.commission)}`],
+    ['Commission Kit Studio', `− ${formatFcfa(report.totals.commission)}`],
     ['Vos gains sur les ventes', formatFcfa(report.totals.net), true],
     ...(report.totals.refunds > 0 ? [[`Remboursements (${report.totals.refunds})`, `− ${formatFcfa(report.totals.refundedNet)}`] as [string, string]] : []),
     ['Retraits payés', `− ${formatFcfa(report.totals.withdrawn)}`],
@@ -61,7 +61,7 @@ export function MonthlyReportView({ apiPath, month, backHref, backLabel }: { api
       <article className="space-y-6 rounded-lg border bg-background p-6 text-sm print:border-0 print:p-0">
         <header className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-xl font-bold">BlackStore</p>
+            <p className="text-xl font-bold">Kit Studio</p>
             <p className="text-xs text-muted-foreground">blackstore.pymail.cm</p>
           </div>
           <div className="text-right">

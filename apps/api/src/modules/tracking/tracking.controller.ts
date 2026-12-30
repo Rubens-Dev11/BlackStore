@@ -28,13 +28,13 @@ export class AdminTrackingController {
   constructor(private readonly trackingService: TrackingService) {}
 
   @Get()
-  @ApiOperation({ summary: 'Pixels de BlackStore' })
+  @ApiOperation({ summary: 'Pixels de Kit Studio' })
   get() {
     return this.trackingService.adminConfig();
   }
 
   @Put()
-  @ApiOperation({ summary: 'Modifier les pixels de BlackStore (identifiants seulement)' })
+  @ApiOperation({ summary: 'Modifier les pixels de Kit Studio (identifiants seulement)' })
   update(@Body() dto: UpdatePlatformTrackingDto) {
     return this.trackingService.updatePlatform(dto);
   }

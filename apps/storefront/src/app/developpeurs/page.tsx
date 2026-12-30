@@ -5,11 +5,11 @@ import { getApiUrl, getSiteUrl } from '@/lib/env';
 
 export const metadata: Metadata = {
   title: 'Intégrations et API',
-  description: 'Relier une boutique BlackStore à Zapier, Make, n8n, Brevo ou Mailchimp, et utiliser l’API publique : webhooks signés, ventes, produits.',
+  description: 'Relier une boutique Kit Studio à Zapier, Make, n8n, Brevo ou Mailchimp, et utiliser l’API publique : webhooks signés, ventes, produits.',
 };
 
 const LIST = 'list-disc space-y-1 pl-5';
-const LINK = 'text-orange-400 hover:underline';
+const LINK = 'text-brand-400 hover:underline';
 const CODE = 'overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-950 p-4 font-mono text-xs leading-relaxed text-zinc-300';
 const INLINE = 'rounded bg-zinc-800 px-1 py-0.5 font-mono text-xs text-zinc-200';
 const CELL = 'border-b border-zinc-800 py-2 pr-4 align-top';
@@ -115,13 +115,13 @@ export default function DevelopersPage() {
         <p>Exemple de vente reçue (requête POST, corps JSON) :</p>
         <pre className={CODE}>{exampleSale(site)}</pre>
         <p>
-          Votre outil doit répondre par un code 2xx en moins de 10 secondes. Sinon, BlackStore réessaie 7 fois (après 1 minute, 2, 4… soit environ
+          Votre outil doit répondre par un code 2xx en moins de 10 secondes. Sinon, Kit Studio réessaie 7 fois (après 1 minute, 2, 4… soit environ
           2 heures). Après 20 échecs d&apos;affilée, ou une réponse 410, le webhook est mis en pause et vous recevez un e-mail. Un même événement
           peut exceptionnellement arriver deux fois : servez-vous du champ <code className={INLINE}>id</code> pour ignorer les doublons.
         </p>
       </LegalSection>
 
-      <LegalSection title="2. Vérifier qu'un webhook vient bien de BlackStore">
+      <LegalSection title="2. Vérifier qu'un webhook vient bien de Kit Studio">
         <p>
           Chaque webhook a sa clé de signature (<code className={INLINE}>whsec_…</code>), visible dans « Intégrations ». Chaque envoi porte ces
           en-têtes :

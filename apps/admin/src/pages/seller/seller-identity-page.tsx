@@ -130,7 +130,7 @@ export function SellerIdentityPage() {
       )}
       {identity.status === 'pending' && (
         <div className={`rounded-lg border px-4 py-3 text-sm ${TONE_CLASSES.yellow}`}>
-          Documents envoyés le {formatDate(identity.submittedAt)} : l'équipe BlackStore les vérifie sous 24 heures. Vous recevrez un
+          Documents envoyés le {formatDate(identity.submittedAt)} : l'équipe Kit Studio les vérifie sous 24 heures. Vous recevrez un
           e-mail dès que ce sera fait.
         </div>
       )}
@@ -186,8 +186,8 @@ export function SellerIdentityPage() {
           <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" className="mt-1" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
             <span>
-              J'accepte que BlackStore conserve ces documents pour vérifier mon identité et lutter contre la fraude. Seule l'équipe
-              BlackStore peut les consulter ; ils sont effacés si la vérification est refusée (voir la{' '}
+              J'accepte que Kit Studio conserve ces documents pour vérifier mon identité et lutter contre la fraude. Seule l'équipe
+              Kit Studio peut les consulter ; ils sont effacés si la vérification est refusée (voir la{' '}
               <a href={`${storefront}/confidentialite`} target="_blank" rel="noreferrer" className="text-primary underline">
                 politique de confidentialité
               </a>

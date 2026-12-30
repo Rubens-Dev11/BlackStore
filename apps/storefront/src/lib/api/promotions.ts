@@ -2,7 +2,7 @@ import { getApiUrl, getServerApiUrl } from '@/lib/env';
 
 export type PromotionColor = 'orange' | 'violet' | 'vert' | 'bleu' | 'rouge' | 'noir';
 
-/** Bannière ou popup d'une boutique (ou de BlackStore), telle que l'API la renvoie. */
+/** Bannière ou popup d'une boutique (ou de Kit Studio), telle que l'API la renvoie. */
 export interface PublicPromotion {
   id: string;
   kind: 'banner' | 'popup';

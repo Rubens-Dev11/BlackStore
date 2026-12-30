@@ -38,7 +38,7 @@ export interface ShellAction {
 }
 
 interface AppShellProps {
-  /** Pavé en haut du menu : boutique du vendeur ou « BlackStore ». */
+  /** Pavé en haut du menu : boutique du vendeur ou « Kit Studio ». */
   brand: { name: string; caption: string; logoUrl?: string | null };
   nav: ShellNavItem[];
   homePath: string;

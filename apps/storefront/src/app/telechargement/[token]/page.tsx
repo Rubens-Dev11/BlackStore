@@ -60,11 +60,11 @@ export default async function DownloadPage({ params }: Props) {
 function PdfNotice({ status }: { status: DownloadStatus }) {
   if (!status.motDePasse && !status.filigrane) return null;
   return (
-    <p className="rounded-md border border-orange-500/30 bg-orange-500/5 px-3 py-2 text-sm">
+    <p className="rounded-md border border-brand-500/30 bg-brand-500/5 px-3 py-2 text-sm">
       {status.motDePasse && (
         <>
           Ce PDF est protégé : à l&apos;ouverture, saisissez votre numéro de commande{' '}
-          <strong className="font-mono text-orange-300">{status.commande}</strong> (majuscules et tirets compris).{' '}
+          <strong className="font-mono text-brand-300">{status.commande}</strong> (majuscules et tirets compris).{' '}
         </>
       )}
       {status.filigrane && <>Votre adresse e-mail et ce numéro figurent en bas de chaque page : ce fichier est personnel, ne le partagez pas.</>}
@@ -94,7 +94,7 @@ function describe(status: DownloadStatus, fileUrl: string): ComponentProps<typeo
               Le fichier ne fonctionne pas ou ne correspond pas à sa description ?{' '}
               <Link
                 href={`/remboursements/demande${status.commande ? `?commande=${encodeURIComponent(status.commande)}` : ''}`}
-                className="font-medium text-orange-400 hover:underline"
+                className="font-medium text-brand-400 hover:underline"
               >
                 Demandez un remboursement
               </Link>{' '}
