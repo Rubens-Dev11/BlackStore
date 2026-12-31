@@ -1,4 +1,4 @@
-import { IsOptional, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
+import { IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
 export class TrackPageviewDto {
@@ -13,6 +13,12 @@ export class TrackPageviewDto {
   @Matches(/^[a-z0-9-]{1,40}$/)
   @IsOptional()
   storeSlug?: string;
+
+  /** Page d'accueil : elle n'appartient à aucun produit ni à aucune boutique. */
+  @ApiPropertyOptional({ example: 'home' })
+  @IsIn(['home'])
+  @IsOptional()
+  page?: 'home';
 
   @ApiPropertyOptional({ example: 'sess_abc123' })
   @IsString()

@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '@/prisma';
+import { sourceName } from '../stats/seller-stats.service';
 
 export interface ExportOrdersQuery {
   dateFrom?: Date;
@@ -64,15 +65,9 @@ export class DashboardService {
   }
 
   async getAnalytics() {
-    const [trafficGroups, productViewGroups, totalProductViews, totalOrders, paidOrders] =
+    const [trafficSources, productViewGroups, totalProductViews, totalOrders, paidOrders] =
       await Promise.all([
-        this.prisma.pageView.groupBy({
-          by: ['utmSource'],
-          where: { utmSource: { not: null } },
-          _count: { id: true },
-          orderBy: { _count: { id: 'desc' } },
-          take: 10,
-        }),
+        this.trafficSources(),
         this.prisma.pageView.groupBy({
           by: ['productId'],
           where: { productId: { not: null } },
@@ -99,10 +94,7 @@ export class DashboardService {
     const productNameById = new Map(products.map((product) => [product.id, product.name]));
 
     return {
-      trafficSources: trafficGroups.map((group) => ({
-        utmSource: group.utmSource,
-        count: group._count.id,
-      })),
+      trafficSources,
       topProductsByViews: productViewGroups.map((group) => ({
         productId: group.productId,
         productName: group.productId ? productNameById.get(group.productId) ?? null : null,
@@ -114,6 +106,40 @@ export class DashboardService {
         ordersPaid: paidOrders,
       },
     };
+  }
+
+  /**
+   * D'où viennent les visiteurs et les acheteurs, tout le site : lien de campagne (utm_source) ou, à défaut, site
+   * d'origine, regroupés par nom (« l.facebook.com » et « facebook » → « Facebook »).
+   */
+  private async trafficSources() {
+    const [visits, orders] = await Promise.all([
+      this.prisma.$queryRaw<{ source: string | null; count: number }[]>`
+        SELECT coalesce(nullif(utm_source, ''), referrer_host) AS source, count(*)::int AS count
+        FROM page_views GROUP BY 1`,
+      this.prisma.$queryRaw<{ source: string | null; orders: number; paid: number }[]>`
+        SELECT coalesce(nullif(utm_source, ''), substring(referrer_url from '^https?://(?:www[.])?([^/:?#]+)')) AS source,
+               count(*)::int AS orders,
+               count(*) FILTER (WHERE status IN ('paid', 'refunded') AND total_amount > 0)::int AS paid
+        FROM orders GROUP BY 1`,
+    ]);
+    const grouped = new Map<string, { count: number; orders: number; paid: number }>();
+    const line = (source: string | null) => {
+      const name = sourceName(source);
+      const found = grouped.get(name) ?? { count: 0, orders: 0, paid: 0 };
+      grouped.set(name, found);
+      return found;
+    };
+    for (const row of visits) line(row.source).count += row.count;
+    for (const row of orders) {
+      const found = line(row.source);
+      found.orders += row.orders;
+      found.paid += row.paid;
+    }
+    return [...grouped.entries()]
+      .map(([utmSource, totals]) => ({ utmSource, ...totals }))
+      .sort((a, b) => b.count - a.count || b.orders - a.orders)
+      .slice(0, 10);
   }
 
   async getSalesChart(days = 30) {

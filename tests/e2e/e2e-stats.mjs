@@ -24,8 +24,9 @@ const sql = (query) =>
     env: { ...process.env, MSYS_NO_PATHCONV: '1' },
   }).trim();
 let ipCount = 0;
-async function call(method, path, { body, token, form, ip } = {}) {
+async function call(method, path, { body, token, form, ip, ua } = {}) {
   const headers = { 'X-Real-IP': ip ?? `10.93.${Math.floor(ipCount / 250)}.${(ipCount++ % 250) + 1}` };
+  if (ua !== undefined) headers['User-Agent'] = ua;
   if (token) headers.Authorization = `Bearer ${token}`;
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   const res = await fetch(API + path, { method, headers, body: form ?? (body !== undefined ? JSON.stringify(body) : undefined) });
@@ -92,8 +93,8 @@ async function publish(seller, name, price) {
   if (s.reviewStatus === 'pending') await call('PATCH', `/admin/products/${p.id}/review`, { token: adminToken, body: { decision: 'approve' } });
   return p;
 }
-async function order(items, { promoCode, pay = true } = {}) {
-  const r = await call('POST', '/orders', { body: { customerName: 'Client Stats', customerEmail: `client.${run}@test.local`, customerPhone: '699000099', items, acceptTerms: true, promoCode } });
+async function order(items, { promoCode, pay = true, ...source } = {}) {
+  const r = await call('POST', '/orders', { body: { customerName: 'Client Stats', customerEmail: `client.${run}@test.local`, customerPhone: '699000099', items, acceptTerms: true, promoCode, ...source } });
   if (r.status !== 201 || r.json.status === 'paid' || !pay) return r.json;
   await payOrder(call, r.json);
   return r.json;
@@ -130,6 +131,20 @@ check('site d’origine invalide : 400', r.status === 400, r.status);
 const before = sql('select count(*) from page_views');
 r = await track({ storeSlug: `inconnue-${run}` });
 check('boutique inconnue : accepté, rien d’enregistré', r.status === 200 && sql('select count(*) from page_views') === before, r.status);
+const PHONE = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36';
+const robots = [
+  ['robot de Meta', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/159.0.0.0 Safari/537.36 (compatible; meta-webindexer/1.1)', '10.95.1.1'],
+  ['aperçu de Facebook', 'facebookexternalhit/1.1', '10.95.1.2'],
+  ['Googlebot', 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)', '10.95.1.3'],
+  ['contrôle depuis un serveur de Meta (IPv4)', PHONE, '173.252.95.10'],
+  ['contrôle depuis un serveur de Meta (IPv6)', PHONE, '2a03:2880:f800:1::1'],
+];
+for (const [, ua, ip] of robots) await call('POST', '/analytics/pageview', { body: { productId: p1.id, utmSource: 'facebook' }, ip, ua });
+check('robots et contrôles de Meta : acceptés, jamais comptés', sql('select count(*) from page_views') === before, sql('select count(*) from page_views'));
+r = await call('POST', '/analytics/pageview', { body: { page: 'home', utmSource: 'essai-' + run }, ip: '10.95.1.4', ua: 'Mozilla/5.0 (Linux; Android 10; CUBOT NOTE 20) AppleWebKit/537.36 Chrome/159.0.0.0 Mobile Safari/537.36' });
+check('accueil compté, y compris depuis un téléphone Cubot', r.status === 200 && sql(`select page || '|' || coalesce(product_id,'-') || '|' || coalesce(store_id,'-') from page_views where utm_source = 'essai-${run}'`) === 'home|-|-', r.status);
+r = await track({ page: 'autre' });
+check('page inconnue : 400', r.status === 400, r.status);
 const flood = `10.96.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`;
 const statuses = [];
 for (let i = 0; i < 61; i++) statuses.push((await track({ productId: '00000000-0000-4000-8000-000000000000' }, flood)).status);
@@ -146,6 +161,18 @@ const o4 = await order([one(p1), one(p2)]);
 const o5 = await order([one(p1)], { pay: false });
 r = await call('PATCH', `/orders/${o2.id}/refund`, { token: adminToken });
 check('commandes : code promo, gratuit, double, en attente ; une remboursée', o1.totalAmount === 2700 && o3.status === 'paid' && o4.totalAmount === 4500 && o5.status === 'pending' && r.status === 200, { o1: o1.totalAmount, o4: o4.totalAmount, r: r.status });
+
+section('Provenance des commandes');
+const long = 'x'.repeat(300);
+const source = `campagne-${run}`;
+const o6 = await order([one(free)], { utm_source: ` ${source.toUpperCase()} `, utm_medium: 'Video', utm_campaign: 'r02', utm_content: long, referrer_url: 'https://m.facebook.com' });
+check('provenance gardée avec la commande, valeurs trop longues coupées', sql(`select utm_source || '|' || utm_medium || '|' || utm_campaign || '|' || length(utm_content) || '|' || referrer_url from orders where id = '${o6.id}'`) === `${source}|video|r02|100|https://m.facebook.com`, sql(`select utm_source, utm_medium, utm_campaign, referrer_url from orders where id = '${o6.id}'`));
+const o7 = await order([one(free)], { utm_source: { a: 1 }, utm_campaign: long, referrer_url: 'pas une adresse' });
+check('provenance illisible : la commande passe quand même', !!o7.id && sql(`select coalesce(utm_source,'-') || '|' || length(utm_campaign) || '|' || coalesce(referrer_url,'-') from orders where id = '${o7.id}'`) === '-|100|-', o7);
+r = await call('GET', '/dashboard/analytics', { token: adminToken });
+const bySource = Object.fromEntries((r.json.trafficSources ?? []).map((x) => [x.utmSource, x]));
+check('admin : visites, commandes et ventes regroupées par provenance', r.status === 200 && bySource.Facebook?.count >= 2 && bySource['Accès direct ou inconnu']?.orders >= 5 && bySource['Accès direct ou inconnu']?.paid >= 3 && r.json.trafficSources.length <= 10, r.json.trafficSources);
+sql(`delete from download_tokens where order_item_id in (select id from order_items where order_id in ('${o6.id}','${o7.id}')); delete from order_items where order_id in ('${o6.id}','${o7.id}')`);
 
 // ── Statistiques du vendeur ─────────────────────────────────────────────
 section('Statistiques du vendeur (30 jours)');
@@ -226,6 +253,7 @@ section('Politique de confidentialité');
 try {
   const page = await (await fetch(`${STOREFRONT}/confidentialite`)).text();
   check('provenance des visites et clé secrète mentionnées', page.includes('site d') && page.includes('clé secrète') && page.includes('jamais vos données'));
+  check('origine de la visite gardée avec la commande : mentionnée', page.includes('origine de la visite (transmise à la boutique avec la commande'));
 } catch {
   console.log('  (boutique non démarrée : page non vérifiée)');
 }

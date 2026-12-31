@@ -4,6 +4,7 @@ import { PrismaService } from '@/prisma';
 import { Request } from 'express';
 import * as crypto from 'crypto';
 import { TrackPageviewDto } from './dto/track-pageview.dto';
+import { isRobot } from './robots';
 
 @Injectable()
 export class AnalyticsService {
@@ -29,6 +30,10 @@ export class AnalyticsService {
     req: Request,
     ip: string,
   ): Promise<{ success: boolean }> {
+    // Les robots ne sont pas des visiteurs : rien n'est enregistré.
+    if (isRobot(req.headers['user-agent'], ip)) {
+      return { success: true };
+    }
     try {
       const ipHash = crypto.createHmac('sha256', this.ipKey).update(ip || '').digest('hex');
       const userAgent = req.headers['user-agent'] ?? null;
@@ -36,7 +41,8 @@ export class AnalyticsService {
       const storeId = data.storeSlug
         ? (await this.prisma.store.findUnique({ where: { slug: data.storeSlug }, select: { id: true } }))?.id
         : undefined;
-      if (!data.productId && !storeId) {
+      const page = data.productId || storeId ? undefined : data.page;
+      if (!data.productId && !storeId && !page) {
         return { success: true };
       }
 
@@ -44,6 +50,7 @@ export class AnalyticsService {
         data: {
           productId: data.productId,
           storeId: data.productId ? undefined : storeId,
+          page,
           sessionId: data.sessionId,
           utmSource: data.utmSource?.trim().toLowerCase() || undefined,
           utmMedium: data.utmMedium?.trim().toLowerCase() || undefined,
@@ -54,7 +61,7 @@ export class AnalyticsService {
       });
 
       this.logger.log(
-        `PageView enregistrée — ${data.productId ? `produit ${data.productId}` : `boutique ${data.storeSlug}`}, source: ${data.utmSource ?? data.referrerHost ?? 'directe'}`,
+        `PageView enregistrée — ${data.productId ? `produit ${data.productId}` : storeId ? `boutique ${data.storeSlug}` : 'accueil'}, source: ${data.utmSource ?? data.referrerHost ?? 'directe'}`,
       );
     } catch (error) {
       this.logger.error('Échec enregistrement PageView (non-bloquant)', error);

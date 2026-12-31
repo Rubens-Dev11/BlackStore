@@ -1,9 +1,9 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Search, Loader2, RotateCw, WifiOff } from 'lucide-react';
 import { ProductCard } from '@/components/products/product-card';
-import { fetchProducts, type ProductSummary } from '@/lib/api/products';
+import { fetchProducts, trackPageView, type ProductSummary } from '@/lib/api/products';
 import { fetchCategories } from '@/lib/api/categories';
 import { PromotionSlot } from '@/components/promotions/promotion-slot';
 
@@ -11,6 +11,11 @@ export function HomePageClient() {
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
+
+  // Visite de l'accueil, pour les statistiques (silencieux)
+  useEffect(() => {
+    void trackPageView({ page: 'home' });
+  }, []);
 
   // Debounce recherche 400ms
   const handleSearchChange = (value: string) => {

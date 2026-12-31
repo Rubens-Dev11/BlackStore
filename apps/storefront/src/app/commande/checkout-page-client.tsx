@@ -7,6 +7,7 @@ import { ArrowLeft, Loader2, ShieldCheck, Tag, X } from 'lucide-react';
 import { formatFcfa, MIN_ONLINE_PAYMENT } from '@/lib/format';
 import { useCartStore } from '@/stores/use-cart-store';
 import { createOrder, initiatePayment } from '@/lib/api/orders';
+import { orderSource } from '@/lib/api/products';
 import { applyPromoCode, type PromoPreview } from '@/lib/api/promo';
 import { suggestedPromoCode } from '@/lib/api/promotions';
 
@@ -152,6 +153,7 @@ export function CheckoutPageClient() {
         acceptTerms: true,
         shareContact,
         promoCode: promo?.code,
+        ...orderSource(),
       });
 
       // 2. Stocker en sessionStorage pour la page succès (Option A)

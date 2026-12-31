@@ -95,6 +95,8 @@ interface VisitContext {
   sessionId?: string;
   utmSource?: string;
   utmMedium?: string;
+  utmCampaign?: string;
+  utmContent?: string;
   referrerHost?: string;
 }
 
@@ -113,7 +115,8 @@ function visitContext(): VisitContext {
     saved = {};
   }
   const params = new URLSearchParams(window.location.search);
-  const utmSource = params.get('utm_source')?.trim().slice(0, 100);
+  const param = (name: string) => params.get(name)?.trim().slice(0, 100) || undefined;
+  const utmSource = param('utm_source');
   let referrerHost: string | undefined;
   try {
     const host = document.referrer ? new URL(document.referrer).hostname.toLowerCase() : '';
@@ -125,7 +128,9 @@ function visitContext(): VisitContext {
     sessionId: saved.sessionId ?? (globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2)),
     // Un nouveau lien de campagne remplace l'ancien ; sinon, l'origine du début de la visite.
     utmSource: utmSource || saved.utmSource,
-    utmMedium: utmSource ? params.get('utm_medium')?.trim().slice(0, 100) || undefined : saved.utmMedium,
+    utmMedium: utmSource ? param('utm_medium') : saved.utmMedium,
+    utmCampaign: utmSource ? param('utm_campaign') : saved.utmCampaign,
+    utmContent: utmSource ? param('utm_content') : saved.utmContent,
     referrerHost: saved.referrerHost ?? referrerHost,
   };
   try {
@@ -136,13 +141,30 @@ function visitContext(): VisitContext {
   return context;
 }
 
-/** Vue d'une fiche produit ou d'une page boutique, pour les statistiques (silencieux). */
-export async function trackPageView(target: { productId: string } | { storeSlug: string }): Promise<void> {
+/** Provenance de la visite, jointe à la commande : elle dit quelle publication a amené l'acheteur. */
+export function orderSource() {
   try {
+    const visit = visitContext();
+    return {
+      utm_source: visit.utmSource,
+      utm_medium: visit.utmMedium,
+      utm_campaign: visit.utmCampaign,
+      utm_content: visit.utmContent,
+      referrer_url: visit.referrerHost ? `https://${visit.referrerHost}` : undefined,
+    };
+  } catch {
+    return {}; // une statistique ne bloque jamais un achat
+  }
+}
+
+/** Vue d'une fiche produit, d'une page boutique ou de l'accueil, pour les statistiques (silencieux). */
+export async function trackPageView(target: { productId: string } | { storeSlug: string } | { page: 'home' }): Promise<void> {
+  try {
+    const { sessionId, utmSource, utmMedium, referrerHost } = visitContext();
     await fetch(`${getBaseUrl()}/analytics/pageview`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...target, ...visitContext() }),
+      body: JSON.stringify({ ...target, sessionId, utmSource, utmMedium, referrerHost }),
       keepalive: true,
     });
   } catch {

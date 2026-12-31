@@ -1,5 +1,8 @@
-import { IsString, IsEmail, IsArray, ValidateNested, IsOptional, IsUrl, IsNumber, Min, Max, MinLength, MaxLength, Equals, IsBoolean } from 'class-validator';
+import { IsString, IsEmail, IsArray, ValidateNested, IsOptional, IsNumber, Min, Max, MinLength, MaxLength, Equals, IsBoolean, isURL } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
+
+/** Étiquette de provenance : texte d'au plus 100 caractères (taille de la colonne), sinon rien. */
+const provenance = (value: unknown) => (typeof value === 'string' ? value.trim().slice(0, 100) || undefined : undefined);
 
 class OrderItemDto {
   @IsString()
@@ -29,23 +32,25 @@ export class CreateOrderDto {
   @Type(() => OrderItemDto)
   items!: OrderItemDto[];
 
-  @IsString()
+  // Provenance de la visite : une simple statistique, qui ne doit jamais empêcher un achat (valeur coupée ou ignorée).
+  // Valeur d'origine lue dans « obj » : la conversion automatique ferait d'un objet le texte « [object Object] ».
+  @Transform(({ obj }) => provenance(obj.utm_source)?.toLowerCase())
   @IsOptional()
   utm_source?: string;
 
-  @IsString()
+  @Transform(({ obj }) => provenance(obj.utm_medium)?.toLowerCase())
   @IsOptional()
   utm_medium?: string;
 
-  @IsString()
+  @Transform(({ obj }) => provenance(obj.utm_campaign))
   @IsOptional()
   utm_campaign?: string;
 
-  @IsString()
+  @Transform(({ obj }) => provenance(obj.utm_content))
   @IsOptional()
   utm_content?: string;
 
-  @IsUrl()
+  @Transform(({ value }) => (typeof value === 'string' && value.length <= 500 && isURL(value, { protocols: ['http', 'https'], require_protocol: true }) ? value : undefined))
   @IsOptional()
   referrer_url?: string;
 

@@ -256,7 +256,7 @@ section('Conditions vendeurs');
 const terms = await fetch(`${STOREFRONT}/conditions-vendeurs`).then((res) => res.text());
 check('la page de remerciement et ses règles y figurent', /page de remerciement/.test(terms) && /Kit Studio peut retirer un message ou un lien abusif/.test(terms));
 r = await call('GET', '/legal');
-check('textes en version 2026-12-30', r.json.version === '2026-12-30', r.json.version);
+check('textes en version 2026-12-31', r.json.version === '2026-12-31', r.json.version);
 
 console.log(`\n${ok} vérifications réussies, ${ko} échouées`);
 process.exit(ko ? 1 : 0);

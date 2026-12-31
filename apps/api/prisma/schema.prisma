@@ -775,6 +775,8 @@ model PageView {
   // Page d'une boutique (sans produit) et site d'où vient le visiteur (lien sans paramètres utm).
   storeId      String?  @map("store_id")
   referrerHost String?  @db.VarChar(100) @map("referrer_host")
+  // Page qui n'est ni un produit ni une boutique : « home » (accueil).
+  page         String?  @db.VarChar(20)
   createdAt DateTime @default(now())      @map("created_at")
 
   @@index([productId, createdAt])
